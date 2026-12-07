@@ -1,0 +1,38 @@
+# Data sources, terms and release treatment
+reviewed_on: "2026-12-07"
+public_fixture_inputs: synthetic
+sources:
+  - id: smard
+    publisher: "Bundesnetzagentur | SMARD.de"
+    source: https://www.smard.de/home/downloadcenter/download-marktdaten
+    terms: https://www.smard.de/en/datennutzung
+    local_use: "Prices in EUR/MWh for DE–LU and power data in MWh for DE."
+    public_release: "Aggregate findings and synthetic series. SMARD lists CC BY 4.0 and notes a wholesale-price licensing review."
+  - id: mastr
+    publisher: Bundesnetzagentur
+    source: https://www.marktstammdatenregister.de/MaStR/Datendownload
+    terms: https://www.govdata.de/dl-de/by-2-0
+    local_use: "Registry XML snapshot aggregated by five-digit Kreis AGS."
+    public_release: "Synthetic district values. The XML archive and unit records stay local."
+  - id: bkg_vg250
+    publisher: Bundesamt für Kartographie und Geodäsie
+    source: https://sgx.geodatenzentrum.de/wfs_vg250
+    attribution: https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_vg_nuts.pdf
+    terms: https://www.govdata.de/dl-de/by-2-0
+    local_use: "Bavaria extract transformed into GeoJSON and TopoJSON. © BKG (2026) dl-de/by-2-0."
+    public_release: "Synthetic polygons in the demo; historical shapes stay local."
+  - id: netztransparenz
+    publisher: German transmission system operators
+    source: https://www.netztransparenz.de/de-de/Systemdienstleistungen/Betriebsfuehrung/Redispatch
+    local_use: "Monthly publication coverage and audited mapping. No estimation of district-level curtailed MWh."
+    public_release: "Synthetic coverage. Use the provider for access and applicable terms."
+  - id: pvgis
+    publisher: European Commission Joint Research Centre
+    source: https://joint-research-centre.ec.europa.eu/photovoltaic-geographic-information-system-pvgis_en
+    api: https://photovoltaic-geographic-information-system.ec.europa.eu/api/v6/redoc
+    local_use: "Reference-site historic modelled PV, SARAH-3 with ERA5 fallback."
+    public_release: "Synthetic profile exercises the importer; source response files stay local."
+  - id: synthetic
+    publisher: Bavaria Energy Analytics fixture generator
+    source: scripts/build_fixture.py
+    public_release: "Script, synthetic map for PBIP and validation included. Generated outputs stay Git-ignored."

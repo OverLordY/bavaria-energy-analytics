@@ -1,0 +1,10 @@
+version: 2
+sources:
+  - name: smard_raw
+    schema: raw
+    description: "Local snapshot of the Bundesnetzagentur SMARD CSV exports or the frozen phase-one pilot."
+    tables:
+      - name: smard_observation
+        description: "One source observation per series, reported region, resolution and UTC start."
+      - name: smard_window
+        description: "Half-open UTC bounds and run mode for one market data build."

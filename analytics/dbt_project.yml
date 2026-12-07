@@ -1,0 +1,14 @@
+name: solar_bavaria_market
+version: 0.1.0
+config-version: 2
+profile: solar_bavaria_market
+model-paths: [models]
+test-paths: [tests]
+models:
+  solar_bavaria_market:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: table
+    marts:
+      +materialized: table

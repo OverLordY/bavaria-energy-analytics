@@ -1,0 +1,8 @@
+solar_bavaria_market:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('SMARD_DUCKDB_PATH', '../data/local/history/smard.duckdb') }}"
+      schema: market
+      threads: 2

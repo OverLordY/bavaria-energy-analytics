@@ -1,0 +1,139 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1475.80172370545,
+            "y": 251.15964529313058
+          },
+          "nodeIndex": "Installed capacity",
+          "nodeLineageTag": "961de611-7bd4-5492-8c33-a83e2fc5f2dc",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 623.41867369075646,
+            "y": 35.632640767498629
+          },
+          "nodeIndex": "Market hourly",
+          "nodeLineageTag": "43d01975-389d-5252-8ab6-08f44c5da0e5",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 227.32414236188697
+          },
+          "nodeIndex": "Market native 15m",
+          "nodeLineageTag": "44122332-8bd9-58ea-843d-25dfbf967685",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 311.14145035251613,
+            "y": 584.30440136586071
+          },
+          "nodeIndex": "Netztransparenz",
+          "nodeLineageTag": "49994847-f047-5b7a-bb71-c54ba9515ad6",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 597.7940433996589,
+            "y": 484.10398948992434
+          },
+          "nodeIndex": "SMARD Bavaria",
+          "nodeLineageTag": "5c0f4a07-a490-5c67-a710-fdaa027c47e8",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 289.47280972845596,
+            "y": -50
+          },
+          "nodeIndex": "SMARD Germany",
+          "nodeLineageTag": "81d9919e-e95f-5369-9a98-a1ad935012fe",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 907.41867369075646,
+            "y": 283.14475607273016
+          },
+          "nodeIndex": "Capacity additions",
+          "nodeLineageTag": "d74ac892-5a7f-5c45-9626-ad54f84e7fdb",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1191.6202348839415,
+            "y": 346.0043432529763
+          },
+          "nodeIndex": "Districts",
+          "nodeLineageTag": "e945dc79-5723-56a6-8b1e-17073490ee9c",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 336.37170013538162,
+            "y": 279.809472793077
+          },
+          "nodeIndex": "Months",
+          "nodeLineageTag": "139f847a-2ba4-599a-b5ef-877518a53d8a",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

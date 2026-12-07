@@ -1,0 +1,355 @@
+"""Local Streamlit presentation of the Bavaria shared analytics release."""
+
+import altair as alt
+import pandas as pd
+import streamlit as st
+
+from data import (
+    bankability_metrics, current_release, district_metrics, market_metrics,
+    procurement_metrics,
+)
+
+INK, MUTED, GREEN, AMBER, BLUE = "#17362F", "#566F68", "#087467", "#B95D24", "#32678B"
+STRATEGIES = {"spot": "Spot", "ppa": "PPA + spot", "spot_flex": "Spot + flexibility"}
+DISTRICT_FIELDS = {
+    "PV capacity": ("pv_gross_mwp", "PV gross · MWp", "oranges"),
+    "Battery energy": ("battery_usable_mwh", "Battery usable · MWh", "teals"),
+    "Battery power": ("battery_net_mw", "Battery net · MW", "blues"),
+}
+
+st.set_page_config(page_title="Bavaria Energy Analytics", page_icon="☀", layout="wide")
+st.markdown("""
+<style>
+.stApp { color: #17362f; }
+.block-container { max-width: 1330px; padding-top: 2rem; }
+.hero {
+  background: linear-gradient(112deg, #123a32 0%, #145347 65%, #1a6855 100%);
+  border-radius: 24px; padding: 2.45rem 2.65rem; margin-bottom: 1.15rem; color: #e6f4ee;
+}
+.hero h1 { margin: 0; padding: 0; color: #fff; font-size: clamp(2.15rem, 3.6vw, 3.45rem); letter-spacing: -.06em; line-height: 1.13; }
+.hero p { margin: .64rem 0 0; font-size: 1.03rem; color: #e2efe9; }
+div[data-testid="stMetric"] {
+  border: 1px solid #dbe8e0; border-top: 3px solid #86baa4;
+  border-radius: 12px; padding: .8rem 1rem; background: #fff; min-height: 105px;
+}
+div[data-testid="stMetricLabel"] p { color: #38574d; font-weight: 600; }
+div[data-testid="stMetricValue"] { font-size: clamp(1.05rem, 2.1vw, 1.8rem); font-variant-numeric: tabular-nums; }
+div[data-testid="stVegaLiteChart"] { background: white; border: 1px solid #dbe8e0; border-radius: 12px; padding: .65rem; }
+@media (max-width: 760px) {
+  div[data-testid="stHorizontalBlock"]:has([data-testid="stVegaLiteChart"]) { flex-direction: column; }
+  div[data-testid="stHorizontalBlock"]:has([data-testid="stVegaLiteChart"]) > div[data-testid="stColumn"] {
+    flex: none; width: 100%; min-width: 100%;
+  }
+}
+@media (max-width: 650px) {
+  .block-container { padding: .95rem 1rem; }
+  .hero { border-radius: 15px; padding: 1.5rem; }
+}
+</style>
+<div class="hero"><h1>Bavaria Energy Analytics</h1>
+<p>Day-ahead prices, district capacity and energy decisions on one historical release.</p></div>
+""", unsafe_allow_html=True)
+
+
+@st.cache_data(show_spinner=False)
+def load(release, module, name):
+    return release.read(module, name)
+
+
+def number(value, suffix=""):
+    return "—" if value is None or pd.isna(value) else f"{value:,.2f}{suffix}"
+
+
+def currency(value, signed=False):
+    return "—" if value is None or pd.isna(value) else f"{'+' if signed and value > 0 else ''}{'−' if value < 0 else ''}€{abs(value):,.2f}"
+
+
+def metrics(values):
+    for column, (label, value) in zip(st.columns(len(values)), values):
+        column.metric(label, value)
+
+
+def show_chart(chart, height=300):
+    st.altair_chart(
+        chart.properties(height=height).configure_view(stroke=None).configure_axis(
+            labelColor=MUTED, titleColor=INK, gridColor="#e4ede8"
+        ).configure_legend(labelColor=MUTED, titleColor=INK).configure(background="white"),
+        width="stretch",
+    )
+
+
+def show_table(rows, fields):
+    view = rows[list(fields)].rename(columns=fields)
+    formats = {
+        label: st.column_config.NumberColumn(format="%d" if pd.api.types.is_integer_dtype(view[label]) else "%.2f")
+        for label in view if pd.api.types.is_numeric_dtype(view[label])
+    }
+    st.dataframe(view, hide_index=True, column_config=formats, width="stretch")
+
+
+def market_page(release):
+    st.header("Electricity market")
+    hour = load(release, "bi", "market_hourly.csv")
+    native = load(release, "bi", "market_native_15m.csv")
+    months = hour.market_month.str.slice(0, 7).tolist()
+    left, right = st.columns(2)
+    first, last = left.select_slider("Market months", options=months, value=(months[0], months[-1]), key="market_range")
+    resolution = right.radio("Settlement view", ["Hourly", "Native 15-minute"], horizontal=True)
+    data = hour if resolution == "Hourly" else native
+    selected = data[data.market_month.str.slice(0, 7).between(first, last)].copy()
+    if selected.empty:
+        st.info("Native 15-minute prices are available for October to December 2025 in this release.")
+        return
+
+    result = market_metrics(selected)
+    metrics([
+        ("Negative-price time", number(result["negative_hours"], " h")),
+        ("Negative share", number(result["negative_share"] * 100, "%")),
+        ("Time-weighted price", currency(result["average_price"]) + "/MWh"),
+        ("PV capture price", currency(result["capture_price"]) + "/MWh"),
+    ])
+    st.caption(f"{result['priced_hours']:,.2f} priced hours of {result['expected_hours']:,.2f} expected in the displayed series. "
+               f"Covered months {selected.market_month.iloc[0][:7]} to {selected.market_month.iloc[-1][:7]}.")
+    selected["Day-ahead"] = (selected.price_time_integral / selected.priced_hours).where(selected.priced_hours != 0)
+    selected["PV capture"] = (selected.pv_revenue_proxy_eur / selected.priced_pv_mwh).where(selected.priced_pv_mwh != 0)
+    selected["Month"] = pd.to_datetime(selected.market_month)
+    price, negative = st.columns([1.5, 1])
+    with price:
+        st.subheader("Day-ahead and PV capture prices")
+        long = selected.melt(id_vars="Month", value_vars=["Day-ahead", "PV capture"], var_name="Series", value_name="Price")
+        chart = alt.Chart(long).mark_line(point=True, strokeWidth=2.5).encode(
+            x=alt.X("Month:T", title=None), y=alt.Y("Price:Q", title="€/MWh", scale=alt.Scale(zero=False)),
+            color=alt.Color("Series:N", scale=alt.Scale(domain=["Day-ahead", "PV capture"], range=[BLUE, AMBER])),
+            tooltip=[alt.Tooltip("Month:T", format="%b %Y"), "Series:N", alt.Tooltip("Price:Q", format=",.2f")],
+        )
+        show_chart(chart)
+    with negative:
+        st.subheader("Hours with negative prices")
+        show_chart(alt.Chart(selected).mark_bar(color=GREEN, cornerRadiusTopLeft=3, cornerRadiusTopRight=3).encode(
+            x=alt.X("Month:T", title=None),
+            y=alt.Y("negative_hours:Q", title="Hours"),
+            tooltip=[alt.Tooltip("Month:T", format="%b %Y"), alt.Tooltip("negative_hours:Q", title="Hours", format=",.2f")],
+        ))
+    with st.expander("Market data and definitions"):
+        st.write("The wholesale price covers the Germany–Luxembourg bidding zone. PV capture uses actual German "
+                 "PV generation as weights. Negative share uses only priced hours. The hourly and native series "
+                 "overlap from October 2025.")
+        if load(release, "bi", "bi_manifest.json").get("data_status") != "synthetic":
+            st.markdown("[Bundesnetzagentur | SMARD.de](https://www.smard.de/)")
+        show_table(selected, {"market_month": "Month", "negative_hours": "Negative hours",
+                              "priced_hours": "Priced hours", "Day-ahead": "Day-ahead €/MWh", "PV capture": "PV capture €/MWh"})
+
+
+def bavaria_page(release):
+    st.header("Bavaria & grid")
+    synthetic = load(release, "bi", "bi_manifest.json").get("data_status") == "synthetic"
+    districts = load(release, "bi", "districts.csv")
+    stock = load(release, "bi", "installed_capacity.csv")
+    rows = districts.merge(stock, on="kreis_ags", validate="one_to_one")
+    a, b, c = st.columns([1, 1.2, 1])
+    region = a.selectbox("Administrative region", ["All regions", *sorted(rows.regierungsbezirk_name.unique())])
+    if region != "All regions":
+        rows = rows[rows.regierungsbezirk_name == region]
+    selected_district = b.selectbox("District", ["All districts", *sorted(rows.district_label)], key=f"district_{region}")
+    view = c.selectbox("Map metric", list(DISTRICT_FIELDS))
+    if selected_district != "All districts":
+        rows = rows[rows.district_label == selected_district]
+    totals = district_metrics(rows)
+    metrics([("Districts", str(totals["districts"])), ("PV gross", number(totals["pv_mwp"], " MWp")),
+             ("Battery net", number(totals["battery_mw"], " MW")), ("Usable storage", number(totals["battery_mwh"], " MWh"))])
+
+    geo = load(release, "bi", "bavaria_kreise.geojson")
+    field, title, scale = DISTRICT_FIELDS[view]
+    values = rows.set_index("kreis_ags").to_dict("index")
+    features = []
+    for feature in geo["features"]:
+        ags = feature["properties"]["kreis_ags"]
+        match = values.get(ags)
+        attributes = {"label": f"{feature['properties']['kreis_name']} ({ags})", "value": None}
+        if match is not None:
+            attributes = {"label": match["district_label"], "value": match[field],
+                          "pv": match["pv_gross_mwp"], "battery": match["battery_net_mw"],
+                          "storage": match["battery_usable_mwh"]}
+        features.append({**feature, "properties": attributes})
+
+    map_col, detail = st.columns([1.3, 1])
+    with map_col:
+        st.subheader(title)
+        show_chart(alt.Chart(alt.Data(values=features)).mark_geoshape(stroke="#fff", strokeWidth=1.1).encode(
+            color=alt.condition("isValid(datum.properties.value)",
+                                alt.Color("properties.value:Q", title=title, scale=alt.Scale(scheme=scale)),
+                                alt.value("#e0eae4")),
+            tooltip=[
+                alt.Tooltip("properties.label:N", title="District"),
+                alt.Tooltip("properties.pv:Q", title="PV MWp", format=",.2f"),
+                alt.Tooltip("properties.battery:Q", title="Battery MW", format=",.2f"),
+                alt.Tooltip("properties.storage:Q", title="Usable MWh", format=",.2f"),
+            ],
+        ).project(type="mercator"), 475)
+    with detail:
+        st.subheader("District capacity")
+        show_table(rows.sort_values(field, ascending=False), {"district_label": "District",
+                   "pv_gross_mwp": "PV · MWp", "battery_net_mw": "Battery · MW", "battery_usable_mwh": "Storage · MWh"})
+        st.subheader("Commissioned capacity")
+        additions = load(release, "bi", "capacity_additions.csv")
+        increments = additions[additions.kreis_ags.isin(values)].groupby(
+            ["data_year", "period"], as_index=False)[["pv_gross_mwp", "battery_net_mw", "battery_usable_mwh"]].sum()
+        show_table(increments, {"period": "Year", "pv_gross_mwp": "PV · MWp", "battery_net_mw": "Battery · MW",
+                                "battery_usable_mwh": "Storage · MWh"})
+    if synthetic:
+        st.caption("Illustrative district boundaries and capacities. The grid consists of synthetic polygons.")
+    else:
+        st.caption("MaStR snapshot 2 December 2026. 2026 commissioning totals are year to date. "
+                   "© BKG (2026) dl-de/by-2-0. Bavaria extract, boundaries 1 January 2025.")
+        st.markdown("[MaStR data](https://www.marktstammdatenregister.de/MaStR/Datendownload) · "
+                    "[BKG attribution](https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_vg_nuts.pdf)")
+    redispatch(release, synthetic)
+
+
+def redispatch(release, synthetic):
+    with st.expander("Redispatch and publication coverage"):
+        state = load(release, "bi", "bavaria_pv_redispatch.csv").rename(columns={"pv_reduction_gwh": "Bavaria PV reductions (GWh)"})
+        tso = load(release, "bi", "tso_coverage.csv")
+        grid = state.merge(tso, on="month_start", how="outer").sort_values("month_start")
+        grid["Month"] = pd.to_datetime(grid.month_start)
+        available_years = sorted(grid.Month.dt.year.unique())
+        year = st.selectbox("Redispatch year", ["All years", *available_years])
+        if year != "All years":
+            grid = grid[grid.Month.dt.year == year]
+        coverage = grid["Bavaria PV reductions (GWh)"].notna()
+        total = grid.loc[coverage, "Bavaria PV reductions (GWh)"].sum()
+        metrics([("Bavaria PV reductions", number(total, " GWh")), ("Official Bavaria months", str(int(coverage.sum()))),
+                 ("Published TSO rows", f"{grid.published_rows.sum():,.0f}")])
+        show_chart(alt.Chart(grid[coverage].assign(Reduction=grid.loc[coverage, "Bavaria PV reductions (GWh)"])).mark_bar(color=AMBER).encode(
+            x=alt.X("Month:T", title=None), y=alt.Y("Reduction:Q", title="GWh"),
+            tooltip=[alt.Tooltip("Month:T", format="%b %Y"), alt.Tooltip("Reduction:Q", format=",.2f")],
+        ), 225)
+        if synthetic:
+            st.caption("Illustrative monthly values exercise the coverage view and a partial December.")
+        else:
+            st.caption("Grid figures are published aggregates for Bavaria and the TSO coverage series. "
+                       "District selection applies to registered capacity. SMARD through July 2026. "
+                       "Netztransparenz through 2 December 2026, with a partial December.")
+        show_table(grid, {"month_start": "Month", "Bavaria PV reductions (GWh)": "Bavaria PV · GWh",
+                          "published_rows": "TSO rows", "days_with_starts": "Days with starts", "calendar_window": "Window"})
+
+
+def bankability_page(release):
+    st.header("Battery economics")
+    annual = load(release, "bankability", "annual_comparison.csv")
+    periods = {"2024–2025 · evaluation": [2024, 2025], "2022 · stress": [2022], "2023 · calibration": [2023],
+               "2024 · evaluation": [2024], "2025 · evaluation": [2025]}
+    period = st.selectbox("Battery period", list(periods))
+    sample = annual[annual.market_year.isin(periods[period])]
+    values = bankability_metrics(sample)
+    metrics([("PV operating cash / year", currency(values["pv_operating"])),
+             ("PV + battery operating cash / year", currency(values["hybrid_operating"])),
+             ("Operating uplift / year", currency(values["operating_delta"], True)),
+             ("Delta after capital recovery / year", currency(values["after_capital_delta"], True))])
+    st.caption("Selected-year arithmetic mean. 2023 sets the dispatch rule. 2022 applies it retrospectively.")
+    left, right = st.columns([1.05, 1])
+    with left:
+        st.subheader("Operating uplift and capital recovery")
+        components = {
+            "Battery sales": sample.battery_revenue_eur.mean(),
+            "PV sales displaced": sample.delta_direct_pv_revenue_eur.mean(),
+            "Battery wear": -sample.battery_wear_eur.mean(),
+            "Battery fixed OPEX": -sample.battery_fixed_opex_eur.mean(),
+            "Annual capital recovery": -values["capital_recovery"],
+        }
+        chart = pd.DataFrame(components.items(), columns=["Component", "EUR"])
+        show_chart(alt.Chart(chart).mark_bar(cornerRadius=3).encode(
+            y=alt.Y("Component:N", sort=list(components), title=None),
+            x=alt.X("EUR:Q", title="€ per year"),
+            color=alt.condition("datum.EUR >= 0", alt.value(GREEN), alt.value(AMBER)),
+            tooltip=["Component:N", alt.Tooltip("EUR:Q", format=",.2f")],
+        ))
+    with right:
+        st.subheader("Energy and cash flow by year")
+        show_table(sample, {"market_year": "Year", "pv_battery_charge_mwh": "Charged MWh",
+                            "battery_discharge_mwh": "Discharged MWh", "battery_losses_mwh": "Loss MWh",
+                            "delta_operating_eur": "Operating uplift €", "delta_after_capital_recovery_eur": "After capital €"})
+    with st.expander("Battery assumptions and sensitivity"):
+        config = load(release, "bankability", "assumptions.json")
+        pv, battery, grid, econ = (config[key] for key in ("pv", "battery", "grid", "economics"))
+        st.write(
+            f"{pv['nominal_mwp']:g} MWp modeled PV near Straubing, shared {grid['export_limit_mw']:g} MW export limit. "
+            f"The {battery['charge_mw_ac']:g} MW / {battery['usable_soc_mwh']:g} MWh battery charges from PV only, "
+            f"with {battery['round_trip_efficiency']:.0%} AC round-trip efficiency and zero overnight SOC."
+        )
+        st.write(
+            f"Battery CAPEX €{battery['capex_eur_per_usable_kwh']:g}/usable kWh. Fixed OPEX "
+            f"€{battery['fixed_opex_eur_year']:,.0f}/year and wear €{battery['wear_eur_per_discharged_mwh']:g}/discharged MWh. "
+            f"Annual capital recovery uses {econ['battery_life_years']} years and {econ['capital_recovery_rate']:.0%}."
+        )
+        st.caption("Merchant day-ahead scenario. Sensitivities use the two evaluation years and the frozen dispatch rule.")
+        sensitivity = load(release, "bankability", "sensitivity_2024_2025.csv")
+        show_table(sensitivity, {"case_id": "Case", "average_annual_operating_delta_eur": "Operating uplift €/year",
+                                 "average_annual_after_capital_delta_eur": "After capital €/year"})
+
+
+def procurement_page(release):
+    st.header("Procurement")
+    summary = load(release, "procurement", "period_comparison.csv")
+    periods = ["2024–2025", "2022", "2023", "2024", "2025", "2022–2025"]
+    period = st.selectbox("Procurement period", periods)
+    selected = procurement_metrics(summary, period)
+    selected["Strategy"] = selected.scenario.map(STRATEGIES)
+    cheapest = selected.loc[selected.computed_eur_mwh.idxmin()]
+    tail = selected.loc[selected.p95_daily_comparison_eur.idxmin()]
+    spot = selected.loc[selected.scenario == "spot"].iloc[0]
+    metrics([("Lowest average cost", currency(cheapest.computed_eur_mwh) + "/MWh"),
+             ("Lowest P95 daily cost", currency(tail.p95_daily_comparison_eur)),
+             ("Common demand", f"{spot.demand_mwh:,.0f} MWh"),
+             ("Days compared", f"{spot.days:,}")])
+    st.caption(f"{cheapest.Strategy} led on average cost. {tail.Strategy} led on P95, the 95th percentile of daily cost.")
+    chart, table = st.columns([1, 1.3])
+    with chart:
+        st.subheader("Average and expensive-day costs")
+        extent_x = [selected.computed_eur_mwh.min() * .98, selected.computed_eur_mwh.max() * 1.02]
+        extent_y = [selected.p95_daily_comparison_eur.min() * .97, selected.p95_daily_comparison_eur.max() * 1.03]
+        show_chart(alt.Chart(selected).mark_circle(size=215, opacity=1).encode(
+            x=alt.X("computed_eur_mwh:Q", title="Average €/MWh", scale=alt.Scale(domain=extent_x)),
+            y=alt.Y("p95_daily_comparison_eur:Q", title="P95 €/day", scale=alt.Scale(domain=extent_y)),
+            color=alt.Color("Strategy:N", scale=alt.Scale(domain=list(STRATEGIES.values()), range=[MUTED, BLUE, GREEN])),
+            tooltip=["Strategy:N", alt.Tooltip("computed_eur_mwh:Q", title="Average €/MWh", format=",.2f"),
+                     alt.Tooltip("p95_daily_comparison_eur:Q", title="P95 €/day", format=",.2f")],
+        ), 270)
+    with table:
+        st.subheader("Strategy comparison")
+        selected["hedge_percent"] = selected.computed_hedged_share * 100
+        show_table(selected, {"Strategy": "Strategy", "comparison_cost_eur": "Total €",
+                              "delta_to_spot_eur": "vs spot €", "p95_daily_comparison_eur": "P95 €/day",
+                              "hedge_percent": "Hedged %", "peak_import_mw": "Peak MW", "shifted_mwh": "Shifted MWh"})
+    with st.expander("Contract and flexibility assumptions"):
+        config = load(release, "procurement", "assumptions.json")
+        ppa, flex, plant = (config[key] for key in ("ppa", "flexibility", "plant"))
+        st.write(f"The synthetic plant draws {plant['base_mw']:g} MW continuously and "
+                 f"adds {plant['weekday_extra_mw']:g} MW on weekdays. The PPA price is "
+                 f"€{ppa['strike_eur_mwh']:g}/MWh for a physical {ppa['block_mw']:g} MW block. The residual is settled at spot.")
+        st.write(f"Flex runs on weekdays, moving up to {flex['shift_max_mwh_per_day']:g} MWh/day "
+                 f"into the earlier window at €{flex['marginal_cost_eur_mwh']:g}/MWh shifted. "
+                 f"The import limit is {plant['site_import_limit_mw']:g} MW.")
+        st.caption("P95 is calculated from daily costs in each period. Prices cover wholesale energy and the modeled variable "
+                   "flexibility cost. Grid charges, demand charges, fixed costs and taxes are outside this comparison.")
+        thresholds = load(release, "procurement", "ppa_break_even.csv")
+        show_table(thresholds, {"period_id": "Period", "ppa_breakeven_vs_spot_eur_mwh": "PPA parity vs spot €/MWh",
+                                "ppa_breakeven_vs_spot_flex_eur_mwh": "PPA parity vs flexibility €/MWh"})
+        sensitivity = load(release, "procurement", "sensitivity_2024_2025.csv")
+        show_table(sensitivity, {"case_id": "Sensitivity case · 2024–2025", "delta_to_spot_eur": "vs spot €",
+                                 "p95_daily_comparison_eur": "P95 €/day", "peak_import_mw": "Peak MW"})
+
+
+pages = {"Market": market_page, "Bavaria & grid": bavaria_page, "Battery economics": bankability_page,
+         "Procurement": procurement_page}
+release = current_release()
+section = st.segmented_control("Section", list(pages), default="Market", label_visibility="collapsed", key="section") or "Market"
+try:
+    demo_metadata = load(release, "bi", "bi_manifest.json")
+    if demo_metadata.get("data_status") == "synthetic":
+        st.info("Synthetic portfolio data. Charts, contracts and district shapes are illustrative.")
+    else:
+        st.caption(f"Shared release {release.version} · Historical market 2022–2025 · Local demo")
+    pages[section](release)
+except FileNotFoundError as error:
+    st.error(f"Shared release file unavailable. Check the project data folder. {error.filename or error}")

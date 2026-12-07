@@ -1,0 +1,28 @@
+EVALUATE
+VAR October = TREATAS({"2025-10"}, 'Months'[Month])
+VAR Lichtenfels = TREATAS({"09478"}, 'Districts'[Kreis AGS])
+VAR EvaluationYears = TREATAS({2024, 2025}, 'Battery economics'[Year])
+VAR EvaluationPeriod = TREATAS({"2024–2025"}, 'Procurement'[Period])
+VAR Ppa = TREATAS({"PPA + spot"}, 'Procurement'[Strategy])
+VAR Flexible = TREATAS({"Spot + flexibility"}, 'Procurement'[Strategy])
+RETURN ROW(
+    "negative_hours", [Hourly negative price hours],
+    "negative_share_pp", [Hourly negative time share] * 100,
+    "market_average", [Hourly average price],
+    "market_capture", [Hourly PV capture price],
+    "oct_negative_hours", CALCULATE([Hourly negative price hours], October),
+    "oct_negative_share_pp", CALCULATE([Hourly negative time share], October) * 100,
+    "oct_capture", CALCULATE([Hourly PV capture price], October),
+    "oct_native_negative_hours", CALCULATE([Native 15m negative price hours], October),
+    "oct_native_capture", CALCULATE([Native 15m PV capture price], October),
+    "district_count", [Districts shown],
+    "lichtenfels_pv", CALCULATE([PV gross MWp], Lichtenfels),
+    "lichtenfels_mw", CALCULATE([Battery net MW], Lichtenfels),
+    "lichtenfels_mwh", CALCULATE([Battery usable MWh], Lichtenfels),
+    "battery_operating", CALCULATE([Battery operating uplift], EvaluationYears),
+    "battery_after_capital", CALCULATE([Battery after capital recovery], EvaluationYears),
+    "ppa_total", CALCULATE([Total procurement cost], EvaluationPeriod, Ppa),
+    "ppa_p95", CALCULATE([Evaluation P95], Ppa),
+    "flex_unit_cost", CALCULATE([Evaluation unit price], Flexible),
+    "bavaria_redispatch_2025", CALCULATE([Bavaria PV reductions GWh], TREATAS({2025}, 'Months'[Year]))
+)

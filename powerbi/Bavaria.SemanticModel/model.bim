@@ -1,0 +1,1148 @@
+{
+  "name": "Bavaria",
+  "compatibilityLevel": 1600,
+  "model": {
+    "culture": "en-GB",
+    "sourceQueryCulture": "en-US",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "tables": [
+      {
+        "name": "Months",
+        "lineageTag": "139f847a-2ba4-599a-b5ef-877518a53d8a",
+        "columns": [
+          {
+            "name": "Month key",
+            "sourceColumn": "month_start",
+            "dataType": "dateTime",
+            "summarizeBy": "none",
+            "lineageTag": "9e75ccc0-0315-5f6c-bc6a-15d74d76d034",
+            "isHidden": false,
+            "formatString": "yyyy-MM-dd",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ]
+          },
+          {
+            "name": "Year",
+            "sourceColumn": "year",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "257c8f90-d0de-563e-8d99-de1563526482",
+            "isHidden": false
+          },
+          {
+            "name": "Month",
+            "sourceColumn": "year_month",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "lineageTag": "4125f90c-6ef6-5ab5-8055-b68bdeff4819",
+            "isHidden": false
+          }
+        ],
+        "measures": [],
+        "partitions": [
+          {
+            "name": "Months",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(DataFolder & \"\\months.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"month_start\", type date}, {\"year\", Int64.Type}, {\"year_month\", type text}}, \"en-US\")",
+                "in Typed"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      },
+      {
+        "name": "Districts",
+        "lineageTag": "e945dc79-5723-56a6-8b1e-17073490ee9c",
+        "columns": [
+          {
+            "name": "Kreis AGS",
+            "sourceColumn": "kreis_ags",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "lineageTag": "bfe24f59-f94d-5842-a942-9bed0fe701cd",
+            "isHidden": false
+          },
+          {
+            "name": "District",
+            "sourceColumn": "district_label",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "lineageTag": "2e5f5570-5360-5dcf-93a7-b9572082afcc",
+            "isHidden": false
+          },
+          {
+            "name": "District type",
+            "sourceColumn": "kreis_type",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "lineageTag": "076e7833-3629-52cb-864d-738285cd3432",
+            "isHidden": false
+          },
+          {
+            "name": "Administrative region",
+            "sourceColumn": "regierungsbezirk_name",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "lineageTag": "d7b0b6ad-61e0-5a30-b3fb-915c2b2f78b8",
+            "isHidden": false
+          }
+        ],
+        "measures": [],
+        "partitions": [
+          {
+            "name": "Districts",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(DataFolder & \"\\districts.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"kreis_ags\", type text}, {\"district_label\", type text}, {\"kreis_type\", type text}, {\"regierungsbezirk_name\", type text}}, \"en-US\")",
+                "in Typed"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      },
+      {
+        "name": "Market hourly",
+        "lineageTag": "43d01975-389d-5252-8ab6-08f44c5da0e5",
+        "columns": [
+          {
+            "name": "Month key",
+            "sourceColumn": "market_month",
+            "dataType": "dateTime",
+            "summarizeBy": "none",
+            "lineageTag": "d7cf82ba-33c1-510d-b887-4c6146cbbeea",
+            "isHidden": true,
+            "formatString": "yyyy-MM-dd",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ]
+          },
+          {
+            "name": "Expected hours input",
+            "sourceColumn": "expected_hours",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "lineageTag": "2eb3ca2e-bedc-5616-8e76-8e6796d911b9",
+            "isHidden": true
+          },
+          {
+            "name": "Priced hours input",
+            "sourceColumn": "priced_hours",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "lineageTag": "992a6afe-2af2-5ca8-8f8d-01da4ef2b5e5",
+            "isHidden": true
+          },
+          {
+            "name": "Negative hours input",
+            "sourceColumn": "negative_hours",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "lineageTag": "d6cd2e19-a2ef-5eb1-91b6-7a530070c8ea",
+            "isHidden": true
+          },
+          {
+            "name": "Price time integral",
+            "sourceColumn": "price_time_integral",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "lineageTag": "11c3e963-1aff-524e-848c-ace59e768934",
+            "isHidden": true
+          },
+          {
+            "name": "PV revenue input",
+            "sourceColumn": "pv_revenue_proxy_eur",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "lineageTag": "d1fe727f-540f-55b0-9a38-a47ff1736398",
+            "isHidden": true
+          },
+          {
+            "name": "Priced PV input",
+            "sourceColumn": "priced_pv_mwh",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "lineageTag": "aa53c162-b2b8-5130-8a74-0ee4e63d49c8",
+            "isHidden": true
+          }
+        ],
+        "measures": [
+          {
+            "name": "Hourly negative price hours",
+            "expression": "SUM('Market hourly'[Negative hours input])",
+            "formatString": "#,0.00",
+            "lineageTag": "f936d5ad-66ec-5d6d-a7ce-b527ea903b24"
+          },
+          {
+            "name": "Hourly negative time share",
+            "expression": "DIVIDE(SUM('Market hourly'[Negative hours input]), SUM('Market hourly'[Priced hours input]))",
+            "formatString": "0.00%",
+            "lineageTag": "f3d83f30-81dd-5cce-b603-5952d03a759e"
+          },
+          {
+            "name": "Hourly average price",
+            "expression": "DIVIDE(SUM('Market hourly'[Price time integral]), SUM('Market hourly'[Priced hours input]))",
+            "formatString": "#,0.00",
+            "lineageTag": "b9fc38e3-90f6-54fc-8493-0e9b805b71fe"
+          },
+          {
+            "name": "Hourly PV capture price",
+            "expression": "DIVIDE(SUM('Market hourly'[PV revenue input]), SUM('Market hourly'[Priced PV input]))",
+            "formatString": "#,0.00",
+            "lineageTag": "7bf7f495-8ac2-5bb1-89e7-c2aa34ef99a5"
+          },
+          {
+            "name": "Priced hours",
+            "expression": "SUM('Market hourly'[Priced hours input])",
+            "formatString": "#,0.00",
+            "lineageTag": "3405104d-67ce-533b-b1ed-e7a11c8d7824"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Market hourly",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(DataFolder & \"\\market_hourly.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"market_month\", type date}, {\"expected_hours\", type number}, {\"priced_hours\", type number}, {\"negative_hours\", type number}, {\"price_time_integral\", type number}, {\"pv_revenue_proxy_eur\", type number}, {\"priced_pv_mwh\", type number}}, \"en-US\")",
+                "in Typed"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      },
+      {
+        "name": "Market native 15m",
+        "lineageTag": "44122332-8bd9-58ea-843d-25dfbf967685",
+        "columns": [
+          {
+            "name": "Month key",
+            "sourceColumn": "market_month",
+            "dataType": "dateTime",
+            "summarizeBy": "none",
+            "lineageTag": "8d83bf82-b3f3-5145-9567-bd73ab09b086",
+            "isHidden": true,
+            "formatString": "yyyy-MM-dd",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ]
+          },
+          {
+            "name": "Expected hours input",
+            "sourceColumn": "expected_hours",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "lineageTag": "8e6d8eaf-9b7a-593b-9e45-56d8a390317d",
+            "isHidden": true
+          },
+          {
+            "name": "Priced hours input",
+            "sourceColumn": "priced_hours",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "lineageTag": "c1bca577-4a35-5126-ac17-6dba556363be",
+            "isHidden": true
+          },
+          {
+            "name": "Negative hours input",
+            "sourceColumn": "negative_hours",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "lineageTag": "a3593a29-7619-551d-a23c-78841ab15374",
+            "isHidden": true
+          },
+          {
+            "name": "Price time integral",
+            "sourceColumn": "price_time_integral",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "lineageTag": "1aab8d73-9278-585d-b3f5-24b8f2313bfc",
+            "isHidden": true
+          },
+          {
+            "name": "PV revenue input",
+            "sourceColumn": "pv_revenue_proxy_eur",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "lineageTag": "3e1b52d7-4022-5501-a024-822d7cafce91",
+            "isHidden": true
+          },
+          {
+            "name": "Priced PV input",
+            "sourceColumn": "priced_pv_mwh",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "lineageTag": "ded8faca-8900-5da3-a147-54f30a00fa91",
+            "isHidden": true
+          }
+        ],
+        "measures": [
+          {
+            "name": "Native 15m negative price hours",
+            "expression": "SUM('Market native 15m'[Negative hours input])",
+            "formatString": "#,0.00",
+            "lineageTag": "bf75b4f9-ea22-5056-8a8f-0e183ff739a1"
+          },
+          {
+            "name": "Native 15m PV capture price",
+            "expression": "DIVIDE(SUM('Market native 15m'[PV revenue input]), SUM('Market native 15m'[Priced PV input]))",
+            "formatString": "#,0.00",
+            "lineageTag": "b7093c5b-f322-59b3-9afb-14f836bf5f87"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Market native 15m",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(DataFolder & \"\\market_native_15m.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"market_month\", type date}, {\"expected_hours\", type number}, {\"priced_hours\", type number}, {\"negative_hours\", type number}, {\"price_time_integral\", type number}, {\"pv_revenue_proxy_eur\", type number}, {\"priced_pv_mwh\", type number}}, \"en-US\")",
+                "in Typed"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      },
+      {
+        "name": "Installed capacity",
+        "lineageTag": "961de611-7bd4-5492-8c33-a83e2fc5f2dc",
+        "columns": [
+          {
+            "name": "Kreis AGS",
+            "sourceColumn": "kreis_ags",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "lineageTag": "6dbe3988-a3c7-5c53-8447-059197e36774",
+            "isHidden": true
+          },
+          {
+            "name": "PV MWp input",
+            "sourceColumn": "pv_gross_mwp",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "lineageTag": "69b76e23-db0c-5075-a534-e60d3a22c0bc",
+            "isHidden": true
+          },
+          {
+            "name": "Battery MW input",
+            "sourceColumn": "battery_net_mw",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "lineageTag": "03d75091-6ef7-5e10-addc-61b9f2a3b25a",
+            "isHidden": true
+          },
+          {
+            "name": "Battery MWh input",
+            "sourceColumn": "battery_usable_mwh",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "lineageTag": "75b5f87b-f134-5c99-9047-04917a81f7bc",
+            "isHidden": true
+          },
+          {
+            "name": "PV unit count input",
+            "sourceColumn": "pv_units",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "58f15745-5a44-55fc-ba06-485c671e5101",
+            "isHidden": true
+          },
+          {
+            "name": "Battery unit count input",
+            "sourceColumn": "battery_units",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "3190a1ee-c8bb-5bbe-ab15-ff15f9968d85",
+            "isHidden": true
+          }
+        ],
+        "measures": [
+          {
+            "name": "PV gross MWp",
+            "expression": "SUM('Installed capacity'[PV MWp input])",
+            "formatString": "#,0.00",
+            "lineageTag": "2a59c0b0-afb7-5878-bc1b-65386c02e445"
+          },
+          {
+            "name": "Battery net MW",
+            "expression": "SUM('Installed capacity'[Battery MW input])",
+            "formatString": "#,0.00",
+            "lineageTag": "80c28369-0cd1-5f72-9441-c95186bfb83f"
+          },
+          {
+            "name": "Battery usable MWh",
+            "expression": "SUM('Installed capacity'[Battery MWh input])",
+            "formatString": "#,0.00",
+            "lineageTag": "bb4fa423-c78c-595f-8c49-25dae166699a"
+          },
+          {
+            "name": "Districts shown",
+            "expression": "DISTINCTCOUNT('Installed capacity'[Kreis AGS])",
+            "formatString": "#,0",
+            "lineageTag": "0fb74f1b-53aa-5b66-899b-2a04eecd06bd"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Installed capacity",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(DataFolder & \"\\installed_capacity.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"kreis_ags\", type text}, {\"pv_gross_mwp\", type number}, {\"battery_net_mw\", type number}, {\"battery_usable_mwh\", type number}, {\"pv_units\", Int64.Type}, {\"battery_units\", Int64.Type}}, \"en-US\")",
+                "in Typed"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      },
+      {
+        "name": "Capacity additions",
+        "lineageTag": "d74ac892-5a7f-5c45-9626-ad54f84e7fdb",
+        "columns": [
+          {
+            "name": "Kreis AGS",
+            "sourceColumn": "kreis_ags",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "lineageTag": "9c230e09-ca7c-59d4-9f29-6658d03dbfdd",
+            "isHidden": true
+          },
+          {
+            "name": "Year sort",
+            "sourceColumn": "data_year",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "71376e39-d277-5b98-b4b9-e1c16455bb7a",
+            "isHidden": true
+          },
+          {
+            "name": "Period",
+            "sourceColumn": "period",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "lineageTag": "39b33ca2-e33a-5c5b-aed4-f55f8a882aca",
+            "isHidden": false,
+            "sortByColumn": "Year sort"
+          },
+          {
+            "name": "PV MWp input",
+            "sourceColumn": "pv_gross_mwp",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "lineageTag": "35dd8e85-c91d-5972-baaa-aedce2649c32",
+            "isHidden": true
+          },
+          {
+            "name": "Battery MW input",
+            "sourceColumn": "battery_net_mw",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "lineageTag": "8da8d039-331a-5c7d-a57d-e238f0384718",
+            "isHidden": true
+          },
+          {
+            "name": "Battery MWh input",
+            "sourceColumn": "battery_usable_mwh",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "lineageTag": "6ae34474-75ed-5c62-9634-4f1155f7ea19",
+            "isHidden": true
+          }
+        ],
+        "measures": [
+          {
+            "name": "New PV gross MWp",
+            "expression": "SUM('Capacity additions'[PV MWp input])",
+            "formatString": "#,0.00",
+            "lineageTag": "3608ea6e-6371-5105-a642-5b4836761d99"
+          },
+          {
+            "name": "New battery net MW",
+            "expression": "SUM('Capacity additions'[Battery MW input])",
+            "formatString": "#,0.00",
+            "lineageTag": "e414646a-f300-5a17-a495-58b76fc368f7"
+          },
+          {
+            "name": "New battery usable MWh",
+            "expression": "SUM('Capacity additions'[Battery MWh input])",
+            "formatString": "#,0.00",
+            "lineageTag": "c9448c03-c836-5bf9-af2c-7c00b33bfbb4"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Capacity additions",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(DataFolder & \"\\capacity_additions.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"kreis_ags\", type text}, {\"data_year\", Int64.Type}, {\"period\", type text}, {\"pv_gross_mwp\", type number}, {\"battery_net_mw\", type number}, {\"battery_usable_mwh\", type number}}, \"en-US\")",
+                "in Typed"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      },
+      {
+        "name": "Netztransparenz",
+        "lineageTag": "49994847-f047-5b7a-bb71-c54ba9515ad6",
+        "columns": [
+          {
+            "name": "Month key",
+            "sourceColumn": "month_start",
+            "dataType": "dateTime",
+            "summarizeBy": "none",
+            "lineageTag": "c5902dda-b29b-5854-b4ec-78579fabe900",
+            "isHidden": true,
+            "formatString": "yyyy-MM-dd",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ]
+          },
+          {
+            "name": "Window",
+            "sourceColumn": "calendar_window",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "lineageTag": "9f6a1c55-7a52-5f68-8986-bc216c55e653",
+            "isHidden": true
+          },
+          {
+            "name": "Source status",
+            "sourceColumn": "source_status",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "lineageTag": "f696f66a-d1c1-57f3-a9f3-4e55e9e26bd0",
+            "isHidden": true
+          },
+          {
+            "name": "Requested days input",
+            "sourceColumn": "requested_days",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "d493b1b6-e85b-5c03-b412-c02effebfe35",
+            "isHidden": true
+          },
+          {
+            "name": "Days with starts input",
+            "sourceColumn": "days_with_starts",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "2f730e2e-7a09-5df2-ac78-09a506266a94",
+            "isHidden": true
+          },
+          {
+            "name": "Published rows input",
+            "sourceColumn": "published_rows",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "7e01bde8-243a-5f10-9a99-b027a2c1c1b5",
+            "isHidden": true
+          }
+        ],
+        "measures": [
+          {
+            "name": "Published TSO rows",
+            "expression": "SUM('Netztransparenz'[Published rows input])",
+            "formatString": "#,0",
+            "lineageTag": "c43d82b8-c154-5584-827b-eb95f7c22a38"
+          },
+          {
+            "name": "Days with published starts",
+            "expression": "SUM('Netztransparenz'[Days with starts input])",
+            "formatString": "#,0",
+            "lineageTag": "a4a368d1-8d1c-5adc-8186-0f9ee2938b2d"
+          },
+          {
+            "name": "Days requested",
+            "expression": "SUM('Netztransparenz'[Requested days input])",
+            "formatString": "#,0",
+            "lineageTag": "8ccb9937-296f-5358-bf03-54d6ed826a4f"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Netztransparenz",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(DataFolder & \"\\tso_coverage.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"month_start\", type date}, {\"calendar_window\", type text}, {\"source_status\", type text}, {\"requested_days\", Int64.Type}, {\"days_with_starts\", Int64.Type}, {\"published_rows\", Int64.Type}}, \"en-US\")",
+                "in Typed"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      },
+      {
+        "name": "SMARD Bavaria",
+        "lineageTag": "5c0f4a07-a490-5c67-a710-fdaa027c47e8",
+        "columns": [
+          {
+            "name": "Month key",
+            "sourceColumn": "month_start",
+            "dataType": "dateTime",
+            "summarizeBy": "none",
+            "lineageTag": "00804650-7b4d-5821-b6cd-9f6761b1a16e",
+            "isHidden": true,
+            "formatString": "yyyy-MM-dd",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ]
+          },
+          {
+            "name": "PV reductions GWh input",
+            "sourceColumn": "pv_reduction_gwh",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "lineageTag": "97ae17a8-6cf6-587d-9ce6-3d7ae5cf3f6f",
+            "isHidden": true
+          }
+        ],
+        "measures": [
+          {
+            "name": "Bavaria PV reductions GWh",
+            "expression": "SUM('SMARD Bavaria'[PV reductions GWh input])",
+            "formatString": "#,0.00",
+            "lineageTag": "c59b2b93-4184-5572-9e75-a075884fcb34"
+          },
+          {
+            "name": "Official Bavaria months",
+            "expression": "COUNT('SMARD Bavaria'[PV reductions GWh input])",
+            "formatString": "#,0",
+            "lineageTag": "5b8ccaf4-b01b-5081-b978-3d92246e9d12"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "SMARD Bavaria",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(DataFolder & \"\\bavaria_pv_redispatch.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"month_start\", type date}, {\"pv_reduction_gwh\", type number}}, \"en-US\")",
+                "in Typed"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      },
+      {
+        "name": "Battery economics",
+        "lineageTag": "5f6ad5b6-c98b-5447-b95f-eca85ee510bc",
+        "columns": [
+          {
+            "name": "Year",
+            "sourceColumn": "market_year",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "c9646685-c981-5672-8eff-908db5a8f123",
+            "isHidden": false
+          },
+          {
+            "name": "Year role",
+            "sourceColumn": "year_role",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "lineageTag": "bf66dcc5-5060-5047-ae70-75a5deb3f665",
+            "isHidden": false
+          },
+          {
+            "name": "PV operating input",
+            "sourceColumn": "pv_only_operating_eur",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "lineageTag": "79a2785d-a346-5c73-a94d-9ba3d8852d14",
+            "isHidden": true
+          },
+          {
+            "name": "Hybrid operating input",
+            "sourceColumn": "hybrid_operating_eur",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "lineageTag": "4c54b841-6d38-5e65-889f-aef0bded3697",
+            "isHidden": true
+          },
+          {
+            "name": "Operating uplift input",
+            "sourceColumn": "delta_operating_eur",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "lineageTag": "99d4e2b1-2f2e-58ef-a2f6-91184ca2bea2",
+            "isHidden": true
+          },
+          {
+            "name": "After capital input",
+            "sourceColumn": "delta_after_capital_recovery_eur",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "lineageTag": "d363b0b7-b47f-5505-94b8-6c36795ea250",
+            "isHidden": true
+          }
+        ],
+        "measures": [
+          {
+            "name": "PV operating cash",
+            "expression": "AVERAGE('Battery economics'[PV operating input])",
+            "formatString": "#,0.00",
+            "lineageTag": "52da65df-2f9e-566c-9197-20f131682d0f"
+          },
+          {
+            "name": "Hybrid operating cash",
+            "expression": "AVERAGE('Battery economics'[Hybrid operating input])",
+            "formatString": "#,0.00",
+            "lineageTag": "27b64e19-cc89-5b73-b764-155f309c9482"
+          },
+          {
+            "name": "Battery operating uplift",
+            "expression": "AVERAGE('Battery economics'[Operating uplift input])",
+            "formatString": "#,0.00",
+            "lineageTag": "aa6d160f-a894-5e29-ac39-ae732ce6cc4a"
+          },
+          {
+            "name": "Battery after capital recovery",
+            "expression": "AVERAGE('Battery economics'[After capital input])",
+            "formatString": "#,0.00",
+            "lineageTag": "178c3777-2102-58b6-87c6-3e0b04c35e53"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Battery economics",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(Text.BeforeDelimiter(Text.TrimEnd(Text.Replace(DataFolder, \"/\", \"\\\"), \"\\\"), \"\\\", {1, RelativePosition.FromEnd}) & \"\\bankability\\2026-12-02\\annual_comparison.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"market_year\", Int64.Type}, {\"year_role\", type text}, {\"pv_only_operating_eur\", type number}, {\"hybrid_operating_eur\", type number}, {\"delta_operating_eur\", type number}, {\"delta_after_capital_recovery_eur\", type number}}, \"en-US\")",
+                "in Typed"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      },
+      {
+        "name": "Procurement",
+        "lineageTag": "f990f0ab-abd0-5b8a-9059-36ac4754efa1",
+        "columns": [
+          {
+            "name": "Period",
+            "sourceColumn": "period_id",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "lineageTag": "54a44405-cef7-5201-b530-e69ea44fe763",
+            "isHidden": false
+          },
+          {
+            "name": "Strategy",
+            "sourceColumn": "scenario",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "lineageTag": "2ba53a40-09e1-522c-8361-540b73c02641",
+            "isHidden": false
+          },
+          {
+            "name": "Cost input",
+            "sourceColumn": "comparison_cost_eur",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "lineageTag": "59a3b665-579b-5872-be31-26d183e8aee1",
+            "isHidden": true
+          },
+          {
+            "name": "Delta input",
+            "sourceColumn": "delta_to_spot_eur",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "lineageTag": "9c6b7701-fac8-538a-8796-8785be094ea9",
+            "isHidden": true
+          },
+          {
+            "name": "Demand input",
+            "sourceColumn": "demand_mwh",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "lineageTag": "df23685c-43c4-57a9-be07-544d3b1f4d2f",
+            "isHidden": true
+          },
+          {
+            "name": "P95 input",
+            "sourceColumn": "p95_daily_comparison_eur",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "lineageTag": "e05ba0e3-3d7c-5cd5-b623-3e7c3422924b",
+            "isHidden": true
+          },
+          {
+            "name": "Block input",
+            "sourceColumn": "ppa_mwh",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "lineageTag": "adbfac77-9958-576a-b968-78ebde820e0b",
+            "isHidden": true
+          },
+          {
+            "name": "Peak input",
+            "sourceColumn": "peak_import_mw",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "lineageTag": "3fd49f51-56e9-553d-96e4-424ac7e79023",
+            "isHidden": true
+          },
+          {
+            "name": "Shifted MWh input",
+            "sourceColumn": "shifted_mwh",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "lineageTag": "7996654d-564f-5ca4-b1e3-f35c9d267e55",
+            "isHidden": true
+          }
+        ],
+        "measures": [
+          {
+            "name": "Total procurement cost",
+            "expression": "IF(HASONEVALUE('Procurement'[Period]) && HASONEVALUE('Procurement'[Strategy]), SUM('Procurement'[Cost input]))",
+            "formatString": "#,0.00",
+            "lineageTag": "530e6fad-7d25-5546-9b30-947b62ca942b"
+          },
+          {
+            "name": "Cost vs spot",
+            "expression": "IF(HASONEVALUE('Procurement'[Period]) && HASONEVALUE('Procurement'[Strategy]), SUM('Procurement'[Delta input]))",
+            "formatString": "#,0.00",
+            "lineageTag": "09392bd6-cff2-55a8-8a30-a31b9280b33d"
+          },
+          {
+            "name": "Weighted procurement price",
+            "expression": "IF(HASONEVALUE('Procurement'[Period]) && HASONEVALUE('Procurement'[Strategy]), DIVIDE(SUM('Procurement'[Cost input]), SUM('Procurement'[Demand input])))",
+            "formatString": "#,0.00",
+            "lineageTag": "27c4dff3-3d60-53aa-8470-9656bcb8354a"
+          },
+          {
+            "name": "P95 daily cost",
+            "expression": "IF(HASONEVALUE('Procurement'[Period]) && HASONEVALUE('Procurement'[Strategy]), MAX('Procurement'[P95 input]))",
+            "formatString": "#,0.00",
+            "lineageTag": "49e6e7e9-e1fe-5983-bb11-a8a8309e95bb"
+          },
+          {
+            "name": "Hedged energy share",
+            "expression": "IF(HASONEVALUE('Procurement'[Period]) && HASONEVALUE('Procurement'[Strategy]), DIVIDE(SUM('Procurement'[Block input]), SUM('Procurement'[Demand input])))",
+            "formatString": "0.00%",
+            "lineageTag": "39b8107a-e7a5-52be-8fd0-36e1ab4808e5"
+          },
+          {
+            "name": "Peak import",
+            "expression": "IF(HASONEVALUE('Procurement'[Period]) && HASONEVALUE('Procurement'[Strategy]), MAX('Procurement'[Peak input]))",
+            "formatString": "#,0.00",
+            "lineageTag": "5520acaf-935f-5989-9901-25c70845bf1b"
+          },
+          {
+            "name": "Shifted energy",
+            "expression": "IF(HASONEVALUE('Procurement'[Period]) && HASONEVALUE('Procurement'[Strategy]), SUM('Procurement'[Shifted MWh input]))",
+            "formatString": "#,0.00",
+            "lineageTag": "6f419a70-c36b-5518-9073-9aa872aa7c0f"
+          },
+          {
+            "name": "Evaluation unit price",
+            "expression": "CALCULATE([Weighted procurement price], FILTER(ALL('Procurement'[Period]), 'Procurement'[Period] = \"2024–2025\"))",
+            "formatString": "#,0.00",
+            "lineageTag": "9b0dba6a-db26-5e07-8b7d-cc048a958c34"
+          },
+          {
+            "name": "Evaluation P95",
+            "expression": "CALCULATE([P95 daily cost], FILTER(ALL('Procurement'[Period]), 'Procurement'[Period] = \"2024–2025\"))",
+            "formatString": "#,0.00",
+            "lineageTag": "b9f18084-fcc5-547f-8e9c-d629757fa2ce"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Procurement",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(Text.BeforeDelimiter(Text.TrimEnd(Text.Replace(DataFolder, \"/\", \"\\\"), \"\\\"), \"\\\", {1, RelativePosition.FromEnd}) & \"\\procurement\\2026-12-02\\period_comparison.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"period_id\", type text}, {\"scenario\", type text}, {\"comparison_cost_eur\", type number}, {\"delta_to_spot_eur\", type number}, {\"demand_mwh\", type number}, {\"p95_daily_comparison_eur\", type number}, {\"ppa_mwh\", type number}, {\"peak_import_mw\", type number}, {\"shifted_mwh\", type number}}, \"en-US\"),",
+                "    Friendly = Table.TransformColumns(Typed, {{\"scenario\", each if _ = \"spot\" then \"Spot\" else if _ = \"ppa\" then \"PPA + spot\" else if _ = \"spot_flex\" then \"Spot + flexibility\" else _, type text}})",
+                "in Friendly"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      },
+      {
+        "name": "SMARD Germany",
+        "lineageTag": "81d9919e-e95f-5369-9a98-a1ad935012fe",
+        "columns": [
+          {
+            "name": "Month key",
+            "sourceColumn": "month_start",
+            "dataType": "dateTime",
+            "summarizeBy": "none",
+            "lineageTag": "9da0524f-745a-53b9-9238-447d21b00034",
+            "isHidden": true,
+            "formatString": "yyyy-MM-dd",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ]
+          },
+          {
+            "name": "Breakdown",
+            "sourceColumn": "breakdown",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "lineageTag": "eece5553-c400-57fd-a36f-abfad4e21c2a",
+            "isHidden": true
+          },
+          {
+            "name": "Network type",
+            "sourceColumn": "category",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "lineageTag": "cc0c8691-a9cd-50b4-a6f7-7760d37e064e",
+            "isHidden": true
+          },
+          {
+            "name": "Published GWh input",
+            "sourceColumn": "published_gwh",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "lineageTag": "278147a3-471c-5e87-ba0b-6b4e0b89dd9c",
+            "isHidden": true
+          }
+        ],
+        "measures": [
+          {
+            "name": "Transmission-caused GWh",
+            "expression": "CALCULATE(SUM('SMARD Germany'[Published GWh input]), 'SMARD Germany'[Breakdown] = \"causing_network_level\", 'SMARD Germany'[Network type] = \"transmission\")",
+            "formatString": "#,0.00",
+            "lineageTag": "7625f3ab-d9a1-5ffd-9313-d32c4828d8dd"
+          },
+          {
+            "name": "Distribution-caused GWh",
+            "expression": "CALCULATE(SUM('SMARD Germany'[Published GWh input]), 'SMARD Germany'[Breakdown] = \"causing_network_level\", 'SMARD Germany'[Network type] = \"distribution\")",
+            "formatString": "#,0.00",
+            "lineageTag": "7c674148-7d7d-5df0-a0c3-f208276b2a33"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "SMARD Germany",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(DataFolder & \"\\germany_renewable_redispatch.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"month_start\", type date}, {\"breakdown\", type text}, {\"category\", type text}, {\"published_gwh\", type number}}, \"en-US\")",
+                "in Typed"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "47dc4bd8-2bec-531e-9afd-fe41be43ebd0",
+        "fromTable": "Market hourly",
+        "fromColumn": "Month key",
+        "toTable": "Months",
+        "toColumn": "Month key",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "9ca74f55-94e8-5723-8d00-1a60a3dd95ce",
+        "fromTable": "Market native 15m",
+        "fromColumn": "Month key",
+        "toTable": "Months",
+        "toColumn": "Month key",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "e3d32e3b-fa14-515c-aaa3-630e39b4cec9",
+        "fromTable": "Netztransparenz",
+        "fromColumn": "Month key",
+        "toTable": "Months",
+        "toColumn": "Month key",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "91b22abd-b277-5948-8feb-d4f403c84f15",
+        "fromTable": "SMARD Bavaria",
+        "fromColumn": "Month key",
+        "toTable": "Months",
+        "toColumn": "Month key",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "7229f18a-e2f5-53da-b907-0f80f2ba1653",
+        "fromTable": "SMARD Germany",
+        "fromColumn": "Month key",
+        "toTable": "Months",
+        "toColumn": "Month key",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "2f1772fa-5237-52a2-b3ac-9f444c0a304a",
+        "fromTable": "Installed capacity",
+        "fromColumn": "Kreis AGS",
+        "toTable": "Districts",
+        "toColumn": "Kreis AGS",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "d807ac39-b65b-5892-b1e1-9cd82c803121",
+        "fromTable": "Capacity additions",
+        "fromColumn": "Kreis AGS",
+        "toTable": "Districts",
+        "toColumn": "Kreis AGS",
+        "crossFilteringBehavior": "oneDirection"
+      }
+    ],
+    "expressions": [
+      {
+        "name": "DataFolder",
+        "kind": "m",
+        "expression": "\"C:\\Bavaria\\data\\local\\fixture\\bi\\2026-12-02\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]",
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Text"
+          }
+        ]
+      }
+    ],
+    "annotations": [
+      {
+        "name": "PBI_QueryOrder",
+        "value": "[\"DataFolder\", \"Months\", \"Districts\", \"Market hourly\", \"Market native 15m\", \"Installed capacity\", \"Capacity additions\", \"Netztransparenz\", \"SMARD Bavaria\", \"Battery economics\", \"Procurement\", \"SMARD Germany\"]"
+      },
+      {
+        "name": "__PBI_TimeIntelligenceEnabled",
+        "value": "0"
+      }
+    ]
+  }
+}

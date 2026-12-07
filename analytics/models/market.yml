@@ -1,0 +1,32 @@
+version: 2
+models:
+  - name: fct_market_interval
+    description: "Market prices in DE-LU joined by UTC interval to reported DE power metrics. Grain includes resolution. Select a single resolution before aggregating."
+    columns:
+      - name: market_interval_id
+        data_tests: [not_null, unique]
+      - name: resolution_minutes
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [15, 60]
+                quote: false
+      - name: market_zone
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [DE-LU]
+      - name: utc_offset_minutes
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [60, 120]
+                quote: false
+  - name: mart_market_hour
+    description: "Comparable hourly DE-LU prices. Pre-switch values are published hours, post-switch values are means across the four native quarters when a source hour is not supplied."
+  - name: mart_market_quarter
+    description: "Native 15-minute day-ahead price and DE MWh since the change of delivery interval on 2025-10-01."
+  - name: mart_market_monthly
+    description: "Monthly coverage and additive inputs for rates and prices. Keep the resolution filter in reports. Price-weighted reported DE PV is a market proxy."
+  - name: mart_market_annual
+    description: "Annual summary by price resolution. first_month, last_month and months_in_window show partial native-resolution years."
