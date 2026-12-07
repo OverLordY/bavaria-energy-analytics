@@ -1,0 +1,87 @@
+{
+  "version": "1.0",
+  "vintage": "2026-12-02",
+  "timezone": "Europe/Berlin",
+  "pv": {
+    "latitude": 48.88,
+    "longitude": 12.58,
+    "reference": "Illustrative site near Straubing, Lower Bavaria",
+    "nominal_mwp": 5,
+    "inverter_mw_ac": 4.5,
+    "tilt_deg": 30,
+    "azimuth_deg_north": 180,
+    "module": "cSi:Free standing 2025",
+    "irradiance_dataset": "SARAH-3",
+    "pvgis_system_efficiency": 0.86,
+    "capex_eur_per_kwp": 800,
+    "fixed_opex_eur_per_kwp_year": 15
+  },
+  "battery": {
+    "charge_mw_ac": 2,
+    "discharge_mw_ac": 2,
+    "usable_soc_mwh": 4,
+    "round_trip_efficiency": 0.85,
+    "grid_charge_enabled": false,
+    "capex_eur_per_usable_kwh": 500,
+    "fixed_opex_eur_year": 30000,
+    "wear_eur_per_discharged_mwh": 5
+  },
+  "grid": {
+    "export_limit_mw": 4,
+    "import_limit_mw": 0,
+    "uniform_pv_curtailment_fraction": 0,
+    "incremental_connection_capex_eur": 0
+  },
+  "rule": {
+    "pv_export_price_floor_eur_per_mwh": 0,
+    "charge_from_local_hour": 8,
+    "charge_until_local_hour": 16,
+    "early_export_from_local_hour": 16,
+    "terminal_local_hours": [
+      22,
+      23
+    ],
+    "calibration_year": 2023,
+    "spread_quantile": 0.25,
+    "starting_soc_mwh": 0,
+    "terminal_soc_mwh": 0
+  },
+  "economics": {
+    "capital_recovery_rate": 0.08,
+    "battery_life_years": 15,
+    "pv_scale": 1,
+    "spot_price_scale": 1
+  },
+  "periods": {
+    "stress": [
+      2022
+    ],
+    "calibration": [
+      2023
+    ],
+    "evaluation": [
+      2024,
+      2025
+    ]
+  },
+  "sources": {
+    "market": "SMARD hourly DE–LU price mart, with aggregated hourly prices from 2025-10-01 per Phase 2 contract",
+    "pv": "JRC PVGIS 6 historical weather model. Scenario power, losses, orientation, location and inverter rating",
+    "battery_efficiency": "NREL 2024b ATB, round-trip efficiency benchmark. Symmetric one-way factors are model assumptions",
+    "battery_capex": "Fraunhofer ISE July 2024 utility-scale PV plus storage cost study gives 400–600 EUR/kWh; used as dated scenario range",
+    "other_parameters": "Illustrative assumptions. Grid and operating cost values are not site or supplier quotes"
+  },
+  "derived": {
+    "charge_efficiency": 0.9219544457292888,
+    "discharge_efficiency": 0.9219544457292888,
+    "calibration": {
+      "year": 2023,
+      "days": 365,
+      "positive_spread_days": 365
+    },
+    "fixed_hurdle_eur_per_charge_mwh": 39.40899999999999,
+    "daily_max_soc_mwh": 4,
+    "annual_battery_capital_recovery_eur": 233659.08987203997,
+    "breakeven_incremental_upfront_capex_eur": 619978.0354155339
+  }
+}

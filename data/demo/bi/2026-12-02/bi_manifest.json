@@ -1,0 +1,21 @@
+{
+  "release": "2026-12-02",
+  "data_status": "synthetic",
+  "sha256": {
+    "bi/2026-12-02/market_hourly.csv": "6c85d4ba5022bd72ed4ee8c4375b98a5228cfc2c64155c749486691b7926fdf5",
+    "bi/2026-12-02/market_native_15m.csv": "eafe1fb72f47b8c697f96356b45960e6a015eb795655d6cf94035097fc73b8db",
+    "bi/2026-12-02/districts.csv": "9817ff70d45ff2cba56e6ceb303253a3f56cfe32649c16f0954092f3605bf2c1",
+    "bi/2026-12-02/installed_capacity.csv": "b648fd35be6d9a5fe8108ceb6475e7738fbe64f0f18790a9cb8a13aec5c2f090",
+    "bi/2026-12-02/capacity_additions.csv": "4277bf2d8089df9354fca4e0460d94a10afb1c9fa73defd35d46e2fbafe198cf",
+    "bi/2026-12-02/bavaria_kreise.geojson": "085802d73a473cd26dc89ceb418e699cacbc0f3d59ab2bf2437b3db3f61fb7ac",
+    "bi/2026-12-02/bavaria_pv_redispatch.csv": "935346f5462ee0b53c1f561921d29bbf2dfe5dec542039eca3f151ba66eab4a2",
+    "bi/2026-12-02/tso_coverage.csv": "0d0477bc12ef00474d9d3f51a700c9197b8f98d7f2dbafafabe1d88663b71ba6",
+    "bankability/2026-12-02/annual_comparison.csv": "7234b37bef1fc2f4b609d8816f70686a3f08d906093cd2589b1c1f1e50923a83",
+    "bankability/2026-12-02/assumptions.json": "ab91cef4ab02834e7a7195231ea2cd77ff86a2d088cfb7050b79c9c463553ca4",
+    "bankability/2026-12-02/sensitivity_2024_2025.csv": "f33caf7cc08743dfce7cff7b5438ded8575b9f504fd1ef57e769363abb8a2790",
+    "procurement/2026-12-02/period_comparison.csv": "10e3842f2a3a09aa5ab59e9c05c3d26dbe36b08dd4052462cc1b4aea1b606810",
+    "procurement/2026-12-02/assumptions.json": "b69cdeffe6c299827236783809a5dcc0aeb429ba8722a2220972f8454424b3b8",
+    "procurement/2026-12-02/ppa_break_even.csv": "6c462baaa67a1aaa9321a0180ddb52d21064c1a9befb3fa0256732081f8270dc",
+    "procurement/2026-12-02/sensitivity_2024_2025.csv": "7b1fdc2922c8b4f7ed9291f53ff48e81acf9a386d7f76d8096a9ce4ce9b001a2"
+  }
+}

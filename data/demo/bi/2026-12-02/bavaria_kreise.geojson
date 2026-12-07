@@ -1,0 +1,3468 @@
+{
+  "type": "FeatureCollection",
+  "bbox": [
+    9.2,
+    47.15,
+    13.51,
+    50.5
+  ],
+  "boundary_as_of": "synthetic",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09001",
+        "kreis_name": "Sample district 01",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 1"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              9.2,
+              47.15
+            ],
+            [
+              9.2,
+              47.56
+            ],
+            [
+              9.55,
+              47.56
+            ],
+            [
+              9.55,
+              47.15
+            ],
+            [
+              9.2,
+              47.15
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09002",
+        "kreis_name": "Sample district 02",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 2"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              9.56,
+              47.15
+            ],
+            [
+              9.56,
+              47.56
+            ],
+            [
+              9.91,
+              47.56
+            ],
+            [
+              9.91,
+              47.15
+            ],
+            [
+              9.56,
+              47.15
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09003",
+        "kreis_name": "Sample district 03",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 3"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              9.92,
+              47.15
+            ],
+            [
+              9.92,
+              47.56
+            ],
+            [
+              10.27,
+              47.56
+            ],
+            [
+              10.27,
+              47.15
+            ],
+            [
+              9.92,
+              47.15
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09004",
+        "kreis_name": "Sample district 04",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 4"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              10.28,
+              47.15
+            ],
+            [
+              10.28,
+              47.56
+            ],
+            [
+              10.63,
+              47.56
+            ],
+            [
+              10.63,
+              47.15
+            ],
+            [
+              10.28,
+              47.15
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09005",
+        "kreis_name": "Sample district 05",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 5"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              10.64,
+              47.15
+            ],
+            [
+              10.64,
+              47.56
+            ],
+            [
+              10.99,
+              47.56
+            ],
+            [
+              10.99,
+              47.15
+            ],
+            [
+              10.64,
+              47.15
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09006",
+        "kreis_name": "Sample district 06",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 6"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              11.0,
+              47.15
+            ],
+            [
+              11.0,
+              47.56
+            ],
+            [
+              11.35,
+              47.56
+            ],
+            [
+              11.35,
+              47.15
+            ],
+            [
+              11.0,
+              47.15
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09007",
+        "kreis_name": "Sample district 07",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 7"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              11.36,
+              47.15
+            ],
+            [
+              11.36,
+              47.56
+            ],
+            [
+              11.71,
+              47.56
+            ],
+            [
+              11.71,
+              47.15
+            ],
+            [
+              11.36,
+              47.15
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09008",
+        "kreis_name": "Sample district 08",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 1"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              11.72,
+              47.15
+            ],
+            [
+              11.72,
+              47.56
+            ],
+            [
+              12.07,
+              47.56
+            ],
+            [
+              12.07,
+              47.15
+            ],
+            [
+              11.72,
+              47.15
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09009",
+        "kreis_name": "Sample district 09",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 2"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              12.08,
+              47.15
+            ],
+            [
+              12.08,
+              47.56
+            ],
+            [
+              12.43,
+              47.56
+            ],
+            [
+              12.43,
+              47.15
+            ],
+            [
+              12.08,
+              47.15
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09010",
+        "kreis_name": "Sample district 10",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 3"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              12.44,
+              47.15
+            ],
+            [
+              12.44,
+              47.56
+            ],
+            [
+              12.79,
+              47.56
+            ],
+            [
+              12.79,
+              47.15
+            ],
+            [
+              12.44,
+              47.15
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09011",
+        "kreis_name": "Sample district 11",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 4"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              12.8,
+              47.15
+            ],
+            [
+              12.8,
+              47.56
+            ],
+            [
+              13.15,
+              47.56
+            ],
+            [
+              13.15,
+              47.15
+            ],
+            [
+              12.8,
+              47.15
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09012",
+        "kreis_name": "Sample district 12",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 5"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              13.16,
+              47.15
+            ],
+            [
+              13.16,
+              47.56
+            ],
+            [
+              13.51,
+              47.56
+            ],
+            [
+              13.51,
+              47.15
+            ],
+            [
+              13.16,
+              47.15
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09013",
+        "kreis_name": "Sample district 13",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 6"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              9.2,
+              47.57
+            ],
+            [
+              9.2,
+              47.98
+            ],
+            [
+              9.55,
+              47.98
+            ],
+            [
+              9.55,
+              47.57
+            ],
+            [
+              9.2,
+              47.57
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09014",
+        "kreis_name": "Sample district 14",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 7"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              9.56,
+              47.57
+            ],
+            [
+              9.56,
+              47.98
+            ],
+            [
+              9.91,
+              47.98
+            ],
+            [
+              9.91,
+              47.57
+            ],
+            [
+              9.56,
+              47.57
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09015",
+        "kreis_name": "Sample district 15",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 1"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              9.92,
+              47.57
+            ],
+            [
+              9.92,
+              47.98
+            ],
+            [
+              10.27,
+              47.98
+            ],
+            [
+              10.27,
+              47.57
+            ],
+            [
+              9.92,
+              47.57
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09016",
+        "kreis_name": "Sample district 16",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 2"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              10.28,
+              47.57
+            ],
+            [
+              10.28,
+              47.98
+            ],
+            [
+              10.63,
+              47.98
+            ],
+            [
+              10.63,
+              47.57
+            ],
+            [
+              10.28,
+              47.57
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09017",
+        "kreis_name": "Sample district 17",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 3"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              10.64,
+              47.57
+            ],
+            [
+              10.64,
+              47.98
+            ],
+            [
+              10.99,
+              47.98
+            ],
+            [
+              10.99,
+              47.57
+            ],
+            [
+              10.64,
+              47.57
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09018",
+        "kreis_name": "Sample district 18",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 4"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              11.0,
+              47.57
+            ],
+            [
+              11.0,
+              47.98
+            ],
+            [
+              11.35,
+              47.98
+            ],
+            [
+              11.35,
+              47.57
+            ],
+            [
+              11.0,
+              47.57
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09019",
+        "kreis_name": "Sample district 19",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 5"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              11.36,
+              47.57
+            ],
+            [
+              11.36,
+              47.98
+            ],
+            [
+              11.71,
+              47.98
+            ],
+            [
+              11.71,
+              47.57
+            ],
+            [
+              11.36,
+              47.57
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09020",
+        "kreis_name": "Sample district 20",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 6"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              11.72,
+              47.57
+            ],
+            [
+              11.72,
+              47.98
+            ],
+            [
+              12.07,
+              47.98
+            ],
+            [
+              12.07,
+              47.57
+            ],
+            [
+              11.72,
+              47.57
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09021",
+        "kreis_name": "Sample district 21",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 7"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              12.08,
+              47.57
+            ],
+            [
+              12.08,
+              47.98
+            ],
+            [
+              12.43,
+              47.98
+            ],
+            [
+              12.43,
+              47.57
+            ],
+            [
+              12.08,
+              47.57
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09022",
+        "kreis_name": "Sample district 22",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 1"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              12.44,
+              47.57
+            ],
+            [
+              12.44,
+              47.98
+            ],
+            [
+              12.79,
+              47.98
+            ],
+            [
+              12.79,
+              47.57
+            ],
+            [
+              12.44,
+              47.57
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09023",
+        "kreis_name": "Sample district 23",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 2"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              12.8,
+              47.57
+            ],
+            [
+              12.8,
+              47.98
+            ],
+            [
+              13.15,
+              47.98
+            ],
+            [
+              13.15,
+              47.57
+            ],
+            [
+              12.8,
+              47.57
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09024",
+        "kreis_name": "Sample district 24",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 3"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              13.16,
+              47.57
+            ],
+            [
+              13.16,
+              47.98
+            ],
+            [
+              13.51,
+              47.98
+            ],
+            [
+              13.51,
+              47.57
+            ],
+            [
+              13.16,
+              47.57
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09025",
+        "kreis_name": "Sample district 25",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 4"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              9.2,
+              47.99
+            ],
+            [
+              9.2,
+              48.4
+            ],
+            [
+              9.55,
+              48.4
+            ],
+            [
+              9.55,
+              47.99
+            ],
+            [
+              9.2,
+              47.99
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09026",
+        "kreis_name": "Sample district 26",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 5"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              9.56,
+              47.99
+            ],
+            [
+              9.56,
+              48.4
+            ],
+            [
+              9.91,
+              48.4
+            ],
+            [
+              9.91,
+              47.99
+            ],
+            [
+              9.56,
+              47.99
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09027",
+        "kreis_name": "Sample district 27",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 6"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              9.92,
+              47.99
+            ],
+            [
+              9.92,
+              48.4
+            ],
+            [
+              10.27,
+              48.4
+            ],
+            [
+              10.27,
+              47.99
+            ],
+            [
+              9.92,
+              47.99
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09028",
+        "kreis_name": "Sample district 28",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 7"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              10.28,
+              47.99
+            ],
+            [
+              10.28,
+              48.4
+            ],
+            [
+              10.63,
+              48.4
+            ],
+            [
+              10.63,
+              47.99
+            ],
+            [
+              10.28,
+              47.99
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09029",
+        "kreis_name": "Sample district 29",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 1"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              10.64,
+              47.99
+            ],
+            [
+              10.64,
+              48.4
+            ],
+            [
+              10.99,
+              48.4
+            ],
+            [
+              10.99,
+              47.99
+            ],
+            [
+              10.64,
+              47.99
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09030",
+        "kreis_name": "Sample district 30",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 2"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              11.0,
+              47.99
+            ],
+            [
+              11.0,
+              48.4
+            ],
+            [
+              11.35,
+              48.4
+            ],
+            [
+              11.35,
+              47.99
+            ],
+            [
+              11.0,
+              47.99
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09031",
+        "kreis_name": "Sample district 31",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 3"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              11.36,
+              47.99
+            ],
+            [
+              11.36,
+              48.4
+            ],
+            [
+              11.71,
+              48.4
+            ],
+            [
+              11.71,
+              47.99
+            ],
+            [
+              11.36,
+              47.99
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09032",
+        "kreis_name": "Sample district 32",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 4"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              11.72,
+              47.99
+            ],
+            [
+              11.72,
+              48.4
+            ],
+            [
+              12.07,
+              48.4
+            ],
+            [
+              12.07,
+              47.99
+            ],
+            [
+              11.72,
+              47.99
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09033",
+        "kreis_name": "Sample district 33",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 5"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              12.08,
+              47.99
+            ],
+            [
+              12.08,
+              48.4
+            ],
+            [
+              12.43,
+              48.4
+            ],
+            [
+              12.43,
+              47.99
+            ],
+            [
+              12.08,
+              47.99
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09034",
+        "kreis_name": "Sample district 34",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 6"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              12.44,
+              47.99
+            ],
+            [
+              12.44,
+              48.4
+            ],
+            [
+              12.79,
+              48.4
+            ],
+            [
+              12.79,
+              47.99
+            ],
+            [
+              12.44,
+              47.99
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09035",
+        "kreis_name": "Sample district 35",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 7"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              12.8,
+              47.99
+            ],
+            [
+              12.8,
+              48.4
+            ],
+            [
+              13.15,
+              48.4
+            ],
+            [
+              13.15,
+              47.99
+            ],
+            [
+              12.8,
+              47.99
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09036",
+        "kreis_name": "Sample district 36",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 1"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              13.16,
+              47.99
+            ],
+            [
+              13.16,
+              48.4
+            ],
+            [
+              13.51,
+              48.4
+            ],
+            [
+              13.51,
+              47.99
+            ],
+            [
+              13.16,
+              47.99
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09037",
+        "kreis_name": "Sample district 37",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 2"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              9.2,
+              48.41
+            ],
+            [
+              9.2,
+              48.82
+            ],
+            [
+              9.55,
+              48.82
+            ],
+            [
+              9.55,
+              48.41
+            ],
+            [
+              9.2,
+              48.41
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09038",
+        "kreis_name": "Sample district 38",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 3"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              9.56,
+              48.41
+            ],
+            [
+              9.56,
+              48.82
+            ],
+            [
+              9.91,
+              48.82
+            ],
+            [
+              9.91,
+              48.41
+            ],
+            [
+              9.56,
+              48.41
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09039",
+        "kreis_name": "Sample district 39",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 4"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              9.92,
+              48.41
+            ],
+            [
+              9.92,
+              48.82
+            ],
+            [
+              10.27,
+              48.82
+            ],
+            [
+              10.27,
+              48.41
+            ],
+            [
+              9.92,
+              48.41
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09040",
+        "kreis_name": "Sample district 40",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 5"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              10.28,
+              48.41
+            ],
+            [
+              10.28,
+              48.82
+            ],
+            [
+              10.63,
+              48.82
+            ],
+            [
+              10.63,
+              48.41
+            ],
+            [
+              10.28,
+              48.41
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09041",
+        "kreis_name": "Sample district 41",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 6"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              10.64,
+              48.41
+            ],
+            [
+              10.64,
+              48.82
+            ],
+            [
+              10.99,
+              48.82
+            ],
+            [
+              10.99,
+              48.41
+            ],
+            [
+              10.64,
+              48.41
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09042",
+        "kreis_name": "Sample district 42",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 7"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              11.0,
+              48.41
+            ],
+            [
+              11.0,
+              48.82
+            ],
+            [
+              11.35,
+              48.82
+            ],
+            [
+              11.35,
+              48.41
+            ],
+            [
+              11.0,
+              48.41
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09043",
+        "kreis_name": "Sample district 43",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 1"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              11.36,
+              48.41
+            ],
+            [
+              11.36,
+              48.82
+            ],
+            [
+              11.71,
+              48.82
+            ],
+            [
+              11.71,
+              48.41
+            ],
+            [
+              11.36,
+              48.41
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09044",
+        "kreis_name": "Sample district 44",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 2"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              11.72,
+              48.41
+            ],
+            [
+              11.72,
+              48.82
+            ],
+            [
+              12.07,
+              48.82
+            ],
+            [
+              12.07,
+              48.41
+            ],
+            [
+              11.72,
+              48.41
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09045",
+        "kreis_name": "Sample district 45",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 3"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              12.08,
+              48.41
+            ],
+            [
+              12.08,
+              48.82
+            ],
+            [
+              12.43,
+              48.82
+            ],
+            [
+              12.43,
+              48.41
+            ],
+            [
+              12.08,
+              48.41
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09046",
+        "kreis_name": "Sample district 46",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 4"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              12.44,
+              48.41
+            ],
+            [
+              12.44,
+              48.82
+            ],
+            [
+              12.79,
+              48.82
+            ],
+            [
+              12.79,
+              48.41
+            ],
+            [
+              12.44,
+              48.41
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09047",
+        "kreis_name": "Sample district 47",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 5"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              12.8,
+              48.41
+            ],
+            [
+              12.8,
+              48.82
+            ],
+            [
+              13.15,
+              48.82
+            ],
+            [
+              13.15,
+              48.41
+            ],
+            [
+              12.8,
+              48.41
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09048",
+        "kreis_name": "Sample district 48",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 6"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              13.16,
+              48.41
+            ],
+            [
+              13.16,
+              48.82
+            ],
+            [
+              13.51,
+              48.82
+            ],
+            [
+              13.51,
+              48.41
+            ],
+            [
+              13.16,
+              48.41
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09049",
+        "kreis_name": "Sample district 49",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 7"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              9.2,
+              48.83
+            ],
+            [
+              9.2,
+              49.24
+            ],
+            [
+              9.55,
+              49.24
+            ],
+            [
+              9.55,
+              48.83
+            ],
+            [
+              9.2,
+              48.83
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09050",
+        "kreis_name": "Sample district 50",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 1"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              9.56,
+              48.83
+            ],
+            [
+              9.56,
+              49.24
+            ],
+            [
+              9.91,
+              49.24
+            ],
+            [
+              9.91,
+              48.83
+            ],
+            [
+              9.56,
+              48.83
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09051",
+        "kreis_name": "Sample district 51",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 2"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              9.92,
+              48.83
+            ],
+            [
+              9.92,
+              49.24
+            ],
+            [
+              10.27,
+              49.24
+            ],
+            [
+              10.27,
+              48.83
+            ],
+            [
+              9.92,
+              48.83
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09052",
+        "kreis_name": "Sample district 52",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 3"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              10.28,
+              48.83
+            ],
+            [
+              10.28,
+              49.24
+            ],
+            [
+              10.63,
+              49.24
+            ],
+            [
+              10.63,
+              48.83
+            ],
+            [
+              10.28,
+              48.83
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09053",
+        "kreis_name": "Sample district 53",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 4"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              10.64,
+              48.83
+            ],
+            [
+              10.64,
+              49.24
+            ],
+            [
+              10.99,
+              49.24
+            ],
+            [
+              10.99,
+              48.83
+            ],
+            [
+              10.64,
+              48.83
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09054",
+        "kreis_name": "Sample district 54",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 5"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              11.0,
+              48.83
+            ],
+            [
+              11.0,
+              49.24
+            ],
+            [
+              11.35,
+              49.24
+            ],
+            [
+              11.35,
+              48.83
+            ],
+            [
+              11.0,
+              48.83
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09055",
+        "kreis_name": "Sample district 55",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 6"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              11.36,
+              48.83
+            ],
+            [
+              11.36,
+              49.24
+            ],
+            [
+              11.71,
+              49.24
+            ],
+            [
+              11.71,
+              48.83
+            ],
+            [
+              11.36,
+              48.83
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09056",
+        "kreis_name": "Sample district 56",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 7"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              11.72,
+              48.83
+            ],
+            [
+              11.72,
+              49.24
+            ],
+            [
+              12.07,
+              49.24
+            ],
+            [
+              12.07,
+              48.83
+            ],
+            [
+              11.72,
+              48.83
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09057",
+        "kreis_name": "Sample district 57",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 1"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              12.08,
+              48.83
+            ],
+            [
+              12.08,
+              49.24
+            ],
+            [
+              12.43,
+              49.24
+            ],
+            [
+              12.43,
+              48.83
+            ],
+            [
+              12.08,
+              48.83
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09058",
+        "kreis_name": "Sample district 58",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 2"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              12.44,
+              48.83
+            ],
+            [
+              12.44,
+              49.24
+            ],
+            [
+              12.79,
+              49.24
+            ],
+            [
+              12.79,
+              48.83
+            ],
+            [
+              12.44,
+              48.83
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09059",
+        "kreis_name": "Sample district 59",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 3"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              12.8,
+              48.83
+            ],
+            [
+              12.8,
+              49.24
+            ],
+            [
+              13.15,
+              49.24
+            ],
+            [
+              13.15,
+              48.83
+            ],
+            [
+              12.8,
+              48.83
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09060",
+        "kreis_name": "Sample district 60",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 4"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              13.16,
+              48.83
+            ],
+            [
+              13.16,
+              49.24
+            ],
+            [
+              13.51,
+              49.24
+            ],
+            [
+              13.51,
+              48.83
+            ],
+            [
+              13.16,
+              48.83
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09061",
+        "kreis_name": "Sample district 61",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 5"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              9.2,
+              49.25
+            ],
+            [
+              9.2,
+              49.66
+            ],
+            [
+              9.55,
+              49.66
+            ],
+            [
+              9.55,
+              49.25
+            ],
+            [
+              9.2,
+              49.25
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09062",
+        "kreis_name": "Sample district 62",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 6"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              9.56,
+              49.25
+            ],
+            [
+              9.56,
+              49.66
+            ],
+            [
+              9.91,
+              49.66
+            ],
+            [
+              9.91,
+              49.25
+            ],
+            [
+              9.56,
+              49.25
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09063",
+        "kreis_name": "Sample district 63",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 7"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              9.92,
+              49.25
+            ],
+            [
+              9.92,
+              49.66
+            ],
+            [
+              10.27,
+              49.66
+            ],
+            [
+              10.27,
+              49.25
+            ],
+            [
+              9.92,
+              49.25
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09064",
+        "kreis_name": "Sample district 64",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 1"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              10.28,
+              49.25
+            ],
+            [
+              10.28,
+              49.66
+            ],
+            [
+              10.63,
+              49.66
+            ],
+            [
+              10.63,
+              49.25
+            ],
+            [
+              10.28,
+              49.25
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09065",
+        "kreis_name": "Sample district 65",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 2"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              10.64,
+              49.25
+            ],
+            [
+              10.64,
+              49.66
+            ],
+            [
+              10.99,
+              49.66
+            ],
+            [
+              10.99,
+              49.25
+            ],
+            [
+              10.64,
+              49.25
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09066",
+        "kreis_name": "Sample district 66",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 3"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              11.0,
+              49.25
+            ],
+            [
+              11.0,
+              49.66
+            ],
+            [
+              11.35,
+              49.66
+            ],
+            [
+              11.35,
+              49.25
+            ],
+            [
+              11.0,
+              49.25
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09067",
+        "kreis_name": "Sample district 67",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 4"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              11.36,
+              49.25
+            ],
+            [
+              11.36,
+              49.66
+            ],
+            [
+              11.71,
+              49.66
+            ],
+            [
+              11.71,
+              49.25
+            ],
+            [
+              11.36,
+              49.25
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09068",
+        "kreis_name": "Sample district 68",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 5"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              11.72,
+              49.25
+            ],
+            [
+              11.72,
+              49.66
+            ],
+            [
+              12.07,
+              49.66
+            ],
+            [
+              12.07,
+              49.25
+            ],
+            [
+              11.72,
+              49.25
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09069",
+        "kreis_name": "Sample district 69",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 6"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              12.08,
+              49.25
+            ],
+            [
+              12.08,
+              49.66
+            ],
+            [
+              12.43,
+              49.66
+            ],
+            [
+              12.43,
+              49.25
+            ],
+            [
+              12.08,
+              49.25
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09070",
+        "kreis_name": "Sample district 70",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 7"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              12.44,
+              49.25
+            ],
+            [
+              12.44,
+              49.66
+            ],
+            [
+              12.79,
+              49.66
+            ],
+            [
+              12.79,
+              49.25
+            ],
+            [
+              12.44,
+              49.25
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09071",
+        "kreis_name": "Sample district 71",
+        "kreis_type": "Synthetic district",
+        "regierungsbezirk_name": "Sample region 1"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              12.8,
+              49.25
+            ],
+            [
+              12.8,
+              49.66
+            ],
+            [
+              13.15,
+              49.66
+            ],
+            [
+              13.15,
+              49.25
+            ],
+            [
+              12.8,
+              49.25
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09072",
+        "kreis_name": "Sample district 72",
+        "kreis_type": "Synthetic city",
+        "regierungsbezirk_name": "Sample region 2"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              13.16,
+              49.25
+            ],
+            [
+              13.16,
+              49.66
+            ],
+            [
+              13.51,
+              49.66
+            ],
+            [
+              13.51,
+              49.25
+            ],
+            [
+              13.16,
+              49.25
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09073",
+        "kreis_name": "Sample district 73",
+        "kreis_type": "Synthetic city",
+        "regierungsbezirk_name": "Sample region 3"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              9.2,
+              49.67
+            ],
+            [
+              9.2,
+              50.08
+            ],
+            [
+              9.55,
+              50.08
+            ],
+            [
+              9.55,
+              49.67
+            ],
+            [
+              9.2,
+              49.67
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09074",
+        "kreis_name": "Sample district 74",
+        "kreis_type": "Synthetic city",
+        "regierungsbezirk_name": "Sample region 4"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              9.56,
+              49.67
+            ],
+            [
+              9.56,
+              50.08
+            ],
+            [
+              9.91,
+              50.08
+            ],
+            [
+              9.91,
+              49.67
+            ],
+            [
+              9.56,
+              49.67
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09075",
+        "kreis_name": "Sample district 75",
+        "kreis_type": "Synthetic city",
+        "regierungsbezirk_name": "Sample region 5"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              9.92,
+              49.67
+            ],
+            [
+              9.92,
+              50.08
+            ],
+            [
+              10.27,
+              50.08
+            ],
+            [
+              10.27,
+              49.67
+            ],
+            [
+              9.92,
+              49.67
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09076",
+        "kreis_name": "Sample district 76",
+        "kreis_type": "Synthetic city",
+        "regierungsbezirk_name": "Sample region 6"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              10.28,
+              49.67
+            ],
+            [
+              10.28,
+              50.08
+            ],
+            [
+              10.63,
+              50.08
+            ],
+            [
+              10.63,
+              49.67
+            ],
+            [
+              10.28,
+              49.67
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09077",
+        "kreis_name": "Sample district 77",
+        "kreis_type": "Synthetic city",
+        "regierungsbezirk_name": "Sample region 7"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              10.64,
+              49.67
+            ],
+            [
+              10.64,
+              50.08
+            ],
+            [
+              10.99,
+              50.08
+            ],
+            [
+              10.99,
+              49.67
+            ],
+            [
+              10.64,
+              49.67
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09078",
+        "kreis_name": "Sample district 78",
+        "kreis_type": "Synthetic city",
+        "regierungsbezirk_name": "Sample region 1"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              11.0,
+              49.67
+            ],
+            [
+              11.0,
+              50.08
+            ],
+            [
+              11.35,
+              50.08
+            ],
+            [
+              11.35,
+              49.67
+            ],
+            [
+              11.0,
+              49.67
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09079",
+        "kreis_name": "Sample district 79",
+        "kreis_type": "Synthetic city",
+        "regierungsbezirk_name": "Sample region 2"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              11.36,
+              49.67
+            ],
+            [
+              11.36,
+              50.08
+            ],
+            [
+              11.71,
+              50.08
+            ],
+            [
+              11.71,
+              49.67
+            ],
+            [
+              11.36,
+              49.67
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09080",
+        "kreis_name": "Sample district 80",
+        "kreis_type": "Synthetic city",
+        "regierungsbezirk_name": "Sample region 3"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              11.72,
+              49.67
+            ],
+            [
+              11.72,
+              50.08
+            ],
+            [
+              12.07,
+              50.08
+            ],
+            [
+              12.07,
+              49.67
+            ],
+            [
+              11.72,
+              49.67
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09081",
+        "kreis_name": "Sample district 81",
+        "kreis_type": "Synthetic city",
+        "regierungsbezirk_name": "Sample region 4"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              12.08,
+              49.67
+            ],
+            [
+              12.08,
+              50.08
+            ],
+            [
+              12.43,
+              50.08
+            ],
+            [
+              12.43,
+              49.67
+            ],
+            [
+              12.08,
+              49.67
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09082",
+        "kreis_name": "Sample district 82",
+        "kreis_type": "Synthetic city",
+        "regierungsbezirk_name": "Sample region 5"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              12.44,
+              49.67
+            ],
+            [
+              12.44,
+              50.08
+            ],
+            [
+              12.79,
+              50.08
+            ],
+            [
+              12.79,
+              49.67
+            ],
+            [
+              12.44,
+              49.67
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09083",
+        "kreis_name": "Sample district 83",
+        "kreis_type": "Synthetic city",
+        "regierungsbezirk_name": "Sample region 6"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              12.8,
+              49.67
+            ],
+            [
+              12.8,
+              50.08
+            ],
+            [
+              13.15,
+              50.08
+            ],
+            [
+              13.15,
+              49.67
+            ],
+            [
+              12.8,
+              49.67
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09084",
+        "kreis_name": "Sample district 84",
+        "kreis_type": "Synthetic city",
+        "regierungsbezirk_name": "Sample region 7"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              13.16,
+              49.67
+            ],
+            [
+              13.16,
+              50.08
+            ],
+            [
+              13.51,
+              50.08
+            ],
+            [
+              13.51,
+              49.67
+            ],
+            [
+              13.16,
+              49.67
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09085",
+        "kreis_name": "Sample district 85",
+        "kreis_type": "Synthetic city",
+        "regierungsbezirk_name": "Sample region 1"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              9.2,
+              50.09
+            ],
+            [
+              9.2,
+              50.5
+            ],
+            [
+              9.55,
+              50.5
+            ],
+            [
+              9.55,
+              50.09
+            ],
+            [
+              9.2,
+              50.09
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09086",
+        "kreis_name": "Sample district 86",
+        "kreis_type": "Synthetic city",
+        "regierungsbezirk_name": "Sample region 2"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              9.56,
+              50.09
+            ],
+            [
+              9.56,
+              50.5
+            ],
+            [
+              9.91,
+              50.5
+            ],
+            [
+              9.91,
+              50.09
+            ],
+            [
+              9.56,
+              50.09
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09087",
+        "kreis_name": "Sample district 87",
+        "kreis_type": "Synthetic city",
+        "regierungsbezirk_name": "Sample region 3"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              9.92,
+              50.09
+            ],
+            [
+              9.92,
+              50.5
+            ],
+            [
+              10.27,
+              50.5
+            ],
+            [
+              10.27,
+              50.09
+            ],
+            [
+              9.92,
+              50.09
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09088",
+        "kreis_name": "Sample district 88",
+        "kreis_type": "Synthetic city",
+        "regierungsbezirk_name": "Sample region 4"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              10.28,
+              50.09
+            ],
+            [
+              10.28,
+              50.5
+            ],
+            [
+              10.63,
+              50.5
+            ],
+            [
+              10.63,
+              50.09
+            ],
+            [
+              10.28,
+              50.09
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09089",
+        "kreis_name": "Sample district 89",
+        "kreis_type": "Synthetic city",
+        "regierungsbezirk_name": "Sample region 5"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              10.64,
+              50.09
+            ],
+            [
+              10.64,
+              50.5
+            ],
+            [
+              10.99,
+              50.5
+            ],
+            [
+              10.99,
+              50.09
+            ],
+            [
+              10.64,
+              50.09
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09090",
+        "kreis_name": "Sample district 90",
+        "kreis_type": "Synthetic city",
+        "regierungsbezirk_name": "Sample region 6"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              11.0,
+              50.09
+            ],
+            [
+              11.0,
+              50.5
+            ],
+            [
+              11.35,
+              50.5
+            ],
+            [
+              11.35,
+              50.09
+            ],
+            [
+              11.0,
+              50.09
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09091",
+        "kreis_name": "Sample district 91",
+        "kreis_type": "Synthetic city",
+        "regierungsbezirk_name": "Sample region 7"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              11.36,
+              50.09
+            ],
+            [
+              11.36,
+              50.5
+            ],
+            [
+              11.71,
+              50.5
+            ],
+            [
+              11.71,
+              50.09
+            ],
+            [
+              11.36,
+              50.09
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09092",
+        "kreis_name": "Sample district 92",
+        "kreis_type": "Synthetic city",
+        "regierungsbezirk_name": "Sample region 1"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              11.72,
+              50.09
+            ],
+            [
+              11.72,
+              50.5
+            ],
+            [
+              12.07,
+              50.5
+            ],
+            [
+              12.07,
+              50.09
+            ],
+            [
+              11.72,
+              50.09
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09093",
+        "kreis_name": "Sample district 93",
+        "kreis_type": "Synthetic city",
+        "regierungsbezirk_name": "Sample region 2"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              12.08,
+              50.09
+            ],
+            [
+              12.08,
+              50.5
+            ],
+            [
+              12.43,
+              50.5
+            ],
+            [
+              12.43,
+              50.09
+            ],
+            [
+              12.08,
+              50.09
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09094",
+        "kreis_name": "Sample district 94",
+        "kreis_type": "Synthetic city",
+        "regierungsbezirk_name": "Sample region 3"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              12.44,
+              50.09
+            ],
+            [
+              12.44,
+              50.5
+            ],
+            [
+              12.79,
+              50.5
+            ],
+            [
+              12.79,
+              50.09
+            ],
+            [
+              12.44,
+              50.09
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09095",
+        "kreis_name": "Sample district 95",
+        "kreis_type": "Synthetic city",
+        "regierungsbezirk_name": "Sample region 4"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              12.8,
+              50.09
+            ],
+            [
+              12.8,
+              50.5
+            ],
+            [
+              13.15,
+              50.5
+            ],
+            [
+              13.15,
+              50.09
+            ],
+            [
+              12.8,
+              50.09
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kreis_ags": "09096",
+        "kreis_name": "Sample district 96",
+        "kreis_type": "Synthetic city",
+        "regierungsbezirk_name": "Sample region 5"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              13.16,
+              50.09
+            ],
+            [
+              13.16,
+              50.5
+            ],
+            [
+              13.51,
+              50.5
+            ],
+            [
+              13.51,
+              50.09
+            ],
+            [
+              13.16,
+              50.09
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

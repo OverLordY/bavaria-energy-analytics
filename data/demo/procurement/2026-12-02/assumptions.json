@@ -1,0 +1,78 @@
+{
+  "version": "1.0",
+  "vintage": "2026-12-02",
+  "market_zone": "DE-LU",
+  "time_zone": "Europe/Berlin",
+  "periods": {
+    "stress": [
+      2022
+    ],
+    "calibration": [
+      2023
+    ],
+    "evaluation": [
+      2024,
+      2025
+    ]
+  },
+  "plant": {
+    "description": "Synthetic industrial plant in Bavaria; continuous base process and weekday production shift",
+    "base_mw": 2,
+    "weekday_extra_mw": 1,
+    "weekday_start_hour": 6,
+    "weekday_end_hour": 22,
+    "site_import_limit_mw": 3.5,
+    "public_holidays_modeled": false
+  },
+  "ppa": {
+    "product": "Physical fixed-volume baseload block",
+    "block_mw": 1,
+    "strike_eur_mwh": 85,
+    "fee_eur_mwh": 0
+  },
+  "flexibility": {
+    "donor_start_hour": 14,
+    "donor_end_hour": 22,
+    "receiver_start_hour": 6,
+    "receiver_end_hour": 14,
+    "donor_max_mw": 0.5,
+    "receiver_max_mw": 0.5,
+    "shift_max_mwh_per_day": 2,
+    "marginal_cost_eur_mwh": 5,
+    "positive_best_net_spread_quantile": 0.25
+  },
+  "sensitivity": {
+    "ppa_strike_eur_mwh": [
+      65,
+      75,
+      95,
+      105
+    ],
+    "ppa_block_mw": [
+      0.5,
+      1.5
+    ],
+    "flex_cost_eur_mwh": [
+      0,
+      15
+    ],
+    "flex_limit_mwh_day": [
+      1,
+      3
+    ],
+    "flex_import_mw": [
+      3,
+      3.25
+    ]
+  },
+  "boundaries": "Wholesale DE–LU day-ahead, plus a separate marginal shifting cost. No tariff, supplier margin, tax, imbalance fee, fixed enablement cost, or minimum-demand charge; all prices besides observed day-ahead are illustrative.",
+  "derived": {
+    "ppa_delivered_eur_mwh": 85,
+    "calibration": {
+      "days": 365,
+      "eligible_weekdays": 260,
+      "positive_days": 260,
+      "minimum_net_spread_eur_mwh": 108.0
+    }
+  }
+}
