@@ -16,6 +16,10 @@ The historical market covers complete years 2022–2025 for the Germany–Luxemb
 
 ![Power BI procurement results on the historical evaluation sample](docs/images/historical-procurement-powerbi.png)
 
+## Live demo
+
+[Open the live Streamlit demo](https://bavaria-energy-analytics.streamlit.app/) with synthetic data. All four sections are available without signing in.
+
 ## Run from a fresh checkout
 
 Use Python 3.12 and [uv](https://docs.astral.sh/uv/). In the project directory, generate the synthetic dataset and run its checks.
