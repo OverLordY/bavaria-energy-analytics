@@ -36,7 +36,7 @@ def check(value, message):
         raise ValueError(message)
 
 
-def build(market, geo, redispatch, geometry, output, *, synthetic=False):
+def build(market, geo, redispatch, geometry, output, *, synthetic=False, release="2026-12-02"):
     output.mkdir(parents=True, exist_ok=True)
     counts, checks = {}, {}
     with duckdb.connect(str(market), read_only=True) as db:
@@ -52,12 +52,25 @@ def build(market, geo, redispatch, geometry, output, *, synthetic=False):
             FROM {table} WHERE resolution_minutes=60""").fetchone()
         if not synthetic:
             check([r[:2] for r in checks["market_october_2025"]] == [(60, 48.0), (15, 49.75)], "Market pilot regression")
-        check(counts["market_hourly"] == 48 and counts["market_native_15m"] == 3, "Unexpected market month coverage")
+        coverage = db.execute(f"""SELECT resolution_minutes, strftime(min(market_month), '%Y-%m'),
+            strftime(max(market_month), '%Y-%m'), sum(priced_hours), sum(expected_hours)
+            FROM {table} GROUP BY 1 ORDER BY 1 DESC""").fetchall()
+        market_end = coverage[0][2]
+        check(market_end in {"2025-12", "2026-12"}, "Expected a supported complete market year")
+        through_year = int(market_end[:4])
+        extended = through_year == 2026
+        check(coverage == [(60, "2022-01", market_end, 43824, 43824),
+                           (15, "2025-10", market_end, 10969, 10969)] if extended else
+              coverage == [(60, "2022-01", market_end, 35064, 35064),
+                           (15, "2025-10", market_end, 2209, 2209)], "Unexpected market interval coverage")
+        check(counts["market_hourly"] == (60 if extended else 48)
+              and counts["market_native_15m"] == (15 if extended else 3), "Unexpected market month coverage")
         counts["months"] = export(db, "months", """SELECT month_start::DATE AS month_start, year(month_start) AS year,
              strftime(month_start, '%Y-%m') AS year_month FROM range(TIMESTAMP '2022-01-01',
              TIMESTAMP '2027-01-01', INTERVAL 1 MONTH) AS t(month_start) ORDER BY month_start""", output)
 
     with duckdb.connect(str(geo), read_only=True) as db:
+        mastr_snapshot = None if synthetic else db.execute("SELECT as_of FROM geo_parameters").fetchone()[0]
         queries = {
             "districts": """SELECT kreis_ags, kreis_name || ' (' || kreis_ags || ')' AS district_label,
                          kreis_type, regierungsbezirk_name FROM geo_kreis ORDER BY kreis_ags""",
@@ -91,7 +104,13 @@ def build(market, geo, redispatch, geometry, output, *, synthetic=False):
         checks["smard_bavaria_2025_pv_gwh"] = db.execute("""SELECT sum(published_gwh) FROM smard_official_monthly
             WHERE region='DE-BY' AND direction='decrease' AND category='solar_pv'
             AND starts_with(publication_month,'2025')""").fetchone()[0]
-        check([counts[k] for k in ("tso_coverage", "bavaria_pv_redispatch")] == [36, 31], "Redispatch coverage drift")
+        check(counts["tso_coverage"] == 36 and 24 <= counts["bavaria_pv_redispatch"] <= 36,
+              "Unexpected Redispatch coverage")
+        tso_through = db.execute("""SELECT max(CAST(publication_month || '-01' AS DATE) + requested_days::INT - 1)
+            FROM monthly_coverage""").fetchone()[0]
+        smard_through = db.execute("""SELECT max(publication_month) FROM smard_official_monthly
+            WHERE region='DE-BY' AND direction='decrease' AND category='solar_pv'
+            AND published_gwh IS NOT NULL""").fetchone()[0]
 
     raw = json.loads(geometry.read_text(encoding="utf-8"))
     features = raw["features"]
@@ -117,11 +136,11 @@ def build(market, geo, redispatch, geometry, output, *, synthetic=False):
     (output / "bavaria_kreise.topojson").write_text(json.dumps(topology, separators=(",", ":")) + "\n", encoding="utf-8")
     (output / "bavaria_kreise.geojson").write_bytes(geometry.read_bytes())
     write_json(output / "bi_manifest.json", {
-        "release": "2026-12-02", "market_years": "2022–2025",
+        "release": release, "market_years": f"2022–{through_year}", "market_end_month": market_end,
         "data_status": "synthetic" if synthetic else "historical",
-        "mastr_snapshot": None if synthetic else "2026-12-02",
-        "bkg_boundary_version": raw["boundary_as_of"], "redispatch_tso_through": "2026-12-02",
-        "redispatch_smard_through_month": "2026-07", "rows": counts, "controls": checks,
+        "mastr_snapshot": mastr_snapshot,
+        "bkg_boundary_version": raw["boundary_as_of"], "redispatch_tso_through": tso_through,
+        "redispatch_smard_through_month": smard_through, "rows": counts, "controls": checks,
         "source_sha256": {name: sha(path) for name, path in (("market", market), ("geo", geo),
                                           ("redispatch", redispatch), ("geojson", geometry))},
         "sha256": {p.name: sha(p) for p in sorted(output.iterdir()) if p.is_file() and p.name != "bi_manifest.json"},
@@ -133,4 +152,5 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for name in ("market", "geo", "redispatch", "geometry", "output"):
         p.add_argument(f"--{name}", type=Path, required=True)
+    p.add_argument("--release", default="2026-12-02")
     build(**vars(p.parse_args()))

@@ -9,6 +9,7 @@ from io import StringIO
 import json
 from pathlib import Path
 import time
+from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
@@ -47,14 +48,25 @@ def retrieve(year, out, pv, dataset):
             expected = int((end - first).total_seconds() / 3600)
             if len(data) != expected or not all("Power" in row and "Time" in row for row in data):
                 raise ValueError(f"{year}: {len(data)} rows, expected {expected}")
-            path.write_bytes(raw)
-            sidecar.write_text(json.dumps({
+            raw_pending = path.with_suffix(".csv.tmp")
+            meta_pending = sidecar.with_suffix(".json.tmp")
+            raw_pending.write_bytes(raw)
+            meta_pending.write_text(json.dumps({
                 "url": request_url, "http_date": source_time, "retrieved_at_utc": datetime.now(timezone.utc).isoformat(),
                 "sha256": hashlib.sha256(raw).hexdigest(), "rows": len(data), "utc_first": first.isoformat(),
                 "utc_end_exclusive": end.isoformat(), "year": year,
             }, indent=2) + "\n", encoding="utf-8")
+            raw_pending.replace(path)
+            meta_pending.replace(sidecar)
             print(year, len(data), data[0]["Time"], data[-1]["Time"], flush=True)
             return
+        except HTTPError as error:
+            if error.code not in {408, 429, 500, 502, 503, 504}:
+                raise ValueError(f"PVGIS {dataset} {year} was unavailable (HTTP {error.code}). "
+                                 "Check the provider's published coverage or use a verified local archive.") from error
+            if attempt == 2:
+                raise
+            time.sleep(2 * (attempt + 1))
         except OSError:
             if attempt == 2:
                 raise
@@ -66,8 +78,12 @@ if __name__ == "__main__":
     p.add_argument("--assumptions", required=True, type=Path)
     p.add_argument("--output", required=True, type=Path)
     p.add_argument("--dataset", choices=("SARAH-3", "ERA5"), default="SARAH-3")
+    p.add_argument("--from-year", type=int, default=2022)
+    p.add_argument("--through-year", type=int, default=2025)
     a = p.parse_args()
+    if not (2022 <= a.from_year <= a.through_year < datetime.now(BERLIN).year):
+        p.error("Choose complete Berlin calendar years from 2022 onward.")
     settings = json.loads(a.assumptions.read_text(encoding="utf-8"))["pv"]
     a.output.mkdir(parents=True, exist_ok=True)
     with ThreadPoolExecutor(max_workers=2) as pool:
-        list(pool.map(lambda y: retrieve(y, a.output, settings, a.dataset), range(2022, 2026)))
+        list(pool.map(lambda y: retrieve(y, a.output, settings, a.dataset), range(a.from_year, a.through_year + 1)))

@@ -99,7 +99,7 @@ def market_page(release, metadata):
     if resolution == "Native 15-minute":
         st.caption("Native 15-minute data start in October 2025. Choose Hourly to view earlier months.")
     if selected.empty:
-        st.warning("No native 15-minute data in the selected months. Choose October–December 2025.")
+        st.warning("No native 15-minute data in the selected months. Choose dates from October 2025 onward.")
         return
 
     result = market_metrics(selected)
@@ -114,7 +114,7 @@ def market_page(release, metadata):
     st.caption(f"{result['priced_hours']:,.2f} of {result['expected_hours']:,.2f} expected hours priced "
                f"({number(None if coverage is None else coverage * 100, '%')}). "
                f"Displayed months {selected.market_month.iloc[0][:7]} to {selected.market_month.iloc[-1][:7]}. "
-               "The market release ends in December 2025.")
+               f"The market release ends in {months[-1]}.")
     if coverage is not None and coverage < 1:
         st.warning("Some hours have no price. Missing prices are excluded from the price-based metrics.")
     selected["Day-ahead"] = (selected.price_time_integral / selected.priced_hours).where(selected.priced_hours != 0)
@@ -241,18 +241,20 @@ def bavaria_page(release, metadata):
     if synthetic:
         st.caption("Capacity and commissioning values are simulated. The 2026 row illustrates a partial year.")
     else:
-        st.caption("MaStR snapshot 2 December 2026. 2026 commissioning totals are year to date.")
+        st.caption(f"MaStR snapshot {metadata['mastr_snapshot']}. The table marks partial commissioning years as YTD.")
     if official_geography:
-        st.caption("Boundaries as of 1 January 2025. © BKG (2026) dl-de/by-2-0. "
+        boundary = metadata.get("bkg_boundary_version") or metadata.get("geography", {}).get("boundary_date", "2025-01-01")
+        st.caption(f"Boundaries as of {boundary}. © BKG (2026) dl-de/by-2-0. "
                    "Bavaria extract with selected attributes.")
         st.markdown("[BKG source and attribution](https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_vg_nuts.pdf) · "
                     "[MaStR data source](https://www.marktstammdatenregister.de/MaStR/Datendownload)")
     else:
         st.caption("The offline fixture uses synthetic district names and shapes.")
-    redispatch(release, synthetic)
+    redispatch(release, metadata)
 
 
-def redispatch(release, synthetic):
+def redispatch(release, metadata):
+    synthetic = metadata.get("data_status") == "synthetic"
     with st.expander("Redispatch and publication coverage"):
         state = load(release, "bi", "bavaria_pv_redispatch.csv").rename(columns={"pv_reduction_gwh": "Bavaria PV reductions (GWh)"})
         tso = load(release, "bi", "tso_coverage.csv")
@@ -275,8 +277,8 @@ def redispatch(release, synthetic):
             st.caption("Simulated monthly values cover 2024–2026. December 2026 illustrates an incomplete window.")
         else:
             st.caption("Grid figures are published aggregates for Bavaria and the TSO coverage series. "
-                       "District selection applies to registered capacity. SMARD through July 2026. "
-                       "Netztransparenz through 2 December 2026, with a partial December.")
+                       f"SMARD data through {metadata['redispatch_smard_through_month']}. "
+                       f"Netztransparenz coverage through {metadata['redispatch_tso_through']}.")
         show_table(grid, {"month_start": "Month", "Bavaria PV reductions (GWh)": "Bavaria PV · GWh",
                           "published_rows": "TSO rows", "days_with_starts": "Days with starts", "calendar_window": "Window"})
 
@@ -284,8 +286,11 @@ def redispatch(release, synthetic):
 def bankability_page(release, _metadata):
     st.header("Battery economics")
     annual = load(release, "bankability", "annual_comparison.csv")
-    periods = {"2024–2025 · evaluation": [2024, 2025], "2022 · stress": [2022], "2023 · calibration": [2023],
-               "2024 · evaluation": [2024], "2025 · evaluation": [2025]}
+    periods = {"2024–2025 · evaluation": [2024, 2025]}
+    if 2026 in annual.market_year.values:
+        periods = {"2025–2026 · comparison": [2025, 2026], **periods}
+    periods.update({f"{row.market_year} · {row.year_role}": [row.market_year]
+                    for row in annual.sort_values("market_year").itertuples()})
     period = st.selectbox("Battery period", list(periods))
     sample = annual[annual.market_year.isin(periods[period])]
     values = bankability_metrics(sample)
@@ -338,7 +343,9 @@ def bankability_page(release, _metadata):
 def procurement_page(release, _metadata):
     st.header("Procurement")
     summary = load(release, "procurement", "period_comparison.csv")
-    periods = ["2024–2025", "2022", "2023", "2024", "2025", "2022–2025"]
+    available = summary.period_id.unique()
+    periods = [period for period in ("2025–2026", "2024–2025") if period in available]
+    periods += sorted(set(available) - set(periods))
     period = st.selectbox("Procurement period", periods)
     selected = procurement_metrics(summary, period)
     selected["Strategy"] = selected.scenario.map(STRATEGIES)

@@ -179,6 +179,11 @@ def write_export(writer: csv.writer, rows: list, source_file: str) -> None:
 
 
 def download_history(output: Path, start_year: int, end_year: int, refresh: bool) -> tuple[Path, dict]:
+    windows = ((date(year, 1, 1), date(year + 1, 1, 1)) for year in range(start_year, end_year + 1))
+    return download_windows(output, windows, refresh)
+
+
+def download_windows(output, windows, refresh):
     output.mkdir(parents=True, exist_ok=True)
     normalized = output / "observations.csv"
     temporary = output / "observations.csv.tmp"
@@ -186,13 +191,12 @@ def download_history(output: Path, start_year: int, end_year: int, refresh: bool
     with temporary.open("w", encoding="utf-8", newline="") as stream:
         writer = csv.writer(stream)
         writer.writerow(FIELDS)
-        for year in range(start_year, end_year + 1):
-            start, end = date(year, 1, 1), date(year + 1, 1, 1)
+        for start, end in windows:
             for kind in EXPORTS:
                 blob, record = get_export(kind, start, end, output / "source_csv", refresh)
                 write_export(writer, parse_export(blob, kind, start, end), record["source_file"])
                 manifest["exports"].append(record)
-                print(f"SMARD {year} {kind}: {record['intervals']:,} source intervals", flush=True)
+                print(f"SMARD {start} through {end} (exclusive) {kind}: {record['intervals']:,} source intervals", flush=True)
     temporary.replace(normalized)
     manifest["normalized_sha256"] = sha256(normalized.read_bytes())
     write_json(output / "source_manifest.json", manifest)

@@ -65,4 +65,6 @@ For example, SMARD wholesale prices are normalized to UTC and classified by sett
 
 ## Historical rebuild and data use
 
+The [year-close runner](docs/RELEASE.md#full-year-2026-refresh) prepares the full 2026 comparison against 2025 without changing the original release. The [quarterly workflow](docs/RELEASE.md#quarterly-market-updates-in-2027) adds like-for-like market comparisons in 2027.
+
 The [release guide](docs/RELEASE.md) describes the historical pipeline and verified coverage. Download historical files from their publishers using the [source register](data/sources.yml). The portfolio checkout ships code, synthetic test inputs and aggregate findings. SMARD attribution is **Bundesnetzagentur | SMARD.de**. The official data-use page lists CC BY 4.0 and notes a licensing review for wholesale prices. The original MaStR, BKG, Netztransparenz and PVGIS inputs used for historical runs are maintained separately. [SMARD data use](https://www.smard.de/en/datennutzung)

@@ -8,16 +8,22 @@ SELECT scenario, market_date, market_year, min(market_month) AS market_month,
     sum(flex_cost_eur) AS flex_cost_eur, sum(comparison_cost_eur) AS comparison_cost_eur
 FROM fct_procurement_hour GROUP BY scenario, market_date, market_year;
 
+CREATE TABLE dim_procurement_period_year AS
+WITH years AS (SELECT DISTINCT market_year, year_role FROM fct_procurement_hour),
+bounds AS (SELECT min(market_year) AS first_year, max(market_year) AS last_year FROM years)
+SELECT market_year, market_year::VARCHAR AS period_id, year_role AS period_role FROM years
+UNION ALL
+SELECT market_year, '2024–2025', 'evaluation_combined' FROM years WHERE year_role='evaluation'
+UNION ALL
+SELECT market_year, '2025–2026', 'latest_comparison' FROM years, bounds
+WHERE last_year=2026 AND market_year >= 2025
+UNION ALL
+SELECT market_year, concat(first_year, '–', last_year), 'history_all' FROM years, bounds;
+
 CREATE TABLE mart_procurement_summary AS
 WITH period_days AS (
-    SELECT market_year::VARCHAR AS period_id, year_role AS period_role, * EXCLUDE (year_role)
-    FROM mart_procurement_day
-    UNION ALL
-    SELECT '2024–2025', 'evaluation_combined', * EXCLUDE (year_role)
-    FROM mart_procurement_day WHERE year_role='evaluation'
-    UNION ALL
-    SELECT '2022–2025', 'history_all', * EXCLUDE (year_role)
-    FROM mart_procurement_day
+    SELECT p.period_id, p.period_role, d.* EXCLUDE (year_role)
+    FROM mart_procurement_day d JOIN dim_procurement_period_year p USING (market_year)
 ), paired AS (
     SELECT *, comparison_cost_eur-
         max(comparison_cost_eur) FILTER (WHERE scenario='spot')
@@ -52,11 +58,9 @@ FROM mart_procurement_day GROUP BY scenario, market_year, market_month, year_rol
 
 CREATE TABLE mart_procurement_ppa_threshold AS
 WITH interval_blocks AS (
-    SELECT market_year::VARCHAR AS period_id, price_eur_mwh, ppa_mwh
-    FROM fct_procurement_hour WHERE scenario='ppa'
-    UNION ALL
-    SELECT '2024–2025', price_eur_mwh, ppa_mwh FROM fct_procurement_hour
-    WHERE scenario='ppa' AND year_role='evaluation'
+    SELECT p.period_id, h.price_eur_mwh, h.ppa_mwh
+    FROM fct_procurement_hour h JOIN dim_procurement_period_year p USING (market_year)
+    WHERE h.scenario='ppa' AND p.period_role<>'history_all'
 )
 , thresholds AS (
     SELECT period_id, sum(ppa_mwh) AS block_mwh,

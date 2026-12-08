@@ -15,7 +15,7 @@ from zoneinfo import ZoneInfo
 
 import duckdb
 
-YEARS = {2022: 8760, 2023: 8760, 2024: 8784, 2025: 8760}
+from year_window import DEFAULT_END_YEAR, YEAR_CLOSE, day_durations, scenario_window, start_of_year
 SCENARIOS = ("spot", "ppa", "spot_flex")
 EPS = 1e-8
 
@@ -78,13 +78,13 @@ def rows_out(path, rows):
         writer.writerows(iterator)
 
 
-def read_prices(path, zone, plant):
+def read_prices(path, zone, plant, years):
     with duckdb.connect(str(path), read_only=True) as db:
         data = db.execute("""
             SELECT start_utc, end_utc, market_date, market_year, utc_offset_minutes,
                 price_eur_mwh, price_basis
-            FROM market.mart_market_hour WHERE market_year BETWEEN 2022 AND 2025 ORDER BY start_utc
-        """).fetchall()
+            FROM market.mart_market_hour WHERE market_year BETWEEN ? AND ? ORDER BY start_utc
+        """, [min(years), max(years)]).fetchall()
 
     hours = []
     for raw_utc, end, date, year, offset, price, basis in data:
@@ -99,8 +99,10 @@ def read_prices(path, zone, plant):
         demand = plant["base_mw"] + plant["weekday_extra_mw"] * is_production_shift
         hours.append(Hour(utc, local, float(price), basis, demand))
 
-    require(Counter(h.local.year for h in hours) == YEARS, "Market history does not cover the four complete years")
-    require(Counter(h.basis for h in hours) == {"smard_hourly": 32855, "mean_of_4_quarters": 2209},
+    require(Counter(h.local.year for h in hours) == years
+            and hours[0].utc == start_of_year(min(years)), "Market history does not cover the requested complete years")
+    switch = datetime(2025, 10, 1, tzinfo=zone).astimezone(UTC)
+    require(all(hour.basis == ("smard_hourly" if hour.utc < switch else "mean_of_4_quarters") for hour in hours),
             "Unexpected price resolution mix")
     return hours
 
@@ -336,9 +338,7 @@ def verify(db, hours, days, ppa, flex, hurdle):
 
 def build(args):
     config = json.loads(args.assumptions.read_text(encoding="utf-8"))
-    roles = {year: role for role, years in config["periods"].items() for year in years}
-    require(roles == {2022: "stress", 2023: "calibration", 2024: "evaluation", 2025: "evaluation"},
-            "Change the source coverage and SQL period labels before changing the release years")
+    periods, roles, years = scenario_window(config, getattr(args, "through_year", DEFAULT_END_YEAR))
     p, plant = config["ppa"], config["plant"]
     ppa = Ppa(p["block_mw"], p["strike_eur_mwh"], p["fee_eur_mwh"])
     flex = Flex(**config["flexibility"], import_limit=plant["site_import_limit_mw"])
@@ -353,11 +353,11 @@ def build(args):
     require(plant["public_holidays_modeled"] is False, "This plant profile uses weekdays without holiday overrides")
 
     zone = ZoneInfo(config["time_zone"])
-    hours = read_prices(args.market_db, zone, plant)
+    hours = read_prices(args.market_db, zone, plant, years)
     check_bankability(args.bankability_db, hours)
     days = calendar_days(hours)
     dst = Counter(len(items) for _, items in days)
-    require(dst == {23: 4, 24: 1453, 25: 4}, "Unexpected local day durations")
+    require(dst == day_durations(years), "Unexpected local day durations")
     calibration = calibrate([(d, h) for d, h in days if roles[d.year] == "calibration"], flex)
     hurdle = calibration["minimum_net_spread_eur_mwh"]
     evaluation = [(d, h) for d, h in days if roles[d.year] == "evaluation"]
@@ -401,14 +401,14 @@ def build(args):
         db.execute("CHECKPOINT")
 
     bridge.unlink()
-    stats.update({"hours_by_year": YEARS, "price_basis_rows": dict(Counter(h.basis for h in hours)),
+    stats.update({"hours_by_year": years, "price_basis_rows": dict(Counter(h.basis for h in hours)),
                   "local_days_by_duration": dict(dst), "calibration": calibration})
     json_out(out / "quality.json", stats)
-    json_out(out / "assumptions.json", {**config, "derived": {"ppa_delivered_eur_mwh": ppa.delivered_rate,
+    json_out(out / "assumptions.json", {**config, "periods": periods, "derived": {"ppa_delivered_eur_mwh": ppa.delivered_rate,
                                                             "calibration": calibration}})
     json_out(out / "source_manifest.json", {
         "release": f"procurement-{config['version']}-{config['vintage']}",
-        "market_database_sha256": sha(args.market_db),
+        "market_database_sha256": sha(args.market_db), "scenario_years": years,
         "bankability_database_sha256": sha(args.bankability_db),
         "market_source": "Bundesnetzagentur | SMARD.de · market.mart_market_hour · DE–LU day-ahead",
         "input_config_sha256": sha(args.assumptions),
@@ -420,4 +420,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("market-db", "bankability-db", "assumptions", "output"):
         parser.add_argument(f"--{name}", type=Path, required=True)
+    parser.add_argument("--through-year", type=int, choices=(DEFAULT_END_YEAR, YEAR_CLOSE), default=DEFAULT_END_YEAR)
     build(parser.parse_args())

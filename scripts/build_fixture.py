@@ -20,7 +20,7 @@ from run_smard import build_models, check_and_summarize, seed_warehouse
 from smard import BERLIN, NATIVE_FROM, FIELDS, midnight, observation, write_json
 
 RELEASE = "2026-12-02"
-START, END = date(2022, 1, 1), date(2026, 1, 1)
+START = date(2022, 1, 1)
 QUARTER = timedelta(minutes=15)
 HOUR = timedelta(hours=1)
 
@@ -31,11 +31,12 @@ def fixture_power(hour):
     return 4.65 * seasonal * max(0.0, math.sin((local.hour - 6) * math.pi / 12)) if 7 <= local.hour <= 17 else 0.0
 
 
-def fixture_market(root):
+def fixture_market(root, through_year=2025, *, start=START, close=None):
+    close = close or date(through_year + 1, 1, 1)
     folder = root / "history"
     folder.mkdir()
     observations = folder / "observations.csv"
-    first, end, switch = (midnight(d) for d in (START, END, NATIVE_FROM))
+    first, end, switch = (midnight(d) for d in (start, close, NATIVE_FROM))
     with observations.open("w", newline="", encoding="utf-8") as file:
         writer = csv.writer(file)
         writer.writerow(FIELDS)
@@ -60,24 +61,25 @@ def fixture_market(root):
                                         "net_load_actual"), inputs, strict=True):
                     writer.writerow(observation(name, 15, instant, round(value, 6), "synthetic"))
     database = folder / "smard.duckdb"
-    seed_warehouse(database, observations, "synthetic", START, END)
+    seed_warehouse(database, observations, "synthetic", start, close)
     build_models(database, folder)
-    quality = check_and_summarize(database, "synthetic", START, END)
-    with duckdb.connect(str(database), read_only=True) as db:
-        coverage = db.execute("""
-            SELECT (SELECT count(*) FROM market.mart_market_hour WHERE market_date=DATE '2025-10-26'),
-                   (SELECT count(*) FROM market.mart_market_quarter WHERE market_date=DATE '2025-10-26')
-        """).fetchone()
-        if coverage != (25, 100):
-            raise ValueError(f"Synthetic DST regression failed: {coverage}")
+    quality = check_and_summarize(database, "synthetic", start, close)
+    if start <= date(2025, 10, 26) < close:
+        with duckdb.connect(str(database), read_only=True) as db:
+            coverage = db.execute("""
+                SELECT (SELECT count(*) FROM market.mart_market_hour WHERE market_date=DATE '2025-10-26'),
+                       (SELECT count(*) FROM market.mart_market_quarter WHERE market_date=DATE '2025-10-26')
+            """).fetchone()
+            if coverage != (25, 100):
+                raise ValueError(f"Synthetic DST regression failed: {coverage}")
     write_json(folder / "quality_summary.json", quality)
     return database
 
 
-def fixture_pv(root):
+def fixture_pv(root, through_year=2025):
     source = root / "inputs" / "synthetic_pv"
     source.mkdir(parents=True)
-    for year in range(2022, 2026):
+    for year in range(2022, through_year + 1):
         first, end = [midnight(date(value, 1, 1)) for value in (year, year + 1)]
         rows = (end - first) // HOUR
         for name, seconds in ((f"pvgis6_{year}", 649.008), (f"pvgis6_era5_{year}", 1800)):
@@ -113,8 +115,8 @@ def district_fixture():
         }
 
 
-def fixture_geo(root):
-    directory = root / "geo" / RELEASE
+def fixture_geo(root, release=RELEASE):
+    directory = root / "geo" / release
     directory.mkdir(parents=True)
     geometry, database = directory / "bavaria_kreise.geojson", directory / "bavaria_geo.duckdb"
     features = list(district_fixture())
@@ -144,8 +146,8 @@ def fixture_geo(root):
     return database, geometry
 
 
-def fixture_redispatch(root):
-    path = root / "redispatch" / RELEASE / "redispatch.duckdb"
+def fixture_redispatch(root, release=RELEASE):
+    path = root / "redispatch" / release / "redispatch.duckdb"
     path.parent.mkdir(parents=True)
     with duckdb.connect(str(path)) as db:
         db.execute("""
@@ -172,17 +174,17 @@ def fixture_redispatch(root):
     return path
 
 
-def scenarios(root, market, pv):
+def scenarios(root, market, pv, through_year=2025, release=RELEASE):
     outputs = {}
     for kind, args in (
         ("bankability", ["--pvgis", str(pv)]),
-        ("procurement", ["--bankability-db", str(root / "bankability" / RELEASE / "bankability.duckdb")]),
+        ("procurement", ["--bankability-db", str(root / "bankability" / release / "bankability.duckdb")]),
     ):
-        output = root / kind / RELEASE
+        output = root / kind / release
         subprocess.run(
             [sys.executable, "-X", "utf8", str(ROOT / "scenarios" / f"run_{kind}.py"),
              "--market-db", str(market), "--assumptions", str(ROOT / "scenarios" / f"{kind}_assumptions.json"),
-             "--output", str(output), *args], check=True,
+             "--output", str(output), "--through-year", str(through_year), *args], check=True,
         )
         manifest_file = output / "source_manifest.json"
         manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
@@ -196,16 +198,19 @@ def scenarios(root, market, pv):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / "data" / "local" / "fixture")
-    out = parser.parse_args().output.resolve()
+    parser.add_argument("--through-year", type=int, choices=(2025, 2026), default=2025)
+    parser.add_argument("--release", default=RELEASE)
+    args = parser.parse_args()
+    out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=True)
     if list(out.iterdir()):
         parser.error("Choose an empty output directory for the fixture build")
-    market = fixture_market(out)
-    pv = fixture_pv(out)
-    geo, geometry = fixture_geo(out)
-    redispatch = fixture_redispatch(out)
-    scenarios(out, market, pv)
-    export_bi(market, geo, redispatch, geometry, out / "bi" / RELEASE, synthetic=True)
+    market = fixture_market(out, args.through_year)
+    pv = fixture_pv(out, args.through_year)
+    geo, geometry = fixture_geo(out, args.release)
+    redispatch = fixture_redispatch(out, args.release)
+    scenarios(out, market, pv, args.through_year, args.release)
+    export_bi(market, geo, redispatch, geometry, out / "bi" / args.release, synthetic=True, release=args.release)
     print(f"Synthetic portfolio marts are ready in {out}")
 
 

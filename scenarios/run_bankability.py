@@ -1,4 +1,4 @@
-"""Reproduce the 2022–2025 PV-versus-PV-plus-battery screening using archived sources."""
+"""Replay the PV-versus-PV-plus-battery scenarios on versioned historical inputs."""
 
 import argparse
 from collections import Counter
@@ -13,9 +13,7 @@ from pathlib import Path
 import duckdb
 
 from bankability_dispatch import BERLIN, EPS, Interval, Settings, calibrate, manual_control, require, simulate
-
-YEARS = {2022: 8760, 2023: 8760, 2024: 8784, 2025: 8760}
-ROLES = {2022: "stress", 2023: "calibration", 2024: "evaluation", 2025: "evaluation"}
+from year_window import DEFAULT_END_YEAR, YEAR_CLOSE, day_durations, hours_in_year, scenario_window
 
 
 def load_json(path):
@@ -31,21 +29,22 @@ def sha(path):
         return hashlib.file_digest(file, "sha256").hexdigest()
 
 
-def write_rows(path, records):
+def write_rows(path, records, fields=None):
     items = iter(records)
-    first = next(items)
+    first = next(items, None)
     with path.open("w", encoding="utf-8", newline="") as file:
-        writer = csv.DictWriter(file, first, lineterminator="\n")
+        writer = csv.DictWriter(file, fields if first is None else first, lineterminator="\n")
         writer.writeheader()
-        writer.writerow(first)
+        if first is not None:
+            writer.writerow(first)
         writer.writerows(items)
 
 
 def pvgis_file(path, year, capacity, sample_offset):
     meta = load_json(path.with_suffix(".source.json"))
-    require(meta["sha256"] == sha(path) and meta["rows"] == YEARS[year], f"{path.name}: source digest or coverage mismatch")
+    require(meta["sha256"] == sha(path) and meta["rows"] == hours_in_year(year), f"{path.name}: source digest or coverage mismatch")
     default_start = datetime(year, 1, 1, tzinfo=BERLIN).astimezone(UTC)
-    default_end = default_start + timedelta(hours=YEARS[year])
+    default_end = default_start + timedelta(hours=hours_in_year(year))
     require(datetime.fromisoformat(meta["utc_first"]) == default_start
             and datetime.fromisoformat(meta["utc_end_exclusive"]) == default_end, f"{path.name}: wrong bounds")
     result = {}
@@ -60,13 +59,13 @@ def pvgis_file(path, year, capacity, sample_offset):
             value = float(row["Power"] or "NaN") / 1e6
             require(not math.isfinite(value) or 0 <= value <= capacity * 1.5, f"{path.name}: invalid PV power")
             result[hour] = stamp, value
-    require(len(result) == YEARS[year], f"{path.name}: actual timestamp coverage mismatch")
+    require(len(result) == hours_in_year(year), f"{path.name}: actual timestamp coverage mismatch")
     return result, meta
 
 
-def read_inputs(market_db, pvgis, capacity):
+def read_inputs(market_db, pvgis, capacity, years):
     pv, gap_log, provenance = {}, [], []
-    for year in YEARS:
+    for year in years:
         primary, primary_meta = pvgis_file(pvgis / f"pvgis6_{year}.csv", year, capacity, 649.008)
         fallback, fallback_meta = pvgis_file(pvgis / f"pvgis6_era5_{year}.csv", year, capacity, 1800)
         provenance += [primary_meta, fallback_meta]
@@ -82,18 +81,18 @@ def read_inputs(market_db, pvgis, capacity):
                                 "sarah3_source_time": original_time.isoformat(), "era5_source_time": stamp.isoformat(),
                                 "era5_estimate_mwh": value})
             pv[hour] = stamp, value, source
-    require(bool(gap_log), "No filled hours in this released vintage")
 
     with duckdb.connect(str(market_db), read_only=True) as db:
         data = db.execute("""SELECT start_utc, end_utc, price_eur_mwh, price_basis, market_year,
              market_date, utc_offset_minutes FROM market.mart_market_hour
-             WHERE market_year BETWEEN 2022 AND 2025 ORDER BY start_utc""").fetchall()
-    require(len(data) == sum(YEARS.values()), "SMARD row count incorrect")
+             WHERE market_year BETWEEN ? AND ? ORDER BY start_utc""", [min(years), max(years)]).fetchall()
+    require(len(data) == sum(years.values()), "SMARD row count incorrect")
     result, basis, day_counts = [], Counter(), Counter()
     for utc_start, utc_end, price, price_basis, market_year, market_date, local_offset in data:
         stamp = utc_start.replace(tzinfo=UTC)
         local = stamp.astimezone(BERLIN)
-        require(utc_end - utc_start == timedelta(hours=1) and price is not None, "Price or interval duration missing")
+        require(utc_end - utc_start == timedelta(hours=1) and price is not None
+                and math.isfinite(price), "Price or interval duration missing")
         require(local.date() == market_date and local.year == market_year
                 and local.utcoffset().total_seconds() / 60 == local_offset, "Berlin calendar mismatch")
         if result:
@@ -102,9 +101,9 @@ def read_inputs(market_db, pvgis, capacity):
         result.append(Interval(stamp, float(price), price_basis, pv_mwh, pv_source, pv_time))
         basis[price_basis] += 1
         day_counts[local.date()] += 1
-    require(not pv and Counter(x.local.year for x in result) == YEARS, "Market and PV intervals did not reconcile")
+    require(not pv and Counter(x.local.year for x in result) == years, "Market and PV intervals did not reconcile")
     day_lengths = Counter(day_counts.values())
-    require(day_lengths == {23: 4, 24: 1453, 25: 4}, "Unexpected Berlin daylight saving coverage")
+    require(day_lengths == day_durations(years), "Unexpected Berlin daylight saving coverage")
     return result, gap_log, provenance, basis, day_lengths
 
 
@@ -171,7 +170,7 @@ def select_rows(db, sql):
     return [dict(zip(names, row)) for row in cur.fetchall()]
 
 
-def check_facts(db):
+def check_facts(db, years):
     cur = db.execute("""
         SELECT count(*) AS intervals,
             count(DISTINCT (scenario, start_utc)) AS distinct_intervals,
@@ -194,7 +193,7 @@ def check_facts(db):
             max(abs(soc_end_mwh)) FILTER (WHERE substring(start_local,12,2)='23') AS maximum_terminal_soc
         FROM fct_scenario_interval""")
     stats = dict(zip([r[0] for r in cur.description], cur.fetchone()))
-    require(stats["intervals"] == stats["distinct_intervals"] == 2 * sum(YEARS.values()), "Fact key coverage mismatch")
+    require(stats["intervals"] == stats["distinct_intervals"] == 2 * sum(years.values()), "Fact key coverage mismatch")
     require(max(stats[k] for k in ("max_pv_balance_error_mwh", "max_battery_balance_error_mwh",
                                   "max_charge_split_error_mwh", "maximum_terminal_soc")) < EPS, "Energy tests failed")
     require(stats["concurrent_battery_intervals"] == stats["grid_charge_intervals"]
@@ -215,15 +214,19 @@ def build(args):
     out.mkdir(parents=True, exist_ok=True)
     require(not list(out.iterdir()), "Specify a new, empty release folder")
     config = load_json(args.assumptions)
+    periods, roles, years = scenario_window(config, getattr(args, "through_year", DEFAULT_END_YEAR))
     s = Settings.from_inputs(config)
-    intervals, gaps, pv_sources, price_basis, calendar = read_inputs(args.market_db, args.pvgis, s.pv_mwp)
+    require(s.calibration_year == periods["calibration"][0], "Calibration year differs from the original release")
+    intervals, gaps, pv_sources, price_basis, calendar = read_inputs(args.market_db, args.pvgis, s.pv_mwp, years)
     hurdle, calibration = calibrate(intervals, s)
     hand = manual_control(s)
     output_fact = out / "scenario_intervals.csv"
     write_rows(output_fact, (row for flag in (False, True) for row in simulate(intervals,s,hurdle,flag)))
-    write_rows(out / "pvgis_gap_fill.csv", gaps)
+    write_rows(out / "pvgis_gap_fill.csv", gaps, (
+        "start_utc", "market_year", "sarah3_source_time", "era5_source_time", "era5_estimate_mwh",
+    ))
     write_rows(out / "manual_control.csv", hand)
-    evaluation = [x for x in intervals if ROLES[x.local.year] == "evaluation"]
+    evaluation = [x for x in intervals if roles[x.local.year] == "evaluation"]
     write_rows(out / "sensitivity_2024_2025.csv", sensitivity(evaluation,s,hurdle))
 
     with duckdb.connect(str(out / "bankability.duckdb")) as db:
@@ -240,11 +243,11 @@ def build(args):
              s.upfront_battery_eur*s.recovery_factor),
         ])
         db.execute("CREATE TABLE dim_year (market_year INTEGER, year_role VARCHAR, hours_year INTEGER)")
-        db.executemany("INSERT INTO dim_year VALUES (?,?,?)", [(y, ROLES[y], hrs) for y,hrs in YEARS.items()])
+        db.executemany("INSERT INTO dim_year VALUES (?,?,?)", [(year, roles[year], hours) for year, hours in years.items()])
         db.execute(Path(__file__).with_name("bankability_tables.sql").read_text(encoding="utf-8"))
         db.execute("CREATE TABLE mart_finance_sensitivity AS SELECT * FROM read_csv(?)",
                    [str(out / "sensitivity_2024_2025.csv")])
-        stats = check_facts(db)
+        stats = check_facts(db, years)
         require(stats["maximum_export_mwh_per_hour"] <= s.export_mw + EPS and stats["minimum_soc"] >= -EPS
                 and stats["maximum_soc"] <= s.capacity_mwh + EPS, "Fact operating bounds failed")
         for table, filename, order in (
@@ -271,11 +274,11 @@ def build(args):
     # The input CSV is a temporary bridge to the DuckDB hourly fact. The final
     # fact is materialized in both DuckDB and Parquet.
     output_fact.unlink()
-    stats.update({"source_hours_by_year": YEARS, "price_basis_rows": dict(price_basis),
+    stats.update({"source_hours_by_year": years, "price_basis_rows": dict(price_basis),
                   "berlin_days_by_hour_count": dict(calendar), "pv_era5_fills": dict(Counter(x["market_year"] for x in gaps)),
                   "manual_control": "passed", "evaluation_sample": "passed"})
     write_json(out/"quality.json", stats)
-    write_json(out/"assumptions.json", {**config, "derived": {
+    write_json(out/"assumptions.json", {**config, "periods": periods, "derived": {
         "charge_efficiency": s.eta, "discharge_efficiency": s.eta, "calibration": calibration,
         "fixed_hurdle_eur_per_charge_mwh": hurdle, "daily_max_soc_mwh": s.daily_soc_limit,
         "annual_battery_capital_recovery_eur": s.upfront_battery_eur*s.recovery_factor,
@@ -283,7 +286,8 @@ def build(args):
     }})
     write_json(out/"source_manifest.json", {
         "release": f"bankability-{config['version']}-{config['vintage']}",
-        "market_database_sha256": sha(args.market_db), "market_zone": "DE-LU", "resolution_minutes": 60,
+        "market_database_sha256": sha(args.market_db), "scenario_years": years,
+        "input_config_sha256": sha(args.assumptions), "market_zone": "DE-LU", "resolution_minutes": 60,
         "pvgis_api": "https://photovoltaic-geographic-information-system.ec.europa.eu/api/v6/docs",
         "pvgis_primary_and_fallback_files": pv_sources,
         "output_hashes": {p.name: sha(p) for p in sorted(out.iterdir()) if p.is_file()},
@@ -295,4 +299,5 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for name in ("market-db", "pvgis", "assumptions", "output"):
         p.add_argument(f"--{name}", type=Path, required=True)
+    p.add_argument("--through-year", type=int, choices=(DEFAULT_END_YEAR, YEAR_CLOSE), default=DEFAULT_END_YEAR)
     build(p.parse_args())

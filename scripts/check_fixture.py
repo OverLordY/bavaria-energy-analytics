@@ -6,6 +6,8 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import subprocess
+import sys
 
 import duckdb
 from streamlit.testing.v1 import AppTest
@@ -88,10 +90,77 @@ def check_cloud():
     print("Cloud fixture verified: 96 BKG districts, seven regions, coverage, filters and all five app views.")
 
 
+def check_year_close(baseline, root, quarter):
+    manifest = load(root / "year_close_manifest.json")
+    version = manifest["release"]
+    assert manifest["data_status"] == "synthetic"
+    assert manifest["market_intervals"] == {"60": 43824, "15": 43876}
+    for path, sha256 in manifest["sha256"].items():
+        assert digest(root / path) == sha256, path
+
+    bank = "annual_comparison.csv"
+    previous = {r["market_year"]: r for r in many(baseline / "bankability" / RELEASE / bank)}
+    current = {r["market_year"]: r for r in many(root / "bankability" / version / bank)}
+    assert current["2026"]["year_role"] == "holdout"
+    for year, row in previous.items():
+        assert row["year_role"] == current[year]["year_role"]
+        for field in ("delta_operating_eur", "delta_after_capital_recovery_eur"):
+            assert abs(float(row[field]) - float(current[year][field])) < 1e-6, (year, field)
+    procurement = "period_comparison.csv"
+    prev_proc = {r["scenario"]: r for r in many(baseline / "procurement" / RELEASE / procurement)
+                 if r["period_id"] == "2024–2025"}
+    current_proc = many(root / "procurement" / version / procurement)
+    for row in current_proc:
+        if row["period_id"] == "2024–2025":
+            reference = prev_proc[row["scenario"]]
+            for field in ("comparison_cost_eur", "p95_daily_comparison_eur"):
+                assert abs(float(row[field]) - float(reference[field])) < 1e-6, field
+    latest = [row for row in current_proc if row["period_id"] == "2025–2026"]
+    assert len(latest) == 3 and {row["days"] for row in latest} == {"730"}
+
+    os.environ["BAVARIA_DATA_ROOT"] = str(root)
+    os.environ["BAVARIA_RELEASE"] = version
+    app = AppTest.from_file(str(ROOT / "streamlit_app/app.py"), default_timeout=45).run()
+    app.segmented_control(key="section").set_value("Market").run()
+    check(app, {})
+    assert "2026-12" in app.select_slider(key="market_range").options
+    app.segmented_control(key="section").set_value("Battery economics").run()
+    check(app, {})
+    assert app.selectbox[0].value == "2025–2026 · comparison"
+    app.selectbox[0].set_value("2026 · holdout").run()
+    check(app, {})
+    app.segmented_control(key="section").set_value("Procurement").run()
+    check(app, {"Days compared": "730"})
+    app.selectbox[0].set_value("2026").run()
+    check(app, {"Days compared": "365"})
+
+    report = load(quarter / "quarter_manifest.json")
+    assert report["data_status"] == "synthetic" and report["quarter"] == 1
+    assert (report["from"], report["to_exclusive"]) == ("2027-01-01", "2027-04-01")
+    assert digest(quarter / "quarter_findings.md") == report["draft_sha256"]
+    assert report["baseline_market_sha256"] == digest(root / "history/smard.duckdb")
+    market_db = quarter / "history/smard.duckdb"
+    with duckdb.connect(str(market_db), read_only=True) as db:
+        assert db.execute("SELECT count(*) FROM market.mart_market_hour").fetchone()[0] == 2159
+        assert db.execute("SELECT count(*) FROM market.mart_market_quarter").fetchone()[0] == 8636
+
+    for script, option, folder in (("update_year_close.py", "--release-root", root),
+                                   ("update_quarter.py", "--quarter-root", quarter)):
+        result = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "scripts" / script),
+                                 "apply-findings", option, str(folder)], capture_output=True, text=True)
+        assert result.returncode == 1 and "Synthetic" in result.stderr, result.stderr
+    print("Year close verified: preserved 2024–2025, 2026 holdout, Streamlit options and matched Q1 windows.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-root", type=Path, default=ROOT / "data/local/fixture")
-    data = parser.parse_args().data_root.resolve()
+    parser.add_argument("--year-close-root", type=Path)
+    parser.add_argument("--quarter-root", type=Path)
+    args = parser.parse_args()
+    if bool(args.year_close_root) != bool(args.quarter_root):
+        parser.error("Provide both the year-close and quarterly rehearsal directories")
+    data = args.data_root.resolve()
     bi, bankability, procurement = [data / module / RELEASE for module in ("bi", "bankability", "procurement")]
     for directory, name, key in (
         (bi, "bi_manifest.json", "sha256"), (bankability, "source_manifest.json", "output_hashes"),
@@ -136,6 +205,8 @@ def main():
     app.segmented_control(key="section").set_value("Procurement").run()
     check(app, {"Lowest average cost": f"€{price:,.2f}/MWh", "Days compared": "731"})
     check_cloud()
+    if args.year_close_root:
+        check_year_close(data, args.year_close_root.resolve(), args.quarter_root.resolve())
     print("Fixture verified: 35,064 hours, 8,836 quarters, 96 map keys, both scenarios and all five app views.")
 
 

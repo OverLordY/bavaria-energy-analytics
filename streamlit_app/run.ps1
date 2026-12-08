@@ -1,9 +1,11 @@
 param(
     [int]$Port = 8501,
-    [string]$DataRoot
+    [string]$DataRoot,
+    [string]$Release
 )
 $ErrorActionPreference = 'Stop'
 if ($DataRoot) { $env:BAVARIA_DATA_ROOT = (Resolve-Path -LiteralPath $DataRoot).Path }
+if ($Release) { $env:BAVARIA_RELEASE = $Release }
 $env:OPENBLAS_NUM_THREADS = '1'
 $env:OMP_NUM_THREADS = '1'
 $env:STREAMLIT_THEME_BASE = 'light'

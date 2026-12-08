@@ -31,10 +31,13 @@ class Release:
 def current_release():
     local = os.environ.get("BAVARIA_DATA_ROOT")
     root = Path(local).resolve() if local else PROJECT / "data" / "local"
-    manifest = root / "bi" / RELEASE / "bi_manifest.json"
+    version = os.environ.get("BAVARIA_RELEASE", RELEASE)
+    if not version or Path(version).name != version or version in {".", ".."}:
+        raise ValueError("BAVARIA_RELEASE must be a release directory name")
+    manifest = root / "bi" / version / "bi_manifest.json"
     # The release label stays fixed when Community Cloud pulls an updated demo.
     digest = hashlib.sha256(manifest.read_bytes()).hexdigest() if manifest.is_file() else ""
-    return Release(root, manifest_digest=digest)
+    return Release(root, version=version, manifest_digest=digest)
 
 
 def ratio(num, denom):

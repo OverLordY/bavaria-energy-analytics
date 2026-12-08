@@ -6,7 +6,7 @@ Bavaria Energy Analytics uses SQL models in dbt and DuckDB to create common repo
 
 ## Market model
 
-- SMARD day-ahead prices cover the Germany–Luxembourg bidding zone. PV feed-in, wind and load series have their own source geographies. The current historical release covers 2022–2025.
+- SMARD day-ahead prices cover the Germany–Luxembourg bidding zone. PV feed-in, wind and load series have their own source geographies. The original historical release covers 2022–2025.
 - Data are joined on UTC delivery intervals and grouped by the Europe/Berlin calendar. The hourly mart retains actual hourly prices and averages the four native 15-minute prices from 1 October 2025. The native quarter-hour mart is separate.
 - Wholesale price is time-weighted. The PV capture-price proxy weights the day-ahead price by actual German PV generation in each interval. Negative-price share uses priced duration as its denominator. The monthly marts retain the inputs to those ratios so readers can aggregate consistently.
 - In the October 2025 pilot, the hourly series gave 48.00 negative-price hours and the native series gave 49.75. The July 2026 curtailment cutoff refers to the project’s separate SMARD Redispatch snapshot. State totals and the district capacity map support different geographic questions.
@@ -33,8 +33,8 @@ Bavaria Energy Analytics uses SQL models in dbt and DuckDB to create common repo
 
 1. **Close the market ingestion.** After 31 December 2026, download and version the full SMARD inputs using the existing history command below. Verify **43,824 hourly intervals** for 2022–2026 and **43,876 native quarter-hour intervals** from 1 October 2025 to 31 December 2026, using Europe/Berlin calendar bounds. Check coverage by source and compare annual controls with the SMARD review once published.
 2. **Update the other source windows.** Record the MaStR snapshot date separately from the commissioning-year cutoff. Track SMARD state-level Redispatch and Netztransparenz operator coverage separately. Retain the same geography and measure when comparing 2025 and 2026. If a source still lacks months, report the common observed window with the cutoff.
-3. **Run an independent 2026 scenario check.** Extend the current 2022–2025 scenario input windows and obtain a verified 2026 site PV profile. Apply the 2023 dispatch and shifting rules with the same cost and physical assumptions used for 2025. Validate energy balance and matched demand. Keep any updated technology prices or tariffs in a separate sensitivity. Use a common hourly basis for the annual comparison and a separately labelled native 15-minute comparison for matched windows from Q4 2025 onward.
-4. **Publish the evidence.** Update [PROJECT_FINDINGS.md](https://github.com/OverLordY/bavaria-energy-analytics/blob/main/docs/PROJECT_FINDINGS.md) with the source dates, like-for-like 2025–2026 results, battery CAPEX ceiling and PPA parity versus each comparator. Check the findings tab and the GitHub page together. For a dashboard data release, reconcile the new historical marts in Power BI and Streamlit and regenerate the public synthetic fixture separately.
+3. **Run an independent 2026 scenario check.** Use the year-close runner with a verified 2026 site PV profile. Apply the 2023 dispatch and shifting rules with the same cost and physical assumptions used for 2025. Validate energy balance and matched demand. Keep any updated technology prices or tariffs in a separate sensitivity. Use a common hourly basis for the annual comparison and a separately labelled native 15-minute comparison for matched windows from Q4 2025 onward.
+4. **Publish the evidence.** Review the generated aggregate draft and apply it to [PROJECT_FINDINGS.md](https://github.com/OverLordY/bavaria-energy-analytics/blob/main/docs/PROJECT_FINDINGS.md) with the source dates, like-for-like 2025–2026 results, battery CAPEX ceiling and PPA parity versus each comparator. Check the findings tab and the GitHub page together. For a dashboard data release, reconcile the new historical marts in Power BI and Streamlit and regenerate the public synthetic fixture separately.
 
 Run the market step after the year closes. It reuses the saved 2022–2025 inputs when present.
 
@@ -43,3 +43,5 @@ uv run --locked python ingestion/run_smard.py history --from-year 2022 --through
 ~~~
 
 [Historical rebuild guide](https://github.com/OverLordY/bavaria-energy-analytics/blob/main/docs/RELEASE.md) · [SMARD data use](https://www.smard.de/en/datennutzung)
+
+The year-close runner builds the versioned marts and the annual draft. The quarterly runner prepares matching-calendar market comparisons for 2027 in a separate section. See the [annual and quarterly runbook](https://github.com/OverLordY/bavaria-energy-analytics/blob/main/docs/RELEASE.md#full-year-2026-refresh).
