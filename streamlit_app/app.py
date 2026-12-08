@@ -74,7 +74,7 @@ def show_chart(chart, height=300):
 
 
 def show_table(rows, fields):
-    view = rows[list(fields)].rename(columns=fields)
+    view = rows[list(fields)].rename(columns=fields).round(2)
     formats = {
         label: st.column_config.NumberColumn(format="%d" if pd.api.types.is_integer_dtype(view[label]) else "localized")
         for label in view if pd.api.types.is_numeric_dtype(view[label])

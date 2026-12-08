@@ -1,6 +1,7 @@
 """Read the pinned shared marts and calculate ratios at the selected grain."""
 
 from dataclasses import dataclass
+import hashlib
 import json
 from pathlib import Path
 import os
@@ -15,6 +16,7 @@ RELEASE = "2026-12-02"
 class Release:
     root: Path
     version: str = RELEASE
+    manifest_digest: str = ""
 
     def path(self, module, name):
         return self.root / module / self.version / name
@@ -28,7 +30,11 @@ class Release:
 
 def current_release():
     local = os.environ.get("BAVARIA_DATA_ROOT")
-    return Release(Path(local).resolve() if local else PROJECT / "data" / "local")
+    root = Path(local).resolve() if local else PROJECT / "data" / "local"
+    manifest = root / "bi" / RELEASE / "bi_manifest.json"
+    # The release label stays fixed when Community Cloud pulls an updated demo.
+    digest = hashlib.sha256(manifest.read_bytes()).hexdigest() if manifest.is_file() else ""
+    return Release(root, manifest_digest=digest)
 
 
 def ratio(num, denom):
