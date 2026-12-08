@@ -36,6 +36,17 @@ def check(value, message):
         raise ValueError(message)
 
 
+def export_price_intervals(db, output):
+    """Keep the original delivery grain and the hourly comparison series."""
+    namespace = db.execute("SELECT current_database()").fetchone()[0].replace('"', '""')
+    return export(db, "day_ahead_intervals", f"""
+        SELECT start_utc, resolution_minutes, price_basis, price_eur_mwh
+        FROM "{namespace}".market.fct_market_interval
+        WHERE market_zone = 'DE-LU' AND market_date >= DATE '2025-01-01'
+        ORDER BY resolution_minutes DESC, start_utc
+    """, output)
+
+
 def build(market, geo, redispatch, geometry, output, *, synthetic=False, release="2026-12-02"):
     output.mkdir(parents=True, exist_ok=True)
     counts, checks = {}, {}
@@ -44,6 +55,7 @@ def build(market, geo, redispatch, geometry, output, *, synthetic=False, release
         table = f'"{namespace}".market.mart_market_monthly'
         for name, minutes in (("market_hourly", 60), ("market_native_15m", 15)):
             counts[name] = export(db, name, MARKET.format(table=table, minutes=minutes), output)
+        counts["day_ahead_intervals"] = export_price_intervals(db, output)
         checks["market_october_2025"] = db.execute(f"""SELECT resolution_minutes, sum(negative_hours),
                 round(sum(pv_revenue_proxy_eur)/nullif(sum(priced_pv_mwh),0),2)
                 FROM {table} WHERE market_month=DATE '2025-10-01' GROUP BY 1 ORDER BY 1 DESC""").fetchall()

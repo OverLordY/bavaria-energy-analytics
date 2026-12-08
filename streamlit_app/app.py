@@ -10,6 +10,7 @@ from data import (
     bankability_metrics, current_release, district_metrics, market_metrics,
     procurement_metrics,
 )
+from price_explorer import render_price_explorer
 
 MUTED, GREEN, AMBER, BLUE = "#667C75", "#0B8570", "#BF6228", "#3B80B3"
 STRATEGIES = {"spot": "Spot", "ppa": "PPA + spot", "spot_flex": "Spot + flexibility"}
@@ -401,9 +402,14 @@ def findings_page():
             st.markdown((docs / "PROJECT_METHODS.md").read_text(encoding="utf-8"))
 
 
+def daily_prices_page(release, metadata):
+    render_price_explorer(release, load, metrics, show_chart)
+
+
 def render():
     pages = {
         "Market": market_page,
+        "Day & week prices": daily_prices_page,
         "Bavaria & grid": bavaria_page,
         "Battery economics": bankability_page,
         "Procurement": procurement_page,

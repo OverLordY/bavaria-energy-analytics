@@ -16,7 +16,8 @@
     "procurement/2026-12-02/period_comparison.csv": "a6b80e87617f5f53d98871741f41b45b1d88905467006713e9e655ad1be7ae21",
     "procurement/2026-12-02/assumptions.json": "b69cdeffe6c299827236783809a5dcc0aeb429ba8722a2220972f8454424b3b8",
     "procurement/2026-12-02/ppa_break_even.csv": "6c462baaa67a1aaa9321a0180ddb52d21064c1a9befb3fa0256732081f8270dc",
-    "procurement/2026-12-02/sensitivity_2024_2025.csv": "7b1fdc2922c8b4f7ed9291f53ff48e81acf9a386d7f76d8096a9ce4ce9b001a2"
+    "procurement/2026-12-02/sensitivity_2024_2025.csv": "7b1fdc2922c8b4f7ed9291f53ff48e81acf9a386d7f76d8096a9ce4ce9b001a2",
+    "bi/2026-12-02/day_ahead_intervals.csv": "635151b7a7917738184f320c9874ca6861f1308b0ef91742f2aae7ff51071eb1"
   },
   "geography": {
     "source": "BKG VG250",

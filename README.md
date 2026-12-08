@@ -16,7 +16,9 @@ In the 2024–2025 historical replay, battery dispatch increased operating cash 
 
 ## Live demo
 
-[Open the live Streamlit demo](https://bavaria-energy-analytics.streamlit.app/) at **Project findings**. It presents historical aggregate findings and their sources. The other four sections use synthetic market, capacity, Redispatch and financial values. All five sections are available without signing in. The map uses official names and boundaries for the 96 Bavarian districts and independent cities (1 January 2025). © BKG (2026) dl-de/by-2-0. Bavaria extract with selected attributes. [BKG attribution](https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_vg_nuts.pdf) · [Licence](https://www.govdata.de/dl-de/by-2-0)
+[Open the live Streamlit demo](https://bavaria-energy-analytics.streamlit.app/) at **Project findings**. It presents historical aggregate findings and their sources. The five interactive sections use synthetic market, capacity, Redispatch and financial values. All six sections are available without signing in. The map uses official names and boundaries for the 96 Bavarian districts and independent cities (1 January 2025). © BKG (2026) dl-de/by-2-0. Bavaria extract with selected attributes. [BKG attribution](https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_vg_nuts.pdf) · [Licence](https://www.govdata.de/dl-de/by-2-0)
+
+[Day & week prices](https://bavaria-energy-analytics.streamlit.app/?section=Day+%26+week+prices) shows daily quartiles, negative-price intervals and weekly ranges for the synthetic 2025 DE–LU series. It offers hourly prices for all of 2025 and native-style 15-minute intervals from 1 October. The district picker changes local capacity context. The Forchheim household PV example compares exporting surplus immediately with storing it for later self-consumption using the rates and battery efficiency you enter.
 
 ## Run from a fresh checkout
 

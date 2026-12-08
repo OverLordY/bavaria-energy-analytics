@@ -3,6 +3,7 @@
 | Table or export | Grain | Main measures and units |
 | --- | --- | --- |
 | market.fct_market_interval | UTC start × interval resolution | DE–LU day-ahead price in EUR/MWh; German PV, onshore and offshore wind and load in MWh |
+| day_ahead_intervals | UTC start × interval resolution, from 2025 | DE–LU day-ahead price in EUR/MWh and price basis; the price explorer displays ct/kWh |
 | market.mart_market_monthly | Berlin calendar month × interval resolution | Priced hours, negative hours, price-time integral, PV revenue proxy in EUR, matching PV MWh |
 | districts | Kreis AGS (text, five characters) | District label, type and administrative region |
 | installed_capacity | Kreis AGS | Installed PV gross MWp, battery net MW, usable battery MWh and register counts |

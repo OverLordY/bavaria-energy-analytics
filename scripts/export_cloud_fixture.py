@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RELEASE = "2026-12-02"
 FILES = {
     "bi": (
-        "market_hourly.csv", "market_native_15m.csv", "districts.csv", "installed_capacity.csv",
+        "market_hourly.csv", "market_native_15m.csv", "day_ahead_intervals.csv", "districts.csv", "installed_capacity.csv",
         "capacity_additions.csv", "bavaria_kreise.geojson", "bavaria_pv_redispatch.csv", "tso_coverage.csv",
     ),
     "bankability": ("annual_comparison.csv", "assumptions.json", "sensitivity_2024_2025.csv"),
