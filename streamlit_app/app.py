@@ -30,6 +30,7 @@ st.markdown("""
 [data-testid="stMetricLabel"] p { font-weight: 600; }
 [data-testid="stMetricValue"] { font-variant-numeric: tabular-nums; }
 [data-testid="stMetricValue"] > div { font-size: clamp(1.05rem, 2.1vw, 1.75rem); }
+.stVegaLiteChart svg text { fill: currentColor; }
 @media (max-width: 760px) {
   div[data-testid="stHorizontalBlock"]:has([data-testid="stVegaLiteChart"]) { flex-direction: column; }
   div[data-testid="stHorizontalBlock"]:has([data-testid="stVegaLiteChart"]) > div[data-testid="stColumn"] {
@@ -193,6 +194,7 @@ def bavaria_page(release, metadata):
         attributes = {
             "label": f"{feature['properties']['kreis_name']} ({ags})",
             "region": feature["properties"].get("regierungsbezirk_name"),
+            "district_type": feature["properties"].get("kreis_type"),
             "value": None,
         }
         if match is not None:
@@ -213,6 +215,7 @@ def bavaria_page(release, metadata):
             tooltip=[
                 alt.Tooltip("properties.label:N", title="District"),
                 alt.Tooltip("properties.region:N", title="Administrative region"),
+                alt.Tooltip("properties.district_type:N", title="District type"),
                 alt.Tooltip("properties.pv:Q", title="PV MWp", format=",.2f"),
                 alt.Tooltip("properties.battery:Q", title="Battery MW", format=",.2f"),
                 alt.Tooltip("properties.storage:Q", title="Usable MWh", format=",.2f"),
@@ -223,6 +226,7 @@ def bavaria_page(release, metadata):
     with detail:
         st.subheader("District capacity")
         show_table(rows.sort_values(field, ascending=False), {"district_label": "District", "regierungsbezirk_name": "Region",
+                   "kreis_type": "District type",
                    "pv_gross_mwp": "PV · MWp", "battery_net_mw": "Battery · MW", "battery_usable_mwh": "Storage · MWh"})
         st.subheader("Commissioned capacity")
         additions = load(release, "bi", "capacity_additions.csv")
