@@ -7,6 +7,8 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
+from solar_weather import WEATHER_FILE, WEATHER_MANIFEST, render_solar_overlap
+
 BERLIN = "Europe/Berlin"
 PRICE_FILE = "day_ahead_intervals.csv"
 DAYS_PER_WEEK = 7
@@ -226,18 +228,19 @@ def household_example(metrics):
 
 def render_price_explorer(release, load, metrics, show_chart, metadata):
     st.header("Day & week prices")
-    st.caption("Delivery dates from 2025 · Germany–Luxembourg day-ahead bidding zone · Europe/Berlin")
-    districts = load(release, "bi", "districts.csv")
-    options = districts.set_index("kreis_ags").district_label.to_dict()
-    geography = list(options)
-    district = st.selectbox("Bavarian district or independent city", geography,
-                            index=geography.index("09474") if "09474" in geography else 0,
-                            format_func=options.__getitem__, key="price_district")
-    capacity = load(release, "bi", "installed_capacity.csv")
-    local = capacity.loc[capacity.kreis_ags == district].iloc[0]
-    st.caption(f"Local installed capacity · {local.pv_gross_mwp:,.2f} MWp PV · "
-               f"{local.battery_usable_mwh:,.2f} MWh usable battery storage. "
-               "The district selection changes this context. All districts share the same bidding-zone prices.")
+    st.caption("Bavaria · Germany–Luxembourg (DE–LU) day-ahead market · Europe/Berlin")
+    st.markdown("**All Bavarian districts share the same wholesale day-ahead price for each delivery interval.**")
+    with st.expander("Installed capacity by district"):
+        districts = load(release, "bi", "districts.csv")
+        options = districts.set_index("kreis_ags").district_label.to_dict()
+        geography = list(options)
+        district = st.selectbox("Bavarian district or independent city", geography,
+                                index=geography.index("09474") if "09474" in geography else 0,
+                                format_func=options.__getitem__, key="price_district")
+        capacity = load(release, "bi", "installed_capacity.csv")
+        local = capacity.loc[capacity.kreis_ags == district].iloc[0]
+        st.caption(f"Local installed capacity · {local.pv_gross_mwp:,.2f} MWp PV · "
+                   f"{local.battery_usable_mwh:,.2f} MWh usable battery storage.")
 
     try:
         prices = load(release, "bi", PRICE_FILE)
@@ -248,7 +251,8 @@ def render_price_explorer(release, load, metrics, show_chart, metadata):
     prices["start_utc"] = pd.to_datetime(prices.start_utc, utc=True)
     prices[PRICE] = pd.to_numeric(prices[PRICE])
     dates = prices.start_utc.dt.tz_convert(BERLIN).dt.date
-    cutoff_label = "Synthetic coverage through" if metadata.get("data_status") == "synthetic" else "Data cutoff"
+    synthetic = metadata.get("data_status") == "synthetic"
+    cutoff_label = "Synthetic coverage through" if synthetic else "Data cutoff"
     st.caption(f"{cutoff_label}: {dates.max():%d %b %Y} (delivery date, Europe/Berlin).")
     recovery = metadata.get("price_explorer", {}).get("recovery")
     if recovery:
@@ -257,8 +261,17 @@ def render_price_explorer(release, load, metrics, show_chart, metadata):
                    f"via Fraunhofer Energy-Charts after matching {recovery['matching_overlapping_intervals']} "
                    "neighbouring intervals.")
 
-    period_box, resolution_box, date_box = st.columns([1, 1.35, 1.06])
-    period = period_box.radio("View", ["Day", "Week", "Heatmap"], horizontal=True, key="price_period")
+    period_box, resolution_box, date_box = st.columns([1.5, 1.03, 1.06])
+    views = ["Day", "Week", "Heatmap"]
+    if all(
+        release.path("weather", name).is_file() for name in (WEATHER_FILE, WEATHER_MANIFEST)
+    ):
+        views.append("Solar overlap")
+    period = period_box.radio("View", views, horizontal=True, key="price_period", bind="query-params")
+    if period == "Solar overlap":
+        resolution_box.caption("Hourly weather and prices")
+        render_solar_overlap(release, prices, date_box, show_chart, synthetic=synthetic)
+        return
     resolution = resolution_box.radio("Price resolution", ["Hourly", "Native 15-minute"],
                                        horizontal=True, key="price_resolution")
     minutes = 60 if resolution == "Hourly" else 15

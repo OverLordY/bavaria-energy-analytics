@@ -16,9 +16,11 @@ In the 2024–2025 historical replay, battery dispatch increased operating cash 
 
 ## Live demo
 
-[Open the live Streamlit demo](https://bavaria-energy-analytics.streamlit.app/) at **Project findings**. It presents historical aggregate findings and their sources. The five interactive sections use synthetic market, capacity, Redispatch and financial values. All six sections are available without signing in. The map uses official names and boundaries for the 96 Bavarian districts and independent cities (1 January 2025). © BKG (2026) dl-de/by-2-0. Bavaria extract with selected attributes. [BKG attribution](https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_vg_nuts.pdf) · [Licence](https://www.govdata.de/dl-de/by-2-0)
+[Open the live Streamlit demo](https://bavaria-energy-analytics.streamlit.app/) at **Project findings**. It presents historical aggregate findings and their sources. The five interactive sections use synthetic market, solar irradiance, capacity, Redispatch and financial values. All six sections are available without signing in. The map uses official names and boundaries for the 96 Bavarian districts and independent cities (1 January 2025). © BKG (2026) dl-de/by-2-0. Bavaria extract with selected attributes. [BKG attribution](https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_vg_nuts.pdf) · [Licence](https://www.govdata.de/dl-de/by-2-0)
 
-[Day & week prices](https://bavaria-energy-analytics.streamlit.app/?section=Day+%26+week+prices) uses synthetic DE–LU data through 31 December 2026. Choose Day for price quartiles, Week for price ranges or Heatmap for a month of negative-price patterns by delivery day and local hour. The hourly view starts in January 2025 and the native-style 15-minute view on 1 October 2025. The district picker provides local capacity context. The Forchheim household PV example compares exporting surplus with storing it for later use based on the rates and battery efficiency you enter.
+[Day & week prices](https://bavaria-energy-analytics.streamlit.app/?section=Day+%26+week+prices) uses synthetic DE–LU data through 31 December 2026. Choose Day for price quartiles, Week for price ranges or Heatmap for a month of negative-price patterns by delivery day and local hour. The hourly view starts in January 2025 and the native-style 15-minute view on 1 October 2025. The district picker provides local capacity context. Bavaria shares the DE–LU day-ahead price for each delivery interval. The Forchheim household PV example compares exporting surplus with storing it for later use based on the rates and battery efficiency you enter.
+
+[Solar overlap](https://bavaria-energy-analytics.streamlit.app/?section=Day+%26+week+prices&price_period=Solar+overlap) uses synthetic hourly DE–LU prices and a synthetic irradiance profile for 2025 and 2026. A monthly heatmap uses orange for irradiance and purple outlines for negative prices. The weather location is Neunkirchen am Brand in Forchheim district. The synthetic profile uses the solar elevation and a repeating cloud pattern that is independent of the price values.
 
 ## Historical SMARD findings through November 2026
 
@@ -32,6 +34,18 @@ These results use historical DE–LU day-ahead prices through 30 November 2026. 
 January–November 2026 had **109 fewer hours with negative hourly prices** than the same months of 2025. From noon to 18:00 local time, 17.47% of hours in 2026 were negative, around three times the overall share. The hourly series averages four quarter-hour prices after the 1 October 2025 market change. The native comparison measures every quarter-hour separately. [SMARD on the 15-minute market change](https://www.smard.de/en/15-minute-wholesale-prices-available-218078)
 
 The January–November 2026 audit covered all 8,016 hourly values and 32,064 native quarter-hour values. The direct SMARD export lacked the 96 prices for 21 November. The audit recovered them from the SMARD series archived by Fraunhofer Energy-Charts after an exact match on 192 neighbouring intervals. [SMARD market data](https://www.smard.de/en/downloadcenter/download-market-data) · [Fraunhofer Energy-Charts API](https://api.energy-charts.info/)
+
+### Historical solar overlap near Forchheim
+
+The historical study paired the SMARD hourly zonal price with satellite-derived global horizontal irradiance from EUMETSAT SARAH-3 near Neunkirchen am Brand. The data matched for all 16,776 hourly intervals from January 2025 through November 2026. The table compares January–November in both years with the same 300 W/m² descriptive threshold. [SMARD market data](https://www.smard.de/en/downloadcenter/download-market-data) · [EUMETSAT SARAH-3](https://doi.org/10.5676/EUM_SAF_CM/SARAH/V003) · [Archive timestamp convention](https://open-meteo.com/en/docs/satellite-radiation-api)
+
+| January–November | 2025 | 2026 |
+| --- | ---: | ---: |
+| Negative-price hours | 573 | 464 |
+| Negative-price hours with irradiance ≥300 W/m² | 440 | 420 |
+| Share of negative-price hours with irradiance ≥300 W/m² | 76.79% | 90.52% |
+
+The overlap fell by 20 hours and its share rose by 13.73 percentage points. From 12:00 to 18:00 in 2026, 325 of 1,056 hours with irradiance at or above 300 W/m² had negative prices (30.8%). Below that threshold, 25 of 948 hours had negative prices (2.6%). The comparison measures the coincidence of local sunshine and the zonal price. Assessing price drivers also requires wind, demand and other market conditions.
 
 ## Run from a fresh checkout
 

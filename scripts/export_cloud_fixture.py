@@ -2,10 +2,13 @@
 
 import argparse
 import csv
-import io
+from datetime import datetime, UTC
 import hashlib
+import io
 import json
+import math
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 RELEASE = "2026-12-02"
@@ -29,6 +32,45 @@ def csv_bytes(rows):
     writer.writeheader()
     writer.writerows(rows)
     return buffer.getvalue().encode("utf-8")
+
+
+def synthetic_weather(price_csv):
+    berlin = ZoneInfo("Europe/Berlin")
+    latitude = math.radians(49.612222)
+    longitude = 11.129444
+    rows = []
+    for row in csv_rows(price_csv):
+        if row["resolution_minutes"] != "60":
+            continue
+        stamp = datetime.fromisoformat(row["start_utc"]).replace(tzinfo=UTC)
+        local = stamp.astimezone(berlin)
+        day = local.timetuple().tm_yday
+        declination = math.radians(23.44) * math.sin(math.tau * (day - 80) / 365)
+        hour_angle = math.radians(15 * (stamp.hour + 0.5 - 12) + longitude)
+        elevation = (math.sin(latitude) * math.sin(declination)
+                     + math.cos(latitude) * math.cos(declination) * math.cos(hour_angle))
+        cloud_index = (17 * day + 29 * (local.year - 2025) + 13 * (stamp.hour // 3)) % 41
+        transmission = 0.43 + cloud_index / 80
+        value = 1060 * max(0, elevation) ** 1.15 * transmission
+        rows.append({"start_utc": stamp.isoformat(), "ghi_wm2": f"{value:.1f}"})
+
+    content = csv_bytes(rows)
+    through = datetime.fromisoformat(rows[-1]["start_utc"]).astimezone(berlin).date()
+    manifest = {
+        "location": "Neunkirchen am Brand, Landkreis Forchheim",
+        "source": "Synthetic demonstration irradiance",
+        "data_status": "synthetic",
+        "method": "Solar elevation and deterministic cloud variation independent of price values",
+        "market_timezone": "Europe/Berlin",
+        "delivery_through": through.isoformat(),
+        "hours": len(rows),
+        "csv_sha256": hashlib.sha256(content).hexdigest(),
+    }
+    folder = Path("weather") / RELEASE
+    return {
+        folder / "forchheim_ghi_hourly.csv": content,
+        folder / "forchheim_ghi_manifest.json": (json.dumps(manifest, indent=2) + "\n").encode("utf-8"),
+    }
 
 
 def apply_bavarian_geography(verified, boundaries):
@@ -100,6 +142,7 @@ def export(source, output, boundaries=None, *, price_bi=None):
             raise ValueError("Extended price mart checksum mismatch")
         verified[Path("bi") / RELEASE / name] = content
 
+    verified.update(synthetic_weather(verified[Path("bi") / RELEASE / "day_ahead_intervals.csv"]))
     geography = apply_bavarian_geography(verified, boundaries) if boundaries else None
     for relative, content in verified.items():
         path = output / relative

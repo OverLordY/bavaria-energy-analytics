@@ -2,6 +2,8 @@
   "release": "2026-12-02",
   "data_status": "synthetic",
   "sha256": {
+    "weather/2026-12-02/forchheim_ghi_hourly.csv": "a6a16b4cc121346241d953062dc1d449e303cac43bf61398ec4baf21cffc6414",
+    "weather/2026-12-02/forchheim_ghi_manifest.json": "cab295596e4d79585e12db44df71cfab1a927489d7c3bb62b003a0877336ba56",
     "bi/2026-12-02/market_hourly.csv": "6c85d4ba5022bd72ed4ee8c4375b98a5228cfc2c64155c749486691b7926fdf5",
     "bi/2026-12-02/market_native_15m.csv": "eafe1fb72f47b8c697f96356b45960e6a015eb795655d6cf94035097fc73b8db",
     "bi/2026-12-02/districts.csv": "e9944098eb0dedfe1422b8b24e6ad614d96b72c9316015c61a081a13d65d56b5",

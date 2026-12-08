@@ -13,6 +13,8 @@ import sys
 import duckdb
 from streamlit.testing.v1 import AppTest
 
+from export_cloud_fixture import synthetic_weather
+
 ROOT = Path(__file__).resolve().parents[1]
 RELEASE = "2026-12-02"
 
@@ -73,6 +75,19 @@ def check_cloud(fixture_bi, year_close_root=None):
     if year_close_root:
         release = load(year_close_root / "year_close_manifest.json")["release"]
         assert prices == many(year_close_root / "bi" / release / "day_ahead_intervals.csv")
+    expected_weather = synthetic_weather((bi / "day_ahead_intervals.csv").read_bytes())
+    for path, content in expected_weather.items():
+        assert (data / path).read_bytes() == content, path
+        assert path.as_posix() in manifest["sha256"]
+    weather = data / "weather" / RELEASE
+    weather_manifest = load(weather / "forchheim_ghi_manifest.json")
+    assert weather_manifest["data_status"] == "synthetic"
+    assert weather_manifest["delivery_through"] == "2026-12-31"
+    rows = many(weather / "forchheim_ghi_hourly.csv")
+    assert len(rows) == weather_manifest["hours"] == 17520
+    assert len({row["start_utc"] for row in rows}) == 17520
+    assert all(0 <= float(row["ghi_wm2"]) <= 1400 for row in rows)
+
     districts = many(bi / "districts.csv")
     capacity = many(bi / "installed_capacity.csv")
     additions = many(bi / "capacity_additions.csv")
@@ -115,6 +130,18 @@ def check_cloud(fixture_bi, year_close_root=None):
     app.date_input(key="price_date").set_value(date(2026, 3, 29)).run()
     check(app, {"Priced delivery time": "743 / 743 h"})
     assert list(app.dataframe[0].value["Priced hours"]) == [8760.0, 8760.0]
+    app.radio(key="price_period").set_value("Solar overlap").run()
+    check(app, {})
+    assert app.date_input(key="solar_date").max == date(2026, 12, 31)
+    assert any("Synthetic demonstration irradiance" in item.value for item in app.caption)
+    assert any("Prices and irradiance in this view are synthetic" in item.value for item in app.caption)
+    assert list(app.dataframe[0].value["Paired hours"]) == [8760, 8760]
+    assert all(app.dataframe[0].value["Negative hours ≥ 300 W/m²"] > 0)
+    app.date_input(key="solar_date").set_value(date(2026, 10, 25)).run()
+    check(app, {"Paired delivery hours": "745 / 745"})
+    assert len(app.get("vega_lite_chart")) == 1
+    app.date_input(key="solar_date").set_value(date(2026, 3, 29)).run()
+    check(app, {"Paired delivery hours": "743 / 743"})
     app.segmented_control(key="section").set_value("Bavaria & grid").run()
     check(app, {"Districts": "96"})
     app.selectbox[0].set_value("Oberfranken").run()
@@ -128,7 +155,7 @@ def check_cloud(fixture_bi, year_close_root=None):
     check(app, {})
     app.segmented_control(key="section").set_value("Procurement").run()
     check(app, {"Days compared": "731"})
-    print("Cloud fixture verified: 96 BKG districts, seven regions, coverage, price explorer and all six app views.")
+    print("Cloud fixture verified: 96 BKG districts, solar overlap, price explorer and all six app views.")
 
 
 def check_year_close(baseline, root, quarter):

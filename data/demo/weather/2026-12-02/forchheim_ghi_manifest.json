@@ -1,0 +1,10 @@
+{
+  "location": "Neunkirchen am Brand, Landkreis Forchheim",
+  "source": "Synthetic demonstration irradiance",
+  "data_status": "synthetic",
+  "method": "Solar elevation and deterministic cloud variation independent of price values",
+  "market_timezone": "Europe/Berlin",
+  "delivery_through": "2026-12-31",
+  "hours": 17520,
+  "csv_sha256": "a6a16b4cc121346241d953062dc1d449e303cac43bf61398ec4baf21cffc6414"
+}
