@@ -193,6 +193,24 @@ def check_cloud(fixture_bi, year_close_root=None):
     check(app, {})
     app.segmented_control(key="section").set_value("Procurement").run()
     check(app, {"Days compared": "731"})
+    module = sys.modules["price_explorer"]
+    original = module.render_price_explorer
+
+    def stale_view(*args, **kwargs):
+        raise AssertionError("A stale Cloud import should be reloaded before the demo renders")
+
+    module.render_price_explorer = stale_view
+    try:
+        cloud = AppTest.from_file(str(ROOT / "streamlit_app/cloud.py"), default_timeout=45)
+        cloud.query_params["section"] = "Day & week prices"
+        cloud.query_params["price_period"] = "Price drivers"
+        cloud.run()
+        check(cloud, {})
+        assert cloud.radio(key="price_period").value == "Price drivers"
+    finally:
+        if module.render_price_explorer is stale_view:
+            module.render_price_explorer = original
+
     print("Cloud fixture verified: 96 BKG districts, solar overlap, price drivers and all six app views.")
 
 
