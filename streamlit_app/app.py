@@ -31,7 +31,7 @@ st.markdown("""
 [data-testid="stMetricValue"] { font-variant-numeric: tabular-nums; }
 [data-testid="stMetricValue"] > div { font-size: clamp(1.05rem, 2.1vw, 1.75rem); }
 .stVegaLiteChart svg text { fill: currentColor; }
-@media (max-width: 760px) {
+@media (max-width: 990px) {
   div[data-testid="stHorizontalBlock"]:has([data-testid="stVegaLiteChart"]) { flex-direction: column; }
   div[data-testid="stHorizontalBlock"]:has([data-testid="stVegaLiteChart"]) > div[data-testid="stColumn"] {
     flex: none; width: 100%; min-width: 100%;
@@ -74,13 +74,13 @@ def show_chart(chart, height=300):
     )
 
 
-def show_table(rows, fields):
+def show_table(rows, fields, *, column_order=None):
     view = rows[list(fields)].rename(columns=fields).round(2)
     formats = {
         label: st.column_config.NumberColumn(format="%d" if pd.api.types.is_integer_dtype(view[label]) else "localized")
         for label in view if pd.api.types.is_numeric_dtype(view[label])
     }
-    st.dataframe(view, hide_index=True, column_config=formats, width="stretch")
+    st.dataframe(view, hide_index=True, column_config=formats, column_order=column_order, width="stretch")
 
 
 def market_page(release, metadata):
@@ -227,7 +227,8 @@ def bavaria_page(release, metadata):
         st.subheader("District capacity")
         show_table(rows.sort_values(field, ascending=False), {"district_label": "District", "regierungsbezirk_name": "Region",
                    "kreis_type": "District type",
-                   "pv_gross_mwp": "PV · MWp", "battery_net_mw": "Battery · MW", "battery_usable_mwh": "Storage · MWh"})
+                   "pv_gross_mwp": "PV · MWp", "battery_net_mw": "Battery · MW", "battery_usable_mwh": "Storage · MWh"},
+                   column_order=("District", "PV · MWp", "Battery · MW", "Storage · MWh"))
         st.subheader("Commissioned capacity")
         additions = load(release, "bi", "capacity_additions.csv")
         increments = additions[additions.kreis_ags.isin(values)].groupby(
