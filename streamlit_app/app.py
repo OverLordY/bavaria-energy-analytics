@@ -403,7 +403,7 @@ def findings_page():
 
 
 def daily_prices_page(release, metadata):
-    render_price_explorer(release, load, metrics, show_chart)
+    render_price_explorer(release, load, metrics, show_chart, metadata)
 
 
 def render():
@@ -433,7 +433,7 @@ def render():
                 else "This offline fixture also uses illustrative district names and shapes."
             )
             st.info(f"Synthetic portfolio data for prices, capacity, Redispatch and financial scenarios. {geography}")
-        else:
+        elif section != "Day & week prices":
             market_years = demo_metadata.get("market_years", "2022–2025")
             st.caption(f"Shared release {release.version} · Historical market {market_years} · Local demo")
         pages[section](release, demo_metadata)

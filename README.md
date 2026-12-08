@@ -18,7 +18,20 @@ In the 2024–2025 historical replay, battery dispatch increased operating cash 
 
 [Open the live Streamlit demo](https://bavaria-energy-analytics.streamlit.app/) at **Project findings**. It presents historical aggregate findings and their sources. The five interactive sections use synthetic market, capacity, Redispatch and financial values. All six sections are available without signing in. The map uses official names and boundaries for the 96 Bavarian districts and independent cities (1 January 2025). © BKG (2026) dl-de/by-2-0. Bavaria extract with selected attributes. [BKG attribution](https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_vg_nuts.pdf) · [Licence](https://www.govdata.de/dl-de/by-2-0)
 
-[Day & week prices](https://bavaria-energy-analytics.streamlit.app/?section=Day+%26+week+prices) shows daily quartiles, negative-price intervals and weekly ranges for the synthetic 2025 DE–LU series. It offers hourly prices for all of 2025 and native-style 15-minute intervals from 1 October. The district picker changes local capacity context. The Forchheim household PV example compares exporting surplus immediately with storing it for later self-consumption using the rates and battery efficiency you enter.
+[Day & week prices](https://bavaria-energy-analytics.streamlit.app/?section=Day+%26+week+prices) uses synthetic DE–LU data through 31 December 2026. Choose Day for price quartiles, Week for price ranges or Heatmap for a month of negative-price patterns by delivery day and local hour. The hourly view starts in January 2025 and the native-style 15-minute view on 1 October 2025. The district picker provides local capacity context. The Forchheim household PV example compares exporting surplus with storing it for later use based on the rates and battery efficiency you enter.
+
+## Historical SMARD findings through November 2026
+
+These results use historical DE–LU day-ahead prices through 30 November 2026. Each row compares the same calendar dates and price resolution. Shares use priced delivery time in Europe/Berlin.
+
+| Period and resolution | 2025 | 2026 |
+| --- | ---: | ---: |
+| January–November, hourly | 573 h (7.15%) | 464 h (5.79%) |
+| October–November, native 15-minute | 49.75 h (3.40%) | 1.75 h (0.12%) |
+
+January–November 2026 had **109 fewer hours with negative hourly prices** than the same months of 2025. From noon to 18:00 local time, 17.47% of hours in 2026 were negative, around three times the overall share. The hourly series averages four quarter-hour prices after the 1 October 2025 market change. The native comparison measures every quarter-hour separately. [SMARD on the 15-minute market change](https://www.smard.de/en/15-minute-wholesale-prices-available-218078)
+
+The January–November 2026 audit covered all 8,016 hourly values and 32,064 native quarter-hour values. The direct SMARD export lacked the 96 prices for 21 November. The audit recovered them from the SMARD series archived by Fraunhofer Energy-Charts after an exact match on 192 neighbouring intervals. [SMARD market data](https://www.smard.de/en/downloadcenter/download-market-data) · [Fraunhofer Energy-Charts API](https://api.energy-charts.info/)
 
 ## Run from a fresh checkout
 

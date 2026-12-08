@@ -73,7 +73,7 @@ def apply_bavarian_geography(verified, boundaries):
     return geography
 
 
-def export(source, output, boundaries=None):
+def export(source, output, boundaries=None, *, price_bi=None):
     verified = {}
     for module, names in FILES.items():
         folder = source / module / RELEASE
@@ -89,6 +89,16 @@ def export(source, output, boundaries=None):
             if hashes.get(name) != digest:
                 raise ValueError(f"Fixture checksum mismatch: {relative}")
             verified[relative] = content
+
+    if price_bi:
+        index = json.loads((price_bi / "bi_manifest.json").read_text(encoding="utf-8-sig"))
+        if index.get("data_status") != "synthetic":
+            raise ValueError("The extended price mart must come from a synthetic release")
+        name = "day_ahead_intervals.csv"
+        content = (price_bi / name).read_bytes()
+        if hashlib.sha256(content).hexdigest() != index["sha256"].get(name):
+            raise ValueError("Extended price mart checksum mismatch")
+        verified[Path("bi") / RELEASE / name] = content
 
     geography = apply_bavarian_geography(verified, boundaries) if boundaries else None
     for relative, content in verified.items():
@@ -113,5 +123,6 @@ if __name__ == "__main__":
     parser.add_argument("--source", type=Path, default=ROOT / "data/local/fixture")
     parser.add_argument("--output", type=Path, default=ROOT / "data/demo")
     parser.add_argument("--bkg-boundaries", type=Path, help="Local VG250 Bavaria GeoJSON pinned to 1 January 2025")
+    parser.add_argument("--price-bi", type=Path, help="Verified synthetic BI folder for the extended price explorer")
     options = parser.parse_args()
-    export(options.source, options.output, options.bkg_boundaries)
+    export(options.source, options.output, options.bkg_boundaries, price_bi=options.price_bi)

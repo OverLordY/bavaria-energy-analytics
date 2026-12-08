@@ -55,7 +55,7 @@ def check_price_explorer(app, district=None):
     assert app.date_input(key="price_date").value == date(2025, 10, 1)
 
 
-def check_cloud(fixture_bi):
+def check_cloud(fixture_bi, year_close_root=None):
     data = ROOT / "data/demo"
     bi = data / "bi" / RELEASE
     manifest = load(bi / "bi_manifest.json")
@@ -63,7 +63,16 @@ def check_cloud(fixture_bi):
     assert manifest["geography"]["source"] == "BKG VG250"
     for file, sha256 in manifest["sha256"].items():
         assert digest(data / file) == sha256, file
-    assert many(bi / "day_ahead_intervals.csv") == many(fixture_bi / "day_ahead_intervals.csv")
+    prices = many(bi / "day_ahead_intervals.csv")
+    start_2026_utc = "2025-12-31 23:00:00"
+    assert [row for row in prices if row["start_utc"] < start_2026_utc] == many(fixture_bi / "day_ahead_intervals.csv")
+    for minutes, expected in (("60", 8760), ("15", 35040)):
+        starts = [row["start_utc"] for row in prices if row["resolution_minutes"] == minutes
+                  and row["start_utc"] >= start_2026_utc and row["price_eur_mwh"]]
+        assert len(starts) == len(set(starts)) == expected
+    if year_close_root:
+        release = load(year_close_root / "year_close_manifest.json")["release"]
+        assert prices == many(year_close_root / "bi" / release / "day_ahead_intervals.csv")
     districts = many(bi / "districts.csv")
     capacity = many(bi / "installed_capacity.csv")
     additions = many(bi / "capacity_additions.csv")
@@ -94,6 +103,18 @@ def check_cloud(fixture_bi):
     check(app, {})
     assert not app.metric and "No native 15-minute data" in app.warning[0].value
     check_price_explorer(app, district="09474")
+    assert app.date_input(key="price_date").max == date(2026, 12, 31)
+    assert any("Synthetic coverage through: 31 Dec 2026" in item.value for item in app.caption)
+    assert not any("SMARD CSV gap" in item.value for item in app.caption)
+    app.radio(key="price_period").set_value("Heatmap").run()
+    app.date_input(key="price_date").set_value(date(2026, 10, 25)).run()
+    check(app, {"Priced delivery time": "745 / 745 h"})
+    assert len(app.get("vega_lite_chart")) == 1
+    assert list(app.dataframe[0].value["Priced hours"]) == [2209.0, 2209.0]
+    app.radio(key="price_resolution").set_value("Hourly").run()
+    app.date_input(key="price_date").set_value(date(2026, 3, 29)).run()
+    check(app, {"Priced delivery time": "743 / 743 h"})
+    assert list(app.dataframe[0].value["Priced hours"]) == [8760.0, 8760.0]
     app.segmented_control(key="section").set_value("Bavaria & grid").run()
     check(app, {"Districts": "96"})
     app.selectbox[0].set_value("Oberfranken").run()
@@ -231,7 +252,7 @@ def main():
     assert len(app.metric) == 4 and len(many(bankability / "annual_comparison.csv")) == 4
     app.segmented_control(key="section").set_value("Procurement").run()
     check(app, {"Lowest average cost": f"€{price:,.2f}/MWh", "Days compared": "731"})
-    check_cloud(bi)
+    check_cloud(bi, args.year_close_root)
     if args.year_close_root:
         check_year_close(data, args.year_close_root.resolve(), args.quarter_root.resolve())
     print("Fixture verified: market, daily and weekly prices, 96 map keys, both scenarios and all six app views.")

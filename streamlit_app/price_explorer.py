@@ -1,5 +1,6 @@
 """Explore the day-ahead price series and compare two household PV choices."""
 
+from calendar import monthrange
 from datetime import timedelta
 
 import altair as alt
@@ -22,6 +23,7 @@ def window(rows, first_day, days, minutes):
     result = rows.set_index("start_utc").reindex(expected).reset_index()
     local = result.start_utc.dt.tz_convert(BERLIN)
     result["delivery_date"] = local.dt.date
+    result["delivery_hour"] = local.dt.hour
     wall_clock = local.dt.strftime("%H:%M")
     result["slot"] = wall_clock
     if days == 1:
@@ -104,6 +106,94 @@ def week_chart(rows):
     return zero + full + bottom + top + negatives + mean
 
 
+def heatmap_cells(rows, minutes):
+    hours = rows.assign(negative=rows[PRICE].lt(0)).groupby(["delivery_date", "delivery_hour"])
+    cells = hours.agg(expected=(PRICE, "size"), priced=(PRICE, "count"),
+                     negative=("negative", "sum"), min_price=("price_ct_kwh", "min"))
+    grid = pd.MultiIndex.from_product([rows.delivery_date.unique(), range(24)], names=cells.index.names)
+    cells = cells.reindex(grid).reset_index()
+    cells["negative_pct"] = cells.negative / cells.priced.where(cells.priced > 0) * 100
+    cells["expected_minutes"] = cells.expected.fillna(0) * minutes
+    cells["priced_minutes"] = cells.priced.fillna(0) * minutes
+    cells["negative_minutes"] = cells.negative.where(cells.priced > 0) * minutes
+    cells["status"] = "Priced"
+    cells.loc[cells.priced_minutes < cells.expected_minutes, "status"] = "Incomplete coverage"
+    cells.loc[cells.priced_minutes.eq(0), "status"] = "Missing price"
+    cells.loc[cells.expected_minutes.eq(0), "status"] = "Skipped by clock change"
+    cells["date_label"] = pd.to_datetime(cells.delivery_date).dt.strftime("%d %b")
+    cells["hour_label"] = cells.delivery_hour.map(lambda hour: f"{hour:02d}:00")
+    return cells
+
+
+def heatmap_chart(cells):
+    hours = list(cells.hour_label.unique())
+    base = alt.Chart(cells).encode(
+        x=alt.X("hour_label:N", scale=alt.Scale(domain=hours),
+                axis=alt.Axis(title="Hour of delivery (Europe/Berlin)", labelAngle=0, values=hours[::3])),
+        y=alt.Y("date_label:N", sort=list(cells.date_label.unique()), title="Delivery day"),
+        tooltip=[
+            alt.Tooltip("date_label:N", title="Delivery day"), alt.Tooltip("hour_label:N", title="Local hour"),
+            alt.Tooltip("status:N", title="Coverage"),
+            alt.Tooltip("expected_minutes:Q", title="Expected minutes"),
+            alt.Tooltip("priced_minutes:Q", title="Priced minutes"),
+            alt.Tooltip("negative_minutes:Q", title="Negative minutes"),
+            alt.Tooltip("min_price:Q", title="Minimum price (ct/kWh)", format=".5~f"),
+        ],
+    )
+    blank = base.transform_filter(alt.datum.priced_minutes == 0).mark_rect(
+        stroke="#FFFFFF", strokeWidth=0.6).encode(
+            color=alt.condition(alt.datum.expected_minutes == 0, alt.value("#EDF0F1"), alt.value("#A1ADB0")))
+    priced = base.transform_filter(alt.datum.priced_minutes > 0).mark_rect(
+        stroke="#FFFFFF", strokeWidth=0.6).encode(
+            color=alt.Color("negative_pct:Q", title="Negative share (%)",
+                            scale=alt.Scale(domain=[0, 100], range=["#EFE9F8", "#572782"])))
+    return blank + priced
+
+
+def negative_price_comparison(series, minutes):
+    local = series.start_utc.dt.tz_convert(BERLIN)
+    latest = local.dt.year.max()
+    month_day = local.dt.month * 100 + local.dt.day
+    dates = [month_day[local.dt.year == year] for year in (latest - 1, latest)]
+    if any(values.empty for values in dates):
+        return []
+    lower, upper = max(values.min() for values in dates), min(values.max() for values in dates)
+    if lower > upper:
+        return []
+    results = []
+    for year in (latest - 1, latest):
+        selected = (local.dt.year == year) & month_day.between(lower, upper)
+        priced = series[PRICE].notna() & selected
+        negative = series[PRICE].lt(0) & priced
+        midday = local.dt.hour.between(12, 17) & priced
+        results.append({
+            "period": f"{local[selected].min():%d %b} – {local[selected].max():%d %b %Y}",
+            "priced_hours": priced.sum() * minutes / 60,
+            "negative_hours": negative.sum() * minutes / 60,
+            "negative_days": local[negative].dt.date.nunique(),
+            "negative_pct": negative.sum() / priced.sum() * 100 if priced.any() else None,
+            "midday_pct": (negative & midday).sum() / midday.sum() * 100 if midday.any() else None,
+        })
+    return results
+
+
+def show_price_comparison(series, minutes):
+    windows = negative_price_comparison(series, minutes)
+    if not windows:
+        return
+    st.subheader("Negative prices in matching periods")
+    display = pd.DataFrame(windows).rename(columns={
+        "period": "Delivery dates", "priced_hours": "Priced hours", "negative_hours": "Negative hours",
+        "negative_days": "Days with negative prices", "negative_pct": "Negative share (%)",
+        "midday_pct": "Negative share 12:00–18:00 (%)",
+    })
+    st.dataframe(display.round(2), hide_index=True, width="stretch")
+    before, after = [item["negative_pct"] for item in windows]
+    if before is not None and after is not None:
+        st.caption(f"Change in negative share: {after - before:+.2f} percentage points. "
+                   "Shares use priced delivery time at the selected resolution. Midday uses local time.")
+
+
 def household_values(surplus, efficiency, export_rate, import_rate):
     delivered = surplus * efficiency / 100
     export_now = surplus * export_rate / 100
@@ -134,7 +224,7 @@ def household_example(metrics):
                 "[Negative-price rules (Clearingstelle EEG)](https://www.clearingstelle-eeg-kwkg.de/haeufige-rechtsfrage/264)")
 
 
-def render_price_explorer(release, load, metrics, show_chart):
+def render_price_explorer(release, load, metrics, show_chart, metadata):
     st.header("Day & week prices")
     st.caption("Delivery dates from 2025 · Germany–Luxembourg day-ahead bidding zone · Europe/Berlin")
     districts = load(release, "bi", "districts.csv")
@@ -158,9 +248,17 @@ def render_price_explorer(release, load, metrics, show_chart):
     prices["start_utc"] = pd.to_datetime(prices.start_utc, utc=True)
     prices[PRICE] = pd.to_numeric(prices[PRICE])
     dates = prices.start_utc.dt.tz_convert(BERLIN).dt.date
+    cutoff_label = "Synthetic coverage through" if metadata.get("data_status") == "synthetic" else "Data cutoff"
+    st.caption(f"{cutoff_label}: {dates.max():%d %b %Y} (delivery date, Europe/Berlin).")
+    recovery = metadata.get("price_explorer", {}).get("recovery")
+    if recovery:
+        st.caption(f"SMARD CSV gap: {', '.join(recovery['recovered_delivery_dates'])}. "
+                   f"{recovery['recovered_native_intervals']} quarter-hours recovered from the same SMARD series "
+                   f"via Fraunhofer Energy-Charts after matching {recovery['matching_overlapping_intervals']} "
+                   "neighbouring intervals.")
 
     period_box, resolution_box, date_box = st.columns([1, 1.35, 1.06])
-    period = period_box.radio("View", ["Day", "Week"], horizontal=True, key="price_period")
+    period = period_box.radio("View", ["Day", "Week", "Heatmap"], horizontal=True, key="price_period")
     resolution = resolution_box.radio("Price resolution", ["Hourly", "Native 15-minute"],
                                        horizontal=True, key="price_resolution")
     minutes = 60 if resolution == "Hourly" else 15
@@ -175,13 +273,18 @@ def render_price_explorer(release, load, metrics, show_chart):
     date_key = "price_date"
     if st.session_state.get(date_key) is None:
         st.session_state[date_key] = dates.max()
-    anchor = date_box.date_input("Delivery date" if period == "Day" else "Date in the ISO week",
+    date_label = {"Day": "Delivery date", "Week": "Date in the ISO week", "Heatmap": "Date in the month"}
+    anchor = date_box.date_input(date_label[period],
                                  value=None, min_value=dates.min(),
                                  max_value=dates.max(), key=date_key)
     if anchor is None:
         return
-    days = 1 if period == "Day" else DAYS_PER_WEEK
-    first = anchor if days == 1 else anchor - timedelta(days=anchor.weekday())
+    if period == "Heatmap":
+        first, days = anchor.replace(day=1), monthrange(anchor.year, anchor.month)[1]
+    elif period == "Week":
+        first, days = anchor - timedelta(days=anchor.weekday()), DAYS_PER_WEEK
+    else:
+        first, days = anchor, 1
     rows = window(series, first, days, minutes)
     priced = rows[PRICE].notna()
     negative_hours = rows[PRICE].lt(0).sum() * minutes / 60
@@ -198,7 +301,11 @@ def render_price_explorer(release, load, metrics, show_chart):
                   if minutes == 60 else "Native quarters start on 1 October 2025."))
     if not priced.all():
         st.warning("Some delivery intervals in this view have no price. Averages and negative time use priced intervals only.")
-    if priced.any() and days == 1:
+    if period == "Heatmap":
+        show_chart(heatmap_chart(heatmap_cells(rows, minutes)), height=days * 14)
+        st.caption("Purple shows the share of priced minutes below zero. Grey marks missing prices. "
+                   "Light grey marks an hour skipped by the clock change. A repeated local hour includes both deliveries.")
+    elif priced.any() and period == "Day":
         show_chart(day_chart(rows, minutes))
         st.caption("Green ≤ daily P25 · yellow middle · red ≥ daily P75 · purple triangles mark prices below zero. "
                    "Prices equal to a shared percentile boundary use the middle band.")
@@ -216,4 +323,5 @@ def render_price_explorer(release, load, metrics, show_chart):
 
         st.button("Open this day", on_click=open_day, key="price_open_day")
 
+    show_price_comparison(series, minutes)
     household_example(metrics)
