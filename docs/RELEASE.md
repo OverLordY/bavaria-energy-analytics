@@ -4,7 +4,7 @@
 
 The portfolio release is designed to build without provider credentials or historical downloads. The Python 3.12 environment includes a uv lock for dbt, DuckDB and the optional demo dependencies. GitHub Actions has a Windows and Ubuntu fixture job. The local fixture build generates market and solar inputs, synthetic district and publication tables, both scenarios, and the CSV and Parquet contracts consumed by both front ends.
 
-Synthetic coverage mirrors the production model's shape. The check expects 35,064 hourly intervals, 8,836 native quarter-hours, 25 hourly and 100 quarter-hour intervals on 26 October 2025, 96 map keys, and equal daily demand in all procurement strategies. It exercises four Streamlit sections and verifies manifest hashes. The fixture market and financial results use generated prices.
+Synthetic coverage mirrors the production model's shape. The check expects 35,064 hourly intervals, 8,836 native quarter-hours, 25 hourly and 100 quarter-hour intervals on 26 October 2025, 96 map keys, and equal daily demand in all procurement strategies. It exercises five Streamlit sections and verifies manifest hashes. The fixture market and financial results use generated prices. The Project findings section reads the versioned findings and methods Markdown shared with GitHub.
 
 ## Historical project
 

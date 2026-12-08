@@ -4,21 +4,19 @@ An independent analytics engineering project on day-ahead electricity prices, in
 
 [German portfolio overview](docs/PORTFOLIO_DE.md) · [Data dictionary](docs/DATA_DICTIONARY.md) · [Source register](data/sources.yml) · [Release guide](docs/RELEASE.md)
 
-## Historical findings
+## Project purpose and findings
 
-| Question | Historical result | Decision check |
-| --- | --- | --- |
-| How does time resolution affect negative-price exposure? | In October 2025, the hourly series had 48.00 negative-price hours. The native quarter-hour series had 49.75. | Use the settlement interval that applies to the contract. |
-| Where is capacity registered? | The 2 December 2026 MaStR snapshot totals approximately 35.5 GWp gross PV across 96 Bavarian districts and independent cities. | Confirm available connection capacity with the network operator before screening a site. |
-| What does greater flexibility change? | In the 2024–2025 replay, the modelled battery added €36,334 per year in operating cash flow. Its incremental result after annualised capital cost was −€197,325 per year. Load shifting saved €61,955 over two years versus spot. The fixed PPA lowered daily cost P95 from €9,171 to €7,851. | Verify site limits, operating assumptions and delivered contract terms before using the scenario results. |
+When does electricity flexibility justify its cost? The study estimates how much investment a Bavarian solar project can support through battery dispatch and compares average cost and expensive-day exposure for an industrial buyer choosing spot, a fixed-price PPA or load shifting. The capacity map and published Redispatch coverage put those decisions in geographic context.
 
-The historical market covers complete years 2022–2025 for the Germany–Luxembourg bidding zone. PV feed-in for the capture-price proxy is Germany-wide. The geographic analysis uses registered capacity. Redispatch is shown at its published geographic and temporal coverage. Financial figures come from the specified scenarios and the 2024–2025 evaluation period.
+In the 2024–2025 historical replay, battery dispatch increased operating cash flow, while its capital cost outweighed the gains for the modelled plant. Load shifting reduced average procurement cost and the fixed-price PPA reduced exposure on expensive days. The findings include the break-even thresholds and matching-window evidence available for 2026.
+
+[Project findings and interim 2026 evidence](docs/PROJECT_FINDINGS.md) · [Market model](docs/PROJECT_METHODS.md#market-model) · [Battery model](docs/PROJECT_METHODS.md#battery-model) · [Procurement model](docs/PROJECT_METHODS.md#procurement-model) · [2026 year-close checklist](docs/PROJECT_METHODS.md#2026-year-close-checklist)
 
 ![Power BI procurement results on the historical evaluation sample](docs/images/historical-procurement-powerbi.png)
 
 ## Live demo
 
-[Open the live Streamlit demo](https://bavaria-energy-analytics.streamlit.app/) with synthetic market, capacity, Redispatch and financial values. All four sections are available without signing in. The map uses official names and boundaries for the 96 Bavarian districts and independent cities (1 January 2025). © BKG (2026) dl-de/by-2-0. Bavaria extract with selected attributes. [BKG attribution](https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_vg_nuts.pdf) · [Licence](https://www.govdata.de/dl-de/by-2-0)
+[Open the live Streamlit demo](https://bavaria-energy-analytics.streamlit.app/) at **Project findings**. It presents historical aggregate findings and their sources. The other four sections use synthetic market, capacity, Redispatch and financial values. All five sections are available without signing in. The map uses official names and boundaries for the 96 Bavarian districts and independent cities (1 January 2025). © BKG (2026) dl-de/by-2-0. Bavaria extract with selected attributes. [BKG attribution](https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_vg_nuts.pdf) · [Licence](https://www.govdata.de/dl-de/by-2-0)
 
 ## Run from a fresh checkout
 
@@ -35,8 +33,7 @@ Generation applies the dbt market model, both scenario runners and the shared BI
 **Streamlit on Windows**
 
 ```powershell
-.streamlit_app
-un.ps1 -DataRoot data/local/fixture
+.\streamlit_app\run.ps1 -DataRoot data/local/fixture
 ```
 
 **Streamlit on macOS or Linux**

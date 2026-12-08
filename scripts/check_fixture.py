@@ -58,6 +58,14 @@ def check_cloud():
     os.environ["BAVARIA_DATA_ROOT"] = str(data)
     app = AppTest.from_file(str(ROOT / "streamlit_app/app.py"), default_timeout=45).run()
     check(app, {})
+    assert app.segmented_control(key="section").value == "Project findings"
+    assert not app.info
+    findings = "\n".join(item.value for item in app.markdown)
+    assert "## Project findings" in findings
+    assert "### What we know about 2026" in findings
+    assert "## 2026 year-close checklist" in findings
+    app.segmented_control(key="section").set_value("Market").run()
+    check(app, {})
     assert "official Bavarian district boundaries" in app.info[0].value
     assert "35,064.00 of 35,064.00" in app.caption[0].value
     app.select_slider(key="market_range").set_range("2024-01", "2024-01").run()
@@ -77,7 +85,7 @@ def check_cloud():
     check(app, {})
     app.segmented_control(key="section").set_value("Procurement").run()
     check(app, {"Days compared": "731"})
-    print("Cloud fixture verified: 96 BKG districts, seven regions, coverage, filters and all four app views.")
+    print("Cloud fixture verified: 96 BKG districts, seven regions, coverage, filters and all five app views.")
 
 
 def main():
@@ -112,6 +120,7 @@ def main():
     district = next(r for r in many(bi / "installed_capacity.csv") if r["kreis_ags"] == "09001")
     os.environ["BAVARIA_DATA_ROOT"] = str(data)
     app = AppTest.from_file(str(ROOT / "streamlit_app/app.py"), default_timeout=45).run()
+    app.segmented_control(key="section").set_value("Market").run()
     assert "Synthetic portfolio data" in app.info[0].value
     app.select_slider(key="market_range").set_range("2025-10", "2025-10").run()
     check(app, {"Negative-price time": f'{float(hour["negative_hours"]):,.2f} h'})
@@ -127,7 +136,7 @@ def main():
     app.segmented_control(key="section").set_value("Procurement").run()
     check(app, {"Lowest average cost": f"€{price:,.2f}/MWh", "Days compared": "731"})
     check_cloud()
-    print("Fixture verified: 35,064 hours, 8,836 quarters, 96 map keys, both scenarios and all four app views.")
+    print("Fixture verified: 35,064 hours, 8,836 quarters, 96 map keys, both scenarios and all five app views.")
 
 
 if __name__ == "__main__":

@@ -1,5 +1,7 @@
 """Local Streamlit presentation of the Bavaria shared analytics release."""
 
+from pathlib import Path
+
 import altair as alt
 import pandas as pd
 import streamlit as st
@@ -21,6 +23,7 @@ st.set_page_config(page_title="Bavaria Energy Analytics", page_icon="☀", layou
 st.markdown("""
 <style>
 .block-container { max-width: 1330px; padding-top: 2rem; }
+.st-key-project_findings { max-width: 940px; }
 .hero {
   background: linear-gradient(112deg, #123a32 0%, #145347 65%, #1a6855 100%);
   border-radius: 24px; padding: 2.45rem 2.65rem; margin-bottom: 1.15rem; color: #e6f4ee;
@@ -383,19 +386,46 @@ def procurement_page(release, _metadata):
                                  "p95_daily_comparison_eur": "P95 €/day", "peak_import_mw": "Peak MW"})
 
 
-pages = {"Market": market_page, "Bavaria & grid": bavaria_page, "Battery economics": bankability_page,
-         "Procurement": procurement_page}
-release = current_release()
-section = st.segmented_control("Section", list(pages), default="Market", label_visibility="collapsed", key="section") or "Market"
-try:
-    demo_metadata = load(release, "bi", "bi_manifest.json")
-    if demo_metadata.get("data_status") == "synthetic":
-        geography = ("The map uses official Bavarian district boundaries and names from BKG."
-                     if demo_metadata.get("geography", {}).get("source") == "BKG VG250"
-                     else "This offline fixture also uses illustrative district names and shapes.")
-        st.info(f"Synthetic portfolio data for prices, capacity, Redispatch and financial scenarios. {geography}")
-    else:
-        st.caption(f"Shared release {release.version} · Historical market 2022–2025 · Local demo")
-    pages[section](release, demo_metadata)
-except FileNotFoundError as error:
-    st.error(f"Shared release file unavailable. Check the project data folder. {error.filename or error}")
+def findings_page():
+    docs = Path(__file__).resolve().parents[1] / "docs"
+    with st.container(key="project_findings"):
+        st.markdown((docs / "PROJECT_FINDINGS.md").read_text(encoding="utf-8"))
+        with st.expander("Read the methodology and 2026 year-close checklist"):
+            st.markdown((docs / "PROJECT_METHODS.md").read_text(encoding="utf-8"))
+
+
+def render():
+    pages = {
+        "Market": market_page,
+        "Bavaria & grid": bavaria_page,
+        "Battery economics": bankability_page,
+        "Procurement": procurement_page,
+    }
+    findings = "Project findings"
+    section = st.segmented_control(
+        "Section", [findings, *pages], default=findings, required=True,
+        label_visibility="collapsed", key="section", wrap=True, bind="query-params",
+    )
+    if section == findings:
+        findings_page()
+        return
+
+    release = current_release()
+    try:
+        demo_metadata = load(release, "bi", "bi_manifest.json")
+        if demo_metadata.get("data_status") == "synthetic":
+            geography = (
+                "The map uses official Bavarian district boundaries and names from BKG."
+                if demo_metadata.get("geography", {}).get("source") == "BKG VG250"
+                else "This offline fixture also uses illustrative district names and shapes."
+            )
+            st.info(f"Synthetic portfolio data for prices, capacity, Redispatch and financial scenarios. {geography}")
+        else:
+            market_years = demo_metadata.get("market_years", "2022–2025")
+            st.caption(f"Shared release {release.version} · Historical market {market_years} · Local demo")
+        pages[section](release, demo_metadata)
+    except FileNotFoundError as error:
+        st.error(f"Shared release file unavailable. Check the project data folder. {error.filename or error}")
+
+
+render()
