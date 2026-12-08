@@ -22,6 +22,8 @@ In the 2024–2025 historical replay, battery dispatch increased operating cash 
 
 [Solar overlap](https://bavaria-energy-analytics.streamlit.app/?section=Day+%26+week+prices&price_period=Solar+overlap) uses synthetic hourly DE–LU prices and a synthetic irradiance profile for 2025 and 2026. A monthly heatmap uses orange for irradiance and purple outlines for negative prices. The weather location is Neunkirchen am Brand in Forchheim district. The synthetic profile uses the solar elevation and a repeating cloud pattern that is independent of the price values.
 
+[Price drivers](https://bavaria-energy-analytics.streamlit.app/?section=Day+%26+week+prices&price_period=Price+drivers) compares eight combinations of solar, wind and grid demand using synthetic hourly inputs for the full 2025 and 2026 calendar years. Each tile shows the negative-price share and its numerator and denominator. Switch between German PV and Forchheim irradiance, choose all hours or 12:00–18:00, and expand the hourly table to inspect an individual delivery day.
+
 ## Historical SMARD findings through November 2026
 
 These results use historical DE–LU day-ahead prices through 30 November 2026. Each row compares the same calendar dates and price resolution. Shares use priced delivery time in Europe/Berlin.
@@ -46,6 +48,18 @@ The historical study paired the SMARD hourly zonal price with satellite-derived 
 | Share of negative-price hours with irradiance ≥300 W/m² | 76.79% | 90.52% |
 
 The overlap fell by 20 hours and its share rose by 13.73 percentage points. From 12:00 to 18:00 in 2026, 325 of 1,056 hours with irradiance at or above 300 W/m² had negative prices (30.8%). Below that threshold, 25 of 948 hours had negative prices (2.6%). The comparison measures the coincidence of local sunshine and the zonal price. Assessing price drivers also requires wind, demand and other market conditions.
+
+### Historical solar, wind and demand
+
+The analysis paired 8,016 hourly DE–LU day-ahead prices with German PV, onshore and offshore wind, and grid demand in each January–November window. Both years use pooled quartiles. High solar and wind begin at 16.82 GW and 21.76 GW respectively, and low demand is grid load at or below 45.65 GW. [SMARD on generation and grid load](https://www.smard.de/page/en/wiki-article/5884/105426)
+
+| Conditions | January–November 2025 | January–November 2026 |
+| --- | ---: | ---: |
+| High PV, high wind, low demand | 3/3 (100%) | 16/23 (69.6%) |
+| High PV, wind below the upper quartile, low demand | 169/280 (60.4%) | 174/318 (54.7%) |
+| High PV, high wind, demand above the lower quartile | 81/189 (42.9%) | 87/288 (30.2%) |
+
+High PV and wind with low demand had the highest observed share, on only 3 and 23 hours respectively. Among combinations observed for at least 30 hours in **each** year, high PV and low demand with wind below the upper quartile led in both years. Using high Forchheim irradiance in place of high German PV for that combination gives 159/299 hours (53.2%) in 2025 and 171/320 (53.4%) in 2026. These are historical co-occurrences of zonal prices and power conditions.
 
 ## Run from a fresh checkout
 

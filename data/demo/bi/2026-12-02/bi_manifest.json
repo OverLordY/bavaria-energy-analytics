@@ -2,6 +2,9 @@
   "release": "2026-12-02",
   "data_status": "synthetic",
   "sha256": {
+    "price-drivers/2026-12-02/price_driver_hours.csv": "02c182b55d5b64ea831d74b0dd13c3226ce42aae62609fcffd1da46b9bf279c2",
+    "price-drivers/2026-12-02/price_driver_groups.csv": "786a1c94c1c98eb673b3bf2dd79fcf962835ee91ac10a121d82ec3f74c587ecf",
+    "price-drivers/2026-12-02/price_driver_manifest.json": "176ebc11d6f3887fbed3e83ad6b30bc0506e0dd81303a3795aed833d75b76d85",
     "weather/2026-12-02/forchheim_ghi_hourly.csv": "a6a16b4cc121346241d953062dc1d449e303cac43bf61398ec4baf21cffc6414",
     "weather/2026-12-02/forchheim_ghi_manifest.json": "cab295596e4d79585e12db44df71cfab1a927489d7c3bb62b003a0877336ba56",
     "bi/2026-12-02/market_hourly.csv": "6c85d4ba5022bd72ed4ee8c4375b98a5228cfc2c64155c749486691b7926fdf5",

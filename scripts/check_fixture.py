@@ -13,7 +13,7 @@ import sys
 import duckdb
 from streamlit.testing.v1 import AppTest
 
-from export_cloud_fixture import synthetic_weather
+from export_cloud_fixture import synthetic_drivers, synthetic_weather
 
 ROOT = Path(__file__).resolve().parents[1]
 RELEASE = "2026-12-02"
@@ -88,6 +88,30 @@ def check_cloud(fixture_bi, year_close_root=None):
     assert len({row["start_utc"] for row in rows}) == 17520
     assert all(0 <= float(row["ghi_wm2"]) <= 1400 for row in rows)
 
+    drivers = data / "price-drivers" / RELEASE
+    driver_manifest = load(drivers / "price_driver_manifest.json")
+    assert driver_manifest["data_status"] == "synthetic"
+    assert (driver_manifest["prior_from"], driver_manifest["prior_through"]) == ("2025-01-01", "2025-12-31")
+    assert (driver_manifest["current_from"], driver_manifest["delivery_through"]) == ("2026-01-01", "2026-12-31")
+    for name in (*driver_manifest["sha256"], "price_driver_manifest.json"):
+        assert (drivers / name).relative_to(data).as_posix() in manifest["sha256"]
+    driver_hours = many(drivers / "price_driver_hours.csv")
+    assert len(driver_hours) == len({row["start_utc"] for row in driver_hours}) == 17520
+    driver_groups = many(drivers / "price_driver_groups.csv")
+    assert len(driver_groups) == 64
+    for metrics in driver_manifest["coverage"]:
+        year = str(metrics["delivery_year"])
+        grouped = [row for row in driver_groups if row["delivery_year"] == year
+                   and row["clock_window"] == "All hours" and row["solar_proxy"] == "German PV"]
+        assert sum(int(row["hours"]) for row in grouped) == 8760
+        assert sum(int(row["negative_hours"]) for row in grouped) == metrics["negative_hours"]
+    if year_close_root:
+        regenerated = synthetic_drivers((bi / "day_ahead_intervals.csv").read_bytes(),
+                                        (weather / "forchheim_ghi_hourly.csv").read_bytes(),
+                                        year_close_root / "history/smard.duckdb")
+        for path, content in regenerated.items():
+            assert (data / path).read_bytes() == content, path
+
     districts = many(bi / "districts.csv")
     capacity = many(bi / "installed_capacity.csv")
     additions = many(bi / "capacity_additions.csv")
@@ -142,6 +166,20 @@ def check_cloud(fixture_bi, year_close_root=None):
     assert len(app.get("vega_lite_chart")) == 1
     app.date_input(key="solar_date").set_value(date(2026, 3, 29)).run()
     check(app, {"Paired delivery hours": "743 / 743"})
+    app.radio(key="price_period").set_value("Price drivers").run()
+    check(app, {})
+    assert app.date_input(key="driver_date").max == date(2026, 12, 31)
+    assert any("Price, generation, grid load and irradiance in this view are synthetic" in item.value
+               for item in app.caption)
+    assert len(app.get("vega_lite_chart")) == 1
+    app.radio[1].set_value("Forchheim irradiance").run()
+    app.radio[2].set_value("12:00–18:00").run()
+    app.date_input(key="driver_date").set_value(date(2026, 10, 25)).run()
+    check(app, {})
+    detail = app.dataframe[0].value
+    assert len(detail) == 25
+    assert {"02:00 CEST", "02:00 CET"}.issubset(set(detail["Local delivery"]))
+    assert {"Onshore wind (GW)", "Offshore wind (GW)", "Grid load (GW)"}.issubset(detail.columns)
     app.segmented_control(key="section").set_value("Bavaria & grid").run()
     check(app, {"Districts": "96"})
     app.selectbox[0].set_value("Oberfranken").run()
@@ -155,7 +193,7 @@ def check_cloud(fixture_bi, year_close_root=None):
     check(app, {})
     app.segmented_control(key="section").set_value("Procurement").run()
     check(app, {"Days compared": "731"})
-    print("Cloud fixture verified: 96 BKG districts, solar overlap, price explorer and all six app views.")
+    print("Cloud fixture verified: 96 BKG districts, solar overlap, price drivers and all six app views.")
 
 
 def check_year_close(baseline, root, quarter):

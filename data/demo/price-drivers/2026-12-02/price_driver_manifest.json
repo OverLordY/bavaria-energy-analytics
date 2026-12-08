@@ -1,0 +1,53 @@
+{
+  "data_status": "synthetic",
+  "source": "Deterministic market and weather fixtures",
+  "time_zone": "Europe/Berlin",
+  "prior_from": "2025-01-01",
+  "prior_through": "2025-12-31",
+  "current_from": "2026-01-01",
+  "delivery_through": "2026-12-31",
+  "thresholds": [
+    {
+      "solar_proxy": "Forchheim irradiance",
+      "sun_p75": 237.0,
+      "wind_p75": 12.776,
+      "demand_p25": 40.875
+    },
+    {
+      "solar_proxy": "German PV",
+      "sun_p75": 9.989210108,
+      "wind_p75": 12.776,
+      "demand_p25": 40.875
+    }
+  ],
+  "coverage": [
+    {
+      "delivery_year": 2025,
+      "expected_hours": 8760,
+      "distinct_hours": 8760,
+      "price_hours": 8760,
+      "pv_hours": 8760,
+      "wind_onshore_hours": 8760,
+      "wind_offshore_hours": 8760,
+      "demand_hours": 8760,
+      "ghi_hours": 8760,
+      "negative_hours": 51
+    },
+    {
+      "delivery_year": 2026,
+      "expected_hours": 8760,
+      "distinct_hours": 8760,
+      "price_hours": 8760,
+      "pv_hours": 8760,
+      "wind_onshore_hours": 8760,
+      "wind_offshore_hours": 8760,
+      "demand_hours": 8760,
+      "ghi_hours": 8760,
+      "negative_hours": 42
+    }
+  ],
+  "sha256": {
+    "price_driver_hours.csv": "02c182b55d5b64ea831d74b0dd13c3226ce42aae62609fcffd1da46b9bf279c2",
+    "price_driver_groups.csv": "786a1c94c1c98eb673b3bf2dd79fcf962835ee91ac10a121d82ec3f74c587ecf"
+  }
+}

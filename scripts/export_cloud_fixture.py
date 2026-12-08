@@ -8,9 +8,17 @@ import io
 import json
 import math
 from pathlib import Path
+import sys
+import tempfile
 from zoneinfo import ZoneInfo
 
+import duckdb
+
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "ingestion"))
+
+from price_driver_mart import export_driver_marts
+
 RELEASE = "2026-12-02"
 FILES = {
     "bi": (
@@ -73,6 +81,55 @@ def synthetic_weather(price_csv):
     }
 
 
+def synthetic_drivers(price_csv, weather_csv, market_db):
+    with tempfile.TemporaryDirectory(prefix="synthetic-drivers-") as temp:
+        output = Path(temp)
+        price_file, weather_file = output / "prices.csv", output / "weather.csv"
+        price_file.write_bytes(price_csv)
+        weather_file.write_bytes(weather_csv)
+        with duckdb.connect() as db:
+            warehouse = market_db.resolve().as_posix().replace("'", "''")
+            db.execute(f"ATTACH '{warehouse}' AS fixture (READ_ONLY)")
+            if db.execute("SELECT DISTINCT mode FROM fixture.raw.smard_window").fetchall() != [("synthetic",)]:
+                raise ValueError("The price-driver market warehouse must use synthetic inputs")
+            db.read_csv(str(price_file)).create_view("demo_prices")
+            db.read_csv(str(weather_file)).create_view("demo_weather")
+            db.execute("""
+                CREATE TEMP TABLE driver_hours AS
+                SELECT p.start_utc, berlin::DATE AS delivery_date, year(berlin) AS delivery_year,
+                       hour(berlin) AS delivery_hour, p.price_eur_mwh::DOUBLE AS price_eur_mwh,
+                       pv_mwh / 1000.0 AS pv_gw, wind_onshore_mwh / 1000.0 AS wind_onshore_gw,
+                       wind_offshore_mwh / 1000.0 AS wind_offshore_gw,
+                       (wind_onshore_mwh + wind_offshore_mwh) / 1000.0 AS wind_gw,
+                       net_load_mwh / 1000.0 AS demand_gw, w.ghi_wm2
+                FROM demo_prices p
+                LEFT JOIN fixture.market.mart_market_hour power ON p.start_utc = power.start_utc
+                LEFT JOIN demo_weather w ON p.start_utc AT TIME ZONE 'UTC' = w.start_utc::TIMESTAMPTZ
+                CROSS JOIN LATERAL (SELECT timezone('Europe/Berlin', p.start_utc AT TIME ZONE 'UTC') AS berlin)
+                WHERE p.resolution_minutes = 60
+            """)
+            summary, cutoffs = export_driver_marts(db, output)
+            windows = db.execute("""
+                SELECT min(delivery_date)::VARCHAR, max(delivery_date)::VARCHAR
+                FROM driver_hours GROUP BY delivery_year ORDER BY delivery_year
+            """).fetchall()
+
+        folder = Path("price-drivers") / RELEASE
+        marts = {folder / name: (output / name).read_bytes()
+                 for name in ("price_driver_hours.csv", "price_driver_groups.csv")}
+        manifest = {
+            "data_status": "synthetic",
+            "source": "Deterministic market and weather fixtures",
+            "time_zone": "Europe/Berlin",
+            "prior_from": windows[0][0], "prior_through": windows[0][1],
+            "current_from": windows[1][0], "delivery_through": windows[1][1],
+            "thresholds": cutoffs, "coverage": summary,
+            "sha256": {file.name: hashlib.sha256(blob).hexdigest() for file, blob in marts.items()},
+        }
+        marts[folder / "price_driver_manifest.json"] = (json.dumps(manifest, indent=2) + "\n").encode("utf-8")
+        return marts
+
+
 def apply_bavarian_geography(verified, boundaries):
     base = Path("bi") / RELEASE
     source = json.loads(boundaries.read_bytes())
@@ -115,7 +172,7 @@ def apply_bavarian_geography(verified, boundaries):
     return geography
 
 
-def export(source, output, boundaries=None, *, price_bi=None):
+def export(source, output, boundaries=None, *, price_bi=None, driver_market=None):
     verified = {}
     for module, names in FILES.items():
         folder = source / module / RELEASE
@@ -142,7 +199,11 @@ def export(source, output, boundaries=None, *, price_bi=None):
             raise ValueError("Extended price mart checksum mismatch")
         verified[Path("bi") / RELEASE / name] = content
 
-    verified.update(synthetic_weather(verified[Path("bi") / RELEASE / "day_ahead_intervals.csv"]))
+    prices = verified[Path("bi") / RELEASE / "day_ahead_intervals.csv"]
+    verified.update(synthetic_weather(prices))
+    if driver_market:
+        irradiance = verified[Path("weather") / RELEASE / "forchheim_ghi_hourly.csv"]
+        verified.update(synthetic_drivers(prices, irradiance, driver_market))
     geography = apply_bavarian_geography(verified, boundaries) if boundaries else None
     for relative, content in verified.items():
         path = output / relative
@@ -167,5 +228,7 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, default=ROOT / "data/demo")
     parser.add_argument("--bkg-boundaries", type=Path, help="Local VG250 Bavaria GeoJSON pinned to 1 January 2025")
     parser.add_argument("--price-bi", type=Path, help="Verified synthetic BI folder for the extended price explorer")
+    parser.add_argument("--driver-market", type=Path, help="Synthetic hourly market database for Price drivers")
     options = parser.parse_args()
-    export(options.source, options.output, options.bkg_boundaries, price_bi=options.price_bi)
+    export(options.source, options.output, options.bkg_boundaries,
+           price_bi=options.price_bi, driver_market=options.driver_market)

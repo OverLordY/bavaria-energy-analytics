@@ -43,15 +43,15 @@ def seed_warehouse(path: Path, observations: Path, mode: str, start: date, end: 
         """, [str(observations)])
 
 
-def build_models(path: Path, output: Path) -> None:
+def build_models(path: Path, output: Path, *, select: tuple[str, ...] = ()) -> None:
     dbt = Path(sys.executable).parent / ("dbt.exe" if os.name == "nt" else "dbt")
     env = {**os.environ, "SMARD_DUCKDB_PATH": str(path), "DBT_SEND_ANONYMOUS_USAGE_STATS": "false"}
-    subprocess.run(
-        [str(dbt), "--no-use-colors", "build", "--project-dir", str(SQL_PROJECT),
-         "--profiles-dir", str(SQL_PROJECT), "--target-path", str(output / "dbt_target"),
-         "--log-path", str(output / "dbt_logs")],
-        cwd=ROOT, env=env, check=True,
-    )
+    command = [str(dbt), "--no-use-colors", "build", "--project-dir", str(SQL_PROJECT),
+               "--profiles-dir", str(SQL_PROJECT), "--target-path", str(output / "dbt_target"),
+               "--log-path", str(output / "dbt_logs")]
+    if select:
+        command.extend(["--select", *select, "--indirect-selection", "cautious"])
+    subprocess.run(command, cwd=ROOT, env=env, check=True)
 
 
 def fetch_records(con, query: str) -> list:

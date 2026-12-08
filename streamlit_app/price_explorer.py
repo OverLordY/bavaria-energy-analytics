@@ -7,6 +7,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
+from price_drivers import MANIFEST as DRIVER_MANIFEST, MODULE as DRIVER_MODULE, render_price_drivers
 from solar_weather import WEATHER_FILE, WEATHER_MANIFEST, render_solar_overlap
 
 BERLIN = "Europe/Berlin"
@@ -261,13 +262,19 @@ def render_price_explorer(release, load, metrics, show_chart, metadata):
                    f"via Fraunhofer Energy-Charts after matching {recovery['matching_overlapping_intervals']} "
                    "neighbouring intervals.")
 
-    period_box, resolution_box, date_box = st.columns([1.5, 1.03, 1.06])
+    period_box, resolution_box, date_box = st.columns([1.9, 1.03, 1.06])
     views = ["Day", "Week", "Heatmap"]
     if all(
         release.path("weather", name).is_file() for name in (WEATHER_FILE, WEATHER_MANIFEST)
     ):
         views.append("Solar overlap")
+    if release.path(DRIVER_MODULE, DRIVER_MANIFEST).is_file():
+        views.append("Price drivers")
     period = period_box.radio("View", views, horizontal=True, key="price_period", bind="query-params")
+    if period == "Price drivers":
+        resolution_box.caption("Hourly generation, load and prices")
+        render_price_drivers(release, show_chart, synthetic=synthetic)
+        return
     if period == "Solar overlap":
         resolution_box.caption("Hourly weather and prices")
         render_solar_overlap(release, prices, date_box, show_chart, synthetic=synthetic)

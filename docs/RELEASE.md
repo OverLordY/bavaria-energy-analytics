@@ -6,7 +6,7 @@ The portfolio release is designed to build without provider credentials or histo
 
 Synthetic coverage mirrors the production model's shape. The check expects 35,064 hourly intervals, 8,836 native quarter-hours, 25 hourly and 100 quarter-hour intervals on 26 October 2025, 96 map keys, and equal daily demand in all procurement strategies. It exercises six Streamlit sections and verifies manifest hashes. The fixture market and financial results use generated prices. The Project findings section reads the versioned findings and methods Markdown shared with GitHub.
 
-The **Day & week prices** update exports 8,760 synthetic hourly prices for 2025 and 8,836 synthetic 15-minute prices from 1 October through 31 December. The checked-in Cloud CSV is verified against the clean fixture build. The app checks cover a partially priced week at the resolution change, the repeated autumn hour, week-to-day navigation and the household PV comparison.
+**Day & week prices** uses synthetic hourly prices for 2025 and 2026, with 15-minute values from 1 October 2025. **Price drivers** pairs those hours with PV, wind and grid load from the synthetic year-close warehouse, plus the synthetic Forchheim irradiance from Solar overlap. The Cloud exporter accepts the year-close BI folder as --price-bi and its history/smard.duckdb as --driver-market. CI regenerates the bundle and checks the comparison views, hourly values and repeated autumn hour.
 
 ## Historical project
 
