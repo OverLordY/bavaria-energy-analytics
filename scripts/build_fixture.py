@@ -133,9 +133,13 @@ def fixture_geo(root):
         db.execute("""
             CREATE TABLE mart_kreis_additions AS
             SELECT kreis_ags, y AS data_year, y=2026 AS is_year_incomplete,
-                pv_gross_mwp/5 AS pv_gross_mwp, battery_net_mw/5 AS battery_net_mw,
-                battery_usable_mwh/5 AS battery_usable_mwh
-            FROM mart_kreis_capacity CROSS JOIN range(2022, 2027) AS years(y)
+                pv_gross_mwp * pv_share AS pv_gross_mwp,
+                battery_net_mw * battery_share AS battery_net_mw,
+                battery_usable_mwh * battery_share AS battery_usable_mwh
+            FROM mart_kreis_capacity CROSS JOIN (
+                VALUES (2022, .14, .09), (2023, .19, .13), (2024, .24, .20),
+                       (2025, .26, .33), (2026, .17, .25)
+            ) AS years(y, pv_share, battery_share)
         """)
     return database, geometry
 

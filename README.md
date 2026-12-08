@@ -18,7 +18,7 @@ The historical market covers complete years 2022–2025 for the Germany–Luxemb
 
 ## Live demo
 
-[Open the live Streamlit demo](https://bavaria-energy-analytics.streamlit.app/) with synthetic data. All four sections are available without signing in.
+[Open the live Streamlit demo](https://bavaria-energy-analytics.streamlit.app/) with synthetic market, capacity, Redispatch and financial values. All four sections are available without signing in. The map uses official names and boundaries for the 96 Bavarian districts and independent cities (1 January 2025). © BKG (2026) dl-de/by-2-0. Bavaria extract with selected attributes. [BKG attribution](https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_vg_nuts.pdf) · [Licence](https://www.govdata.de/dl-de/by-2-0)
 
 ## Run from a fresh checkout
 
@@ -30,12 +30,13 @@ uv run --locked --extra demo python -X utf8 scripts/build_fixture.py
 uv run --locked --extra demo python -X utf8 scripts/check_fixture.py
 ```
 
-Generation applies the dbt market model, both scenario runners and the shared BI exporter. It covers the 2025 switch to quarter-hour prices and the 25-hour autumn day. District boundaries, capacities, price series and PV inputs in this demo are synthetic. Database files and reports with refreshed data are written under the Git-ignored data/local directory. For a second run, use an empty output directory with --output and pass that directory to the check with --data-root.
+Generation applies the dbt market model, both scenario runners and the shared BI exporter. It covers the 2025 switch to quarter-hour prices and the 25-hour autumn day. In the generated offline fixture, district boundaries, capacities, price series and PV inputs are synthetic. Database files and reports with refreshed data are written under the Git-ignored data/local directory. For a second run, use an empty output directory with --output and pass that directory to the check with --data-root.
 
 **Streamlit on Windows**
 
 ```powershell
-.streamlit_appun.ps1 -DataRoot data/local/fixture
+.streamlit_app
+un.ps1 -DataRoot data/local/fixture
 ```
 
 **Streamlit on macOS or Linux**
@@ -67,4 +68,4 @@ For example, SMARD wholesale prices are normalized to UTC and classified by sett
 
 ## Historical rebuild and data use
 
-The [release guide](docs/RELEASE.md) describes the historical pipeline and verified coverage. Download historical files from their publishers using the [source register](data/sources.yml). The portfolio checkout ships code, synthetic test inputs and aggregate findings. SMARD attribution is **Bundesnetzagentur | SMARD.de**. The official data-use page lists CC BY 4.0 and notes a licensing review for wholesale prices. The MaStR, BKG, Netztransparenz and PVGIS input files used for historical runs are maintained separately. [SMARD data use](https://www.smard.de/en/datennutzung)
+The [release guide](docs/RELEASE.md) describes the historical pipeline and verified coverage. Download historical files from their publishers using the [source register](data/sources.yml). The portfolio checkout ships code, synthetic test inputs and aggregate findings. SMARD attribution is **Bundesnetzagentur | SMARD.de**. The official data-use page lists CC BY 4.0 and notes a licensing review for wholesale prices. The original MaStR, BKG, Netztransparenz and PVGIS inputs used for historical runs are maintained separately. [SMARD data use](https://www.smard.de/en/datennutzung)

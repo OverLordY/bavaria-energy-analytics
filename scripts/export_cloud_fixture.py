@@ -1,6 +1,8 @@
 """Copy the verified synthetic marts needed by the hosted Streamlit demo."""
 
 import argparse
+import csv
+import io
 import hashlib
 import json
 from pathlib import Path
@@ -17,9 +19,62 @@ FILES = {
 }
 
 
-def export(source, output):
+def csv_rows(content):
+    return list(csv.DictReader(io.StringIO(content.decode("utf-8-sig"))))
+
+
+def csv_bytes(rows):
+    buffer = io.StringIO(newline="")
+    writer = csv.DictWriter(buffer, fieldnames=list(rows[0]), lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(rows)
+    return buffer.getvalue().encode("utf-8")
+
+
+def apply_bavarian_geography(verified, boundaries):
+    base = Path("bi") / RELEASE
+    source = json.loads(boundaries.read_bytes())
+    properties = ("kreis_ags", "kreis_name", "kreis_type", "regierungsbezirk_ags", "regierungsbezirk_name")
+    features = [{
+        "type": "Feature",
+        "properties": {key: feature["properties"][key] for key in properties},
+        "geometry": feature["geometry"],
+    } for feature in source["features"]]
+    districts = sorted((feature["properties"] for feature in features), key=lambda row: row["kreis_ags"])
+    keys = [row["kreis_ags"] for row in districts]
+    synthetic_keys = sorted(row["kreis_ags"] for row in csv_rows(verified[base / "districts.csv"]))
+    if (len(keys) != 96 or len(set(keys)) != 96 or any(len(key) != 5 or not key.startswith("09") for key in keys)
+            or len({row["regierungsbezirk_ags"] for row in districts}) != 7):
+        raise ValueError("Expected 96 distinct Bavarian BKG districts across seven administrative regions")
+    remap = dict(zip(synthetic_keys, keys, strict=True))
+    verified[base / "districts.csv"] = csv_bytes([{
+        "kreis_ags": row["kreis_ags"],
+        "district_label": f"{row['kreis_name']} ({row['kreis_ags']})",
+        "kreis_type": row["kreis_type"],
+        "regierungsbezirk_name": row["regierungsbezirk_name"],
+    } for row in districts])
+    for name in ("installed_capacity.csv", "capacity_additions.csv"):
+        verified[base / name] = csv_bytes([
+            {**row, "kreis_ags": remap[row["kreis_ags"]]} for row in csv_rows(verified[base / name])
+        ])
+
+    geography = {
+        "source": "BKG VG250",
+        "boundary_date": "2025-01-01",
+        "attribution": "© BKG (2026) dl-de/by-2-0",
+        "licence": "https://www.govdata.de/dl-de/by-2-0",
+        "source_information": "https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_vg_nuts.pdf",
+        "modification": "Bavaria extract and selected attributes. Geometries unchanged.",
+    }
+    collection = {"type": "FeatureCollection", "features": features, **geography}
+    verified[base / "bavaria_kreise.geojson"] = (
+        json.dumps(collection, ensure_ascii=False, separators=(",", ":")) + "\n"
+    ).encode("utf-8")
+    return geography
+
+
+def export(source, output, boundaries=None):
     verified = {}
-    manifest_hashes = {}
     for module, names in FILES.items():
         folder = source / module / RELEASE
         index = folder / ("bi_manifest.json" if module == "bi" else "source_manifest.json")
@@ -33,14 +88,20 @@ def export(source, output):
             digest = hashlib.sha256(content).hexdigest()
             if hashes.get(name) != digest:
                 raise ValueError(f"Fixture checksum mismatch: {relative}")
-            manifest_hashes[relative.as_posix()] = digest
             verified[relative] = content
 
+    geography = apply_bavarian_geography(verified, boundaries) if boundaries else None
     for relative, content in verified.items():
         path = output / relative
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(content)
-    metadata = {"release": RELEASE, "data_status": "synthetic", "sha256": manifest_hashes}
+    metadata = {
+        "release": RELEASE,
+        "data_status": "synthetic",
+        "sha256": {path.as_posix(): hashlib.sha256(content).hexdigest() for path, content in verified.items()},
+    }
+    if geography:
+        metadata["geography"] = geography
     (output / "bi" / RELEASE / "bi_manifest.json").write_text(
         json.dumps(metadata, indent=2) + "\n", encoding="utf-8"
     )
@@ -51,5 +112,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, default=ROOT / "data/local/fixture")
     parser.add_argument("--output", type=Path, default=ROOT / "data/demo")
+    parser.add_argument("--bkg-boundaries", type=Path, help="Local VG250 Bavaria GeoJSON pinned to 1 January 2025")
     options = parser.parse_args()
-    export(options.source, options.output)
+    export(options.source, options.output, options.bkg_boundaries)

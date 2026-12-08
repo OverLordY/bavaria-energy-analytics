@@ -82,6 +82,6 @@
     "fixed_hurdle_eur_per_charge_mwh": 39.40899999999999,
     "daily_max_soc_mwh": 4,
     "annual_battery_capital_recovery_eur": 233659.08987203997,
-    "breakeven_incremental_upfront_capex_eur": 619978.0354155339
+    "breakeven_incremental_upfront_capex_eur": 619978.0354155332
   }
 }

@@ -1,5 +1,5 @@
 # Data sources, terms and release treatment
-reviewed_on: "2026-12-07"
+reviewed_on: "2026-12-08"
 public_fixture_inputs: synthetic
 sources:
   - id: smard
@@ -20,7 +20,7 @@ sources:
     attribution: https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_vg_nuts.pdf
     terms: https://www.govdata.de/dl-de/by-2-0
     local_use: "Bavaria extract transformed into GeoJSON and TopoJSON. © BKG (2026) dl-de/by-2-0."
-    public_release: "Synthetic polygons in the demo; historical shapes stay local."
+    public_release: "The hosted Streamlit map uses the VG250 Bavaria extract (1 January 2025), with selected attributes and synthetic capacity values. The offline fixture and bundled PBIP have synthetic shapes."
   - id: netztransparenz
     publisher: German transmission system operators
     source: https://www.netztransparenz.de/de-de/Systemdienstleistungen/Betriebsfuehrung/Redispatch
