@@ -171,15 +171,23 @@ def check_cloud(fixture_bi, year_close_root=None):
     assert app.date_input(key="driver_date").max == date(2026, 12, 31)
     assert any("Price, generation, grid load and irradiance in this view are synthetic" in item.value
                for item in app.caption)
-    assert len(app.get("vega_lite_chart")) == 1
+    assert len(app.get("vega_lite_chart")) == 2
+    assert "Residual load (GW)" in app.get("vega_lite_chart")[1].proto.spec
+    headlines = [item.value for item in app.markdown if "Highest negative-price share." in item.value]
+    assert len(headlines) == 1 and "26/486" in headlines[0] and "30/490" in headlines[0]
     app.radio[1].set_value("Forchheim irradiance").run()
+    assert [item.value for item in app.markdown if "Highest negative-price share." in item.value] == headlines
     app.radio[2].set_value("12:00–18:00").run()
+    assert any("Delivery hours: 12:00–18:00" in item.value for item in app.caption)
+    assert [item.value for item in app.markdown if "Highest negative-price share." in item.value] != headlines
     app.date_input(key="driver_date").set_value(date(2026, 10, 25)).run()
     check(app, {})
     detail = app.dataframe[0].value
     assert len(detail) == 25
     assert {"02:00 CEST", "02:00 CET"}.issubset(set(detail["Local delivery"]))
-    assert {"Onshore wind (GW)", "Offshore wind (GW)", "Grid load (GW)"}.issubset(detail.columns)
+    assert {"Onshore wind (GW)", "Offshore wind (GW)", "Grid load (GW)", "Residual load (GW)"}.issubset(detail.columns)
+    expected_load = detail["Grid load (GW)"] - detail["PV (GW)"] - detail["Total wind (GW)"]
+    assert (detail["Residual load (GW)"] - expected_load).abs().le(0.002).all()
     app.segmented_control(key="section").set_value("Bavaria & grid").run()
     check(app, {"Districts": "96"})
     app.selectbox[0].set_value("Oberfranken").run()
@@ -207,6 +215,7 @@ def check_cloud(fixture_bi, year_close_root=None):
         cloud.run()
         check(cloud, {})
         assert cloud.radio(key="price_period").value == "Price drivers"
+        assert any(item.value == "Residual load and negative prices" for item in cloud.subheader)
     finally:
         if module.render_price_explorer is stale_view:
             module.render_price_explorer = original

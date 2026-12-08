@@ -24,6 +24,8 @@ In the 2024–2025 historical replay, battery dispatch increased operating cash 
 
 [Price drivers](https://bavaria-energy-analytics.streamlit.app/?section=Day+%26+week+prices&price_period=Price+drivers) compares eight combinations of solar, wind and grid demand using synthetic hourly inputs for the full 2025 and 2026 calendar years. Each tile shows the negative-price share and its numerator and denominator. Switch between German PV and Forchheim irradiance, choose all hours or 12:00–18:00, and expand the hourly table to inspect an individual delivery day.
 
+[Residual load and negative prices](https://bavaria-energy-analytics.streamlit.app/?section=Day+%26+week+prices&price_period=Price+drivers#residual-load-and-negative-prices) groups the synthetic hourly prices by residual load over the same two full years. It uses the existing synthetic generation and demand inputs and calculates residual load per hour. The view shows both the highest negative-price share and the band with the most negative-price hours.
+
 ## Historical SMARD findings through November 2026
 
 These results use historical DE–LU day-ahead prices through 30 November 2026. Each row compares the same calendar dates and price resolution. Shares use priced delivery time in Europe/Berlin.
@@ -60,6 +62,23 @@ The analysis paired 8,016 hourly DE–LU day-ahead prices with German PV, onshor
 | High PV, high wind, demand above the lower quartile | 81/189 (42.9%) | 87/288 (30.2%) |
 
 High PV and wind with low demand had the highest observed share, on only 3 and 23 hours respectively. Among combinations observed for at least 30 hours in **each** year, high PV and low demand with wind below the upper quartile led in both years. Using high Forchheim irradiance in place of high German PV for that combination gives 159/299 hours (53.2%) in 2025 and 171/320 (53.4%) in 2026. These are historical co-occurrences of zonal prices and power conditions.
+
+### Historical residual load and negative prices
+
+Residual load is German grid demand minus German PV, onshore wind and offshore wind, measured in GW. The comparison pairs each hour with the DE–LU day-ahead price and uses the same fixed bands for both years. It covers 8,016 priced hours in each January–November window. Each range includes its lower bound and excludes its upper bound. [SMARD definition of residual load](https://www.smard.de/page/en/wiki-article/6138/6036/electricity-consumption)
+
+| Residual load (GW) | January–November 2025 | January–November 2026 |
+| --- | ---: | ---: |
+| Below −10 | 0 hours | 49/50 (98.0%) |
+| −10 to below −5 | 28/28 (100%) | 143/191 (74.9%) |
+| −5 to below 0 | 153/174 (87.9%) | 176/385 (45.7%) |
+| 0 to below 5 | 228/376 (60.6%) | 70/375 (18.7%) |
+| 5 to below 10 | 136/434 (31.3%) | 24/465 (5.2%) |
+| 10 to below 15 | 25/549 (4.6%) | 2/475 (0.4%) |
+| 15 to below 20 | 3/656 (0.5%) | 0/614 (0%) |
+| 20 or above | 0/5,799 (0%) | 0/5,461 (0%) |
+
+The highest observed share was 28 of 28 hours from −10 to below −5 GW in 2025 and 49 of 50 hours below −10 GW in 2026. By count, the peak moved from 228 negative-price hours in the 0 to below 5 GW band in 2025 to 176 in the −5 to below 0 GW band in 2026. No hourly price was negative at a residual load of 20 GW or more in either window.
 
 ## Run from a fresh checkout
 
