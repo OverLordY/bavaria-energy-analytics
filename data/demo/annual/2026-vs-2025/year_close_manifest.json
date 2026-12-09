@@ -1,0 +1,23 @@
+{
+  "release": "2027-01-04",
+  "data_status": "synthetic",
+  "market_intervals": {
+    "60": 43824,
+    "15": 43876
+  },
+  "hourly_extensions_through": "2026-12-31",
+  "forchheim_weather_hours": {
+    "2025": 8760,
+    "2026": 8760
+  },
+  "price_driver_hours": {
+    "2025": 8760,
+    "2026": 8760
+  },
+  "release_scope": "full",
+  "sha256": {
+    "history/quality_summary.json": "7e238368adfbe6151b9a62f498ded8996b7fca84c02f1bcf8cc6c3e38d8bd0b4",
+    "bi/2027-01-04/bi_manifest.json": "7f4618bd7d8553ff337caf774e2dca0ef31f4ddf11e055237f79c9969d3e630e",
+    "findings_2025_2026.md": "fdf90d59c88f6915d9619c04c02ae0156b8a3b0be213948e65739ce52c43f8be"
+  }
+}

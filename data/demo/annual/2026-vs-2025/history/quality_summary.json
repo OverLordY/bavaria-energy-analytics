@@ -1,0 +1,220 @@
+{
+  "mode": "synthetic",
+  "end_local_exclusive": "2027-01-01",
+  "modeled_intervals": {
+    "60": 43824,
+    "15": 43876
+  },
+  "annual": [
+    {
+      "market_year": 2025,
+      "resolution_minutes": 60,
+      "months_in_window": 12,
+      "expected_intervals": 8760,
+      "priced_intervals": 8760,
+      "negative_hours": 51.0,
+      "mean_eur_mwh": 87.3408,
+      "pv_capture_eur_mwh": 53.9856
+    },
+    {
+      "market_year": 2025,
+      "resolution_minutes": 15,
+      "months_in_window": 3,
+      "expected_intervals": 8836,
+      "priced_intervals": 8836,
+      "negative_hours": 10.5,
+      "mean_eur_mwh": 92.8677,
+      "pv_capture_eur_mwh": 60.2016
+    },
+    {
+      "market_year": 2026,
+      "resolution_minutes": 60,
+      "months_in_window": 12,
+      "expected_intervals": 8760,
+      "priced_intervals": 8760,
+      "negative_hours": 42.0,
+      "mean_eur_mwh": 89.3385,
+      "pv_capture_eur_mwh": 55.9879
+    },
+    {
+      "market_year": 2026,
+      "resolution_minutes": 15,
+      "months_in_window": 12,
+      "expected_intervals": 35040,
+      "priced_intervals": 35040,
+      "negative_hours": 67.5,
+      "mean_eur_mwh": 89.3385,
+      "pv_capture_eur_mwh": 55.9879
+    }
+  ],
+  "monthly": [
+    {
+      "market_month": "2025-01",
+      "resolution_minutes": 60,
+      "expected_intervals": 744,
+      "priced_intervals": 744,
+      "negative_hours": 3.0
+    },
+    {
+      "market_month": "2025-02",
+      "resolution_minutes": 60,
+      "expected_intervals": 672,
+      "priced_intervals": 672,
+      "negative_hours": 0.0
+    },
+    {
+      "market_month": "2025-03",
+      "resolution_minutes": 60,
+      "expected_intervals": 743,
+      "priced_intervals": 743,
+      "negative_hours": 6.0
+    },
+    {
+      "market_month": "2025-04",
+      "resolution_minutes": 60,
+      "expected_intervals": 720,
+      "priced_intervals": 720,
+      "negative_hours": 6.0
+    },
+    {
+      "market_month": "2025-05",
+      "resolution_minutes": 60,
+      "expected_intervals": 744,
+      "priced_intervals": 744,
+      "negative_hours": 6.0
+    },
+    {
+      "market_month": "2025-06",
+      "resolution_minutes": 60,
+      "expected_intervals": 720,
+      "priced_intervals": 720,
+      "negative_hours": 6.0
+    },
+    {
+      "market_month": "2025-07",
+      "resolution_minutes": 60,
+      "expected_intervals": 744,
+      "priced_intervals": 744,
+      "negative_hours": 6.0
+    },
+    {
+      "market_month": "2025-08",
+      "resolution_minutes": 60,
+      "expected_intervals": 744,
+      "priced_intervals": 744,
+      "negative_hours": 9.0
+    },
+    {
+      "market_month": "2025-09",
+      "resolution_minutes": 60,
+      "expected_intervals": 720,
+      "priced_intervals": 720,
+      "negative_hours": 3.0
+    },
+    {
+      "market_month": "2025-10",
+      "resolution_minutes": 60,
+      "expected_intervals": 745,
+      "priced_intervals": 745,
+      "negative_hours": 3.0
+    },
+    {
+      "market_month": "2025-11",
+      "resolution_minutes": 60,
+      "expected_intervals": 720,
+      "priced_intervals": 720,
+      "negative_hours": 0.0
+    },
+    {
+      "market_month": "2025-12",
+      "resolution_minutes": 60,
+      "expected_intervals": 744,
+      "priced_intervals": 744,
+      "negative_hours": 3.0
+    },
+    {
+      "market_month": "2026-01",
+      "resolution_minutes": 60,
+      "expected_intervals": 744,
+      "priced_intervals": 744,
+      "negative_hours": 0.0
+    },
+    {
+      "market_month": "2026-02",
+      "resolution_minutes": 60,
+      "expected_intervals": 672,
+      "priced_intervals": 672,
+      "negative_hours": 0.0
+    },
+    {
+      "market_month": "2026-03",
+      "resolution_minutes": 60,
+      "expected_intervals": 743,
+      "priced_intervals": 743,
+      "negative_hours": 0.0
+    },
+    {
+      "market_month": "2026-04",
+      "resolution_minutes": 60,
+      "expected_intervals": 720,
+      "priced_intervals": 720,
+      "negative_hours": 6.0
+    },
+    {
+      "market_month": "2026-05",
+      "resolution_minutes": 60,
+      "expected_intervals": 744,
+      "priced_intervals": 744,
+      "negative_hours": 9.0
+    },
+    {
+      "market_month": "2026-06",
+      "resolution_minutes": 60,
+      "expected_intervals": 720,
+      "priced_intervals": 720,
+      "negative_hours": 6.0
+    },
+    {
+      "market_month": "2026-07",
+      "resolution_minutes": 60,
+      "expected_intervals": 744,
+      "priced_intervals": 744,
+      "negative_hours": 6.0
+    },
+    {
+      "market_month": "2026-08",
+      "resolution_minutes": 60,
+      "expected_intervals": 744,
+      "priced_intervals": 744,
+      "negative_hours": 6.0
+    },
+    {
+      "market_month": "2026-09",
+      "resolution_minutes": 60,
+      "expected_intervals": 720,
+      "priced_intervals": 720,
+      "negative_hours": 3.0
+    },
+    {
+      "market_month": "2026-10",
+      "resolution_minutes": 60,
+      "expected_intervals": 745,
+      "priced_intervals": 745,
+      "negative_hours": 3.0
+    },
+    {
+      "market_month": "2026-11",
+      "resolution_minutes": 60,
+      "expected_intervals": 720,
+      "priced_intervals": 720,
+      "negative_hours": 0.0
+    },
+    {
+      "market_month": "2026-12",
+      "resolution_minutes": 60,
+      "expected_intervals": 744,
+      "priced_intervals": 744,
+      "negative_hours": 3.0
+    }
+  ]
+}

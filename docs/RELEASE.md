@@ -51,6 +51,16 @@ git diff -- docs/PROJECT_FINDINGS.md
 
 The public findings are aggregate results and scenario outputs. The interactive Community Cloud tabs use the bundled synthetic fixture. Run the new historical marts locally using the explicit data root and release ID.
 
+### Annual comparison in Streamlit
+
+The [public 2026 vs 2025 section](https://bavaria-energy-analytics.streamlit.app/?section=2026+vs+2025) uses a compact export of the full synthetic annual findings and 24 monthly chart rows. Generate that export from a verified synthetic annual release.
+
+~~~powershell
+uv run --locked --extra demo python scripts/export_cloud_annual.py --source data/local/year-close-schedule-fixture/2027-01-04
+~~~
+
+Locally, the same view detects completed historical releases in `data/local/year-close` on the next page load or refresh. It prefers the full release to the market-only quarterly baseline. Use `-AnnualRoot` with the Windows launcher to view a specific release.
+
 ## Quarterly market updates in 2027
 
 The quarterly script compares one closed 2027 quarter with the same quarter from the verified 2026 annual release. It reports hourly and native 15-minute market metrics separately. The same run combines the archived 2026 Forchheim hourly irradiance with new SARAH-3 satellite estimates for the selected 2027 quarter and recalculates Price drivers. The paired CSV and Parquet outputs include German PV, wind, demand, joint price-driver groups and a local month-by-hour comparison of negative-price shares and residual load. The draft summarizes the irradiance overlap and the largest month-by-hour change with both denominators. Each quarter has a separate manifest and entry in the shared findings.

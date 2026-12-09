@@ -9,7 +9,8 @@ import sys
 import streamlit as st
 
 APP_DIR = Path(__file__).resolve().parent
-APP_MODULES = ("data", "solar_weather", "driver_calendar", "price_drivers", "price_explorer", "quarterly_updates")
+APP_MODULES = ("data", "solar_weather", "driver_calendar", "price_drivers", "price_explorer",
+               "quarterly_updates", "annual_comparison")
 
 
 @st.cache_resource(max_entries=1)
@@ -23,5 +24,6 @@ def refresh_modules(revisions):
 os.environ["BAVARIA_DATA_ROOT"] = str(APP_DIR.parent / "data" / "demo")
 os.environ["BAVARIA_RELEASE"] = "2026-12-02"
 os.environ["BAVARIA_QUARTER_ROOT"] = str(APP_DIR.parent / "data/demo/quarterly/2027-Q1")
+os.environ["BAVARIA_ANNUAL_ROOT"] = str(APP_DIR.parent / "data/demo/annual/2026-vs-2025")
 refresh_modules(tuple((name, (APP_DIR / f"{name}.py").stat().st_mtime_ns) for name in APP_MODULES))
 runpy.run_path(str(APP_DIR / "app.py"), run_name="__main__")

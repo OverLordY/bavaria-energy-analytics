@@ -15,6 +15,7 @@ import duckdb
 import pandas as pd
 from streamlit.testing.v1 import AppTest
 
+from export_cloud_annual import compact_market
 from export_cloud_fixture import synthetic_drivers, synthetic_weather
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -240,13 +241,19 @@ def check_cloud(fixture_bi, year_close_root=None, quarter_root=None):
         quarterly.query_params["section"] = "Quarterly updates"
         quarterly.run()
         check_quarter_view(quarterly)
+        annual = AppTest.from_file(str(ROOT / "streamlit_app/cloud.py"), default_timeout=45)
+        annual.query_params["section"] = "2026 vs 2025"
+        annual.run()
+        check_annual_view(annual)
     finally:
         if module.render_price_explorer is stale_view:
             module.render_price_explorer = original
 
     if quarter_root:
         check_cloud_quarter(data / "quarterly/2027-Q1", quarter_root)
-    print("Cloud fixture verified: 96 BKG districts, solar overlap, price drivers and all seven app views.")
+    if year_close_root:
+        check_cloud_annual(data / "annual/2026-vs-2025", year_close_root)
+    print("Cloud fixture verified: 96 BKG districts, solar overlap, price drivers and all eight app views.")
 
 
 def check_quarter_view(app):
@@ -267,6 +274,34 @@ def check_quarter_view(app):
     check(app, {})
     charts = app.get("vega_lite_chart")
     assert "residual_gw" in charts[1].proto.spec and "mean_residual_gw_change" in charts[2].proto.spec
+
+
+def check_annual_view(app):
+    check(app, {})
+    assert app.segmented_control(key="section").value == "2026 vs 2025"
+    assert any("Synthetic demonstration" in notice.value for notice in app.info)
+    assert any("8,760 hourly prices per year" in item.value for item in app.caption)
+    findings = "\n".join(item.value for item in app.markdown)
+    assert "| Negative-price hours, hourly series | 51 | 42 |" in findings
+    assert "Battery operating uplift" in findings and "PPA parity versus spot" in findings
+    charts = app.get("vega_lite_chart")
+    assert len(charts) == 1 and "negative_hours" in charts[0].proto.spec
+
+
+def check_cloud_annual(public, built):
+    manifest = load(public / "year_close_manifest.json")
+    assert manifest["data_status"] == "synthetic" and manifest["release_scope"] == "full"
+    for path, sha256 in manifest["sha256"].items():
+        assert digest(public / path) == sha256, path
+    assert {path.relative_to(public).as_posix() for path in public.rglob("*") if path.is_file()} == {
+        "year_close_manifest.json", "findings_2025_2026.md", "history/quality_summary.json",
+        f"bi/{manifest['release']}/bi_manifest.json",
+    }
+    market = "history/quality_summary.json"
+    assert load(public / market) == compact_market(load(built / market))
+    draft = "findings_2025_2026.md"
+    assert (public / draft).read_text(encoding="utf-8") == (built / draft).read_text(encoding="utf-8")
+    print("Cloud 2026 vs 2025 draft and 24 monthly chart rows match the full synthetic build.")
 
 
 def check_cloud_quarter(public, built):
@@ -363,6 +398,11 @@ def check_year_close(baseline, root, quarter, quarter_baseline):
     assert manifest["market_intervals"] == {"60": 43824, "15": 43876}
     for path, sha256 in manifest["sha256"].items():
         assert digest(root / path) == sha256, path
+    with patch.dict(os.environ, {"BAVARIA_ANNUAL_ROOT": str(root)}):
+        annual = AppTest.from_file(str(ROOT / "streamlit_app/app.py"), default_timeout=45)
+        annual.query_params["section"] = "2026 vs 2025"
+        annual.run()
+        check_annual_view(annual)
 
     coverage = {"2025": 8760, "2026": 8760}
     assert manifest["hourly_extensions_through"] == "2026-12-31"

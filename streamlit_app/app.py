@@ -6,6 +6,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
+from annual_comparison import render_annual_comparison
 from data import (
     bankability_metrics, current_release, district_metrics, market_metrics,
     procurement_metrics,
@@ -416,13 +417,17 @@ def render():
         "Procurement": procurement_page,
     }
     findings = "Project findings"
+    annual = "2026 vs 2025"
     quarterly = "Quarterly updates"
     section = st.segmented_control(
-        "Section", [findings, *pages, quarterly], default=findings, required=True,
+        "Section", [findings, annual, *pages, quarterly], default=findings, required=True,
         label_visibility="collapsed", key="section", wrap=True, bind="query-params",
     )
     if section == findings:
         findings_page()
+        return
+    if section == annual:
+        render_annual_comparison(show_chart)
         return
     if section == quarterly:
         render_quarterly_updates(show_chart)
