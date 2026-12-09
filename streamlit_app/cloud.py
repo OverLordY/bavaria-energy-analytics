@@ -9,7 +9,7 @@ import sys
 import streamlit as st
 
 APP_DIR = Path(__file__).resolve().parent
-PRICE_MODULES = ("solar_weather", "price_drivers", "price_explorer")
+PRICE_MODULES = ("solar_weather", "driver_calendar", "price_drivers", "price_explorer")
 
 
 @st.cache_resource(max_entries=1)

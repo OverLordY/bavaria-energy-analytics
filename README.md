@@ -26,6 +26,8 @@ In the 2024–2025 historical replay, battery dispatch increased operating cash 
 
 [Residual load and negative prices](https://bavaria-energy-analytics.streamlit.app/?section=Day+%26+week+prices&price_period=Price+drivers#residual-load-and-negative-prices) groups the synthetic hourly prices by residual load over the same two full years. It uses the existing synthetic generation and demand inputs and calculates residual load per hour. The view shows both the highest negative-price share and the band with the most negative-price hours.
 
+[Monthly and hourly changes](https://bavaria-energy-analytics.streamlit.app/?section=Day+%26+week+prices&price_period=Price+drivers#monthly-and-hourly-changes) compares matching periods across the full synthetic 2025 and 2026 calendar years. Switch between negative-price share and mean residual load. The month-by-hour heatmap shows the change from 2025 to 2026, and the details table gives both years' values and hour counts. Monthly and hour-of-day summaries are available separately.
+
 ## Historical SMARD findings through November 2026
 
 These results use historical DE–LU day-ahead prices through 30 November 2026. Each row compares the same calendar dates and price resolution. Shares use priced delivery time in Europe/Berlin.
@@ -79,6 +81,18 @@ Residual load is German grid demand minus German PV, onshore wind and offshore w
 | 20 or above | 0/5,799 (0%) | 0/5,461 (0%) |
 
 The highest observed share was 28 of 28 hours from −10 to below −5 GW in 2025 and 49 of 50 hours below −10 GW in 2026. By count, the peak moved from 228 negative-price hours in the 0 to below 5 GW band in 2025 to 176 in the −5 to below 0 GW band in 2026. No hourly price was negative at a residual load of 20 GW or more in either window.
+
+### Historical changes by month and hour
+
+The comparison uses matched January–November windows, with 8,016 priced hours per year. Hours use Europe/Berlin local time, including both deliveries in the repeated autumn hour. Changes are 2026 minus 2025. The table shows the largest change by absolute size for each breakdown and metric.
+
+| Breakdown | Negative-price share | Mean residual load |
+| --- | --- | --- |
+| Month | June, −12.78 percentage points (141/720 to 49/720 hours) | July, −6.56 GW (27.22 to 20.66 GW) |
+| Hour of day | 15:00, −6.89 percentage points (83/334 to 60/334 hours) | 12:00, −4.85 GW (18.02 to 13.17 GW) |
+| Month × hour | June at 15:00, −56.67 percentage points (21/30 to 4/30 hours) | July at 12:00, −14.14 GW (13.78 to −0.36 GW) |
+
+At 15:00 in June, the negative-price share fell from 70.00% to 13.33%, while mean residual load rose by 0.21 GW. At 12:00 in July, negative-price hours increased from 2 to 13 out of 31 and mean residual load fell below zero.
 
 ## Run from a fresh checkout
 

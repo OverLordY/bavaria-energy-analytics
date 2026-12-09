@@ -6,6 +6,8 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
+from driver_calendar import render_time_comparison
+
 MODULE = "price-drivers"
 MANIFEST = "price_driver_manifest.json"
 GROUPS = "price_driver_groups.csv"
@@ -163,6 +165,7 @@ def render_price_drivers(release, show_chart, *, synthetic=False):
     hours = release.read(MODULE, HOURS)
     hours["residual_load_gw"] = (hours.demand_gw - hours.pv_gw - hours.wind_gw).round(9)
     render_residual_load(hours, clock, show_chart, synthetic=synthetic)
+    render_time_comparison(hours, clock, (earlier.year, latest.year), show_chart)
     inspect_hours(hours, latest)
     st.caption("Wind is onshore plus offshore generation. Demand is German grid load.")
     if synthetic:
