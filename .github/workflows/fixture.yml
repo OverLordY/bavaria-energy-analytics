@@ -35,7 +35,7 @@ jobs:
         run: uv run --locked --extra demo python -X utf8 scripts/build_fixture.py
       - name: Run the full 2026 close with synthetic data
         run: uv run --locked --extra demo python -X utf8 scripts/update_year_close.py build --synthetic --release 2027-01-15 --output data/local/year-close-fixture
-      - name: Run the full synthetic Q1 2027 vs Q1 2026 comparison
-        run: uv run --locked --extra demo python -X utf8 scripts/update_quarter.py build --synthetic --quarter 1 --baseline data/local/year-close-fixture --output data/local/quarterly-fixture
+      - name: Rehearse all four 2027 quarter closes and a repeat
+        run: uv run --locked --extra demo python -X utf8 scripts/check_quarterly_schedule.py --baseline data/local/year-close-fixture --output data/local/quarterly-schedule-fixture
       - name: Verify quarterly Cloud data, Forchheim, Price drivers and app routes
-        run: uv run --locked --extra demo python -X utf8 scripts/check_fixture.py --year-close-root data/local/year-close-fixture --quarter-root data/local/quarterly-fixture
+        run: uv run --locked --extra demo python -X utf8 scripts/check_fixture.py --year-close-root data/local/year-close-fixture --quarter-root data/local/quarterly-schedule-fixture/2027-Q1

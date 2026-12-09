@@ -78,3 +78,23 @@ uv run --locked --extra demo python scripts/update_quarter.py build --synthetic 
 ~~~
 
 These commands generate complete test windows without external data downloads. The annual result can be opened in Streamlit using its rehearsal output and release ID. The quarterly result includes `quarter_findings.md`, `quarter_manifest.json`, `weather/` and `price-drivers/`. The Q1 test checks 2,159 hourly deliveries per year including the spring clock change, as well as 8,636 native 15-minute deliveries per year. Both publication commands reject synthetic drafts.
+
+### Scheduled local quarterly run
+
+The local runner uses Europe/Berlin delivery dates. The first possible close dates for Q1 through Q4 are 1 April 2027, 1 July 2027, 1 October 2027 and 1 January 2028. It looks for a verified historical 2026 annual release under `data/local/year-close`. Use `--baseline` to select a release in another directory.
+
+~~~powershell
+uv run --locked --extra demo python -X utf8 scripts/run_quarterly_updates.py
+~~~
+
+The runner checks every closed 2027 quarter. A new release requires complete SMARD price and power data, complete hourly Forchheim irradiance, and exact hourly reconciliation with the matched 2026 window. Each validated result is saved under `data/local/quarterly/2027-Qn` and appears automatically in the local **Quarterly updates** view. The runner validates completed releases on later checks and only retries quarters whose releases are still missing. `automation_status.json` records state changes and completion. When a provider is late or a build fails, `logs/2027-Qn.log` records the cause for the next check.
+
+Review `quarter_findings.md` before applying it to the shared findings page. The quarterly apply command above prepares the text used by GitHub and Streamlit. The scheduled build stops at the local draft and is complete once all four quarters are ready.
+
+The same runner can rehearse the calendar and retry logic offline with a synthetic annual release. Use a separate directory for rehearsal output.
+
+~~~powershell
+uv run --locked --extra demo python -X utf8 scripts/run_quarterly_updates.py --synthetic --as-of 2027-04-05 --baseline data/local/year-close-rehearsal/2027-01-15 --output data/local/quarterly-schedule-rehearsal
+~~~
+
+The Windows and Ubuntu CI matrix runs the scheduler across all four synthetic quarter closes and repeats the final run to verify that completed releases are reused.

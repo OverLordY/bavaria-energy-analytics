@@ -60,6 +60,9 @@ def driver_findings(rows, largest):
         ("Mean German residual load, GW", "mean_residual_gw", ",.2f"),
     )
     lines = [f"| {label} | {old[key]:{spec}} | {new[key]:{spec}} |" for label, key, spec in fields]
+    lines += ["", f"Hourly negative prices accounted for **{old['negative_hours']:,}/{old['price_hours']:,}** "
+              f"priced hours in 2026 and **{new['negative_hours']:,}/{new['price_hours']:,}** in 2027. "
+              f"The share changed by **{100 * (new['negative_hours'] / new['price_hours'] - old['negative_hours'] / old['price_hours']):+.2f} percentage points**."]
     month, hour, change, old_neg, old_total, new_neg, new_total = largest
     lines += ["", "Residual load is German demand minus German PV and onshore and offshore wind. "
               "Forchheim irradiance describes one site. Prices apply to the Germany–Luxembourg bidding zone."]
