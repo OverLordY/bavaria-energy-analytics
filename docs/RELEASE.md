@@ -64,6 +64,12 @@ git diff -- docs/PROJECT_FINDINGS.md
 
 Use quarter 2, 3 or 4 after the corresponding calendar quarter closes. Use a new output directory for a revised pull. Applying a revised quarter refreshes its existing section in Streamlit and GitHub. All publication steps use the same findings document and normal Git review.
 
+The public [Quarterly updates demo](https://bavaria-energy-analytics.streamlit.app/?section=Quarterly+updates) uses a compact export of the synthetic Q1 rehearsal. It includes daily averages, quarter totals and the 72 month-by-hour comparison cells. GitHub Actions compares the published export with a fresh full build on Windows and Ubuntu.
+
+~~~powershell
+uv run --locked --extra demo python scripts/export_cloud_quarter.py --source data/local/quarterly-fixture
+~~~
+
 ### Offline rehearsal
 
 ~~~powershell

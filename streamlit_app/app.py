@@ -11,6 +11,7 @@ from data import (
     procurement_metrics,
 )
 from price_explorer import render_price_explorer
+from quarterly_updates import render_quarterly_updates
 
 MUTED, GREEN, AMBER, BLUE = "#667C75", "#0B8570", "#BF6228", "#3B80B3"
 STRATEGIES = {"spot": "Spot", "ppa": "PPA + spot", "spot_flex": "Spot + flexibility"}
@@ -415,12 +416,16 @@ def render():
         "Procurement": procurement_page,
     }
     findings = "Project findings"
+    quarterly = "Quarterly updates"
     section = st.segmented_control(
-        "Section", [findings, *pages], default=findings, required=True,
+        "Section", [findings, *pages, quarterly], default=findings, required=True,
         label_visibility="collapsed", key="section", wrap=True, bind="query-params",
     )
     if section == findings:
         findings_page()
+        return
+    if section == quarterly:
+        render_quarterly_updates(show_chart)
         return
 
     release = current_release()

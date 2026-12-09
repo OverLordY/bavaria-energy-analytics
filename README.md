@@ -16,7 +16,7 @@ In the 2024–2025 historical replay, battery dispatch increased operating cash 
 
 ## Live demo
 
-[Open the live Streamlit demo](https://bavaria-energy-analytics.streamlit.app/) at **Project findings**. It presents historical aggregate findings and their sources. The five interactive sections use synthetic market, solar irradiance, capacity, Redispatch and financial values. All six sections are available without signing in. The map uses official names and boundaries for the 96 Bavarian districts and independent cities (1 January 2025). © BKG (2026) dl-de/by-2-0. Bavaria extract with selected attributes. [BKG attribution](https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_vg_nuts.pdf) · [Licence](https://www.govdata.de/dl-de/by-2-0)
+[Open the live Streamlit demo](https://bavaria-energy-analytics.streamlit.app/) at **Project findings**. It presents historical aggregate findings and their sources. The six interactive sections use synthetic market, solar irradiance, capacity, Redispatch and financial values. All seven sections are available without signing in. The map uses official names and boundaries for the 96 Bavarian districts and independent cities (1 January 2025). © BKG (2026) dl-de/by-2-0. Bavaria extract with selected attributes. [BKG attribution](https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_vg_nuts.pdf) · [Licence](https://www.govdata.de/dl-de/by-2-0)
 
 [Day & week prices](https://bavaria-energy-analytics.streamlit.app/?section=Day+%26+week+prices) uses synthetic DE–LU data through 31 December 2026. Choose Day for price quartiles, Week for price ranges or Heatmap for a month of negative-price patterns by delivery day and local hour. The hourly view starts in January 2025 and the native-style 15-minute view on 1 October 2025. The district picker provides local capacity context. Bavaria shares the DE–LU day-ahead price for each delivery interval. The Forchheim household PV example compares exporting surplus with storing it for later use based on the rates and battery efficiency you enter.
 
@@ -27,6 +27,8 @@ In the 2024–2025 historical replay, battery dispatch increased operating cash 
 [Residual load and negative prices](https://bavaria-energy-analytics.streamlit.app/?section=Day+%26+week+prices&price_period=Price+drivers#residual-load-and-negative-prices) groups the synthetic hourly prices by residual load over the same two full years. It uses the existing synthetic generation and demand inputs and calculates residual load per hour. The view shows both the highest negative-price share and the band with the most negative-price hours.
 
 [Monthly and hourly changes](https://bavaria-energy-analytics.streamlit.app/?section=Day+%26+week+prices&price_period=Price+drivers#monthly-and-hourly-changes) compares matching periods across the full synthetic 2025 and 2026 calendar years. Switch between negative-price share and mean residual load. The month-by-hour heatmap shows the change from 2025 to 2026, and the details table gives both years' values and hour counts. Monthly and hour-of-day summaries are available separately.
+
+[Quarterly updates](https://bavaria-energy-analytics.streamlit.app/?section=Quarterly+updates) compares synthetic Q1 2027 with Q1 2026. It shows hourly negative prices by month, daily Forchheim irradiance and German residual load, and a month-by-hour heatmap with both years' denominators. Each window contains 2,159 matched delivery hours.
 
 ## Historical SMARD findings through November 2026
 

@@ -9,8 +9,10 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+from unittest.mock import patch
 
 import duckdb
+import pandas as pd
 from streamlit.testing.v1 import AppTest
 
 from export_cloud_fixture import synthetic_drivers, synthetic_weather
@@ -57,7 +59,7 @@ def check_price_explorer(app, district=None):
     assert app.date_input(key="price_date").value == date(2025, 10, 1)
 
 
-def check_cloud(fixture_bi, year_close_root=None):
+def check_cloud(fixture_bi, year_close_root=None, quarter_root=None):
     data = ROOT / "data/demo"
     bi = data / "bi" / RELEASE
     manifest = load(bi / "bi_manifest.json")
@@ -234,11 +236,64 @@ def check_cloud(fixture_bi, year_close_root=None):
         assert cloud.radio(key="price_period").value == "Price drivers"
         assert any(item.value == "Residual load and negative prices" for item in cloud.subheader)
         assert any(item.value == "Monthly and hourly changes" for item in cloud.subheader)
+        quarterly = AppTest.from_file(str(ROOT / "streamlit_app/cloud.py"), default_timeout=45)
+        quarterly.query_params["section"] = "Quarterly updates"
+        quarterly.run()
+        check_quarter_view(quarterly)
     finally:
         if module.render_price_explorer is stale_view:
             module.render_price_explorer = original
 
-    print("Cloud fixture verified: 96 BKG districts, solar overlap, price drivers and all six app views.")
+    if quarter_root:
+        check_cloud_quarter(data / "quarterly/2027-Q1", quarter_root)
+    print("Cloud fixture verified: 96 BKG districts, solar overlap, price drivers and all seven app views.")
+
+
+def check_quarter_view(app):
+    check(app, {})
+    assert any("Synthetic demonstration" in notice.value for notice in app.info)
+    assert "Q1 2027 vs Q1 2026" in [title.value for title in app.subheader]
+    summary = app.dataframe[0].value.set_index("Metric")
+    assert summary.loc["Priced delivery time (h)", ["2026", "2027"]].tolist() == [2159, 2159]
+    assert summary.loc["Negative-price time (h)", ["2026", "2027"]].tolist() == [0, 6]
+    assert summary.loc["Negative price and irradiance ≥300 W/m² (h)", ["2026", "2027"]].tolist() == [0, 5]
+    charts = app.get("vega_lite_chart")
+    assert len(charts) == 3 and "negative_share_pct_change" in charts[2].proto.spec
+    assert "ghi_wm2" in charts[1].proto.spec
+    assert len(app.dataframe[1].value) == 72
+    assert any("Feb · 11:00" in item.value and "+3.57" in item.value for item in app.caption)
+    app.radio(key="quarter_daily_metric").set_value("German residual load").run()
+    app.radio(key="quarter_heatmap_metric").set_value("Mean residual load").run()
+    check(app, {})
+    charts = app.get("vega_lite_chart")
+    assert "residual_gw" in charts[1].proto.spec and "mean_residual_gw_change" in charts[2].proto.spec
+
+
+def check_cloud_quarter(public, built):
+    manifest = load(public / "quarter_manifest.json")
+    assert manifest["data_status"] == "synthetic" and manifest["quarter"] == 1
+    assert manifest["matched_driver_hours"] == {"2026": 2159, "2027": 2159}
+    for path, sha256 in manifest["sha256"].items():
+        assert digest(public / path) == sha256, path
+    assert not (public / "history").exists()
+    for field in ("from", "to_exclusive", "baseline_from", "baseline_to_exclusive", "time_zone"):
+        assert manifest[field] == load(built / "quarter_manifest.json")[field]
+    days = pd.read_csv(public / "price-drivers/quarterly_daily.csv")
+    hours = pd.read_csv(built / "price-drivers/price_driver_hours.csv")
+    hours["residual_gw"] = hours.demand_gw - hours.pv_gw - hours.wind_gw
+    expected = hours.groupby(["delivery_year", "delivery_date"], as_index=False)[["ghi_wm2", "residual_gw"]].mean()
+    assert len(days) == 180
+    pd.testing.assert_frame_equal(days, expected, check_exact=False, rtol=0, atol=1e-8)
+    calendar = "price-drivers/price_driver_month_hour.csv"
+    pd.testing.assert_frame_equal(pd.read_csv(public / calendar), pd.read_csv(built / calendar),
+                                  check_exact=False, rtol=0, atol=1e-8)
+    driver_manifest = "price-drivers/price_driver_manifest.json"
+    published_drivers = load(public / driver_manifest)
+    assert published_drivers["data_status"] == "synthetic"
+    pd.testing.assert_frame_equal(pd.DataFrame(published_drivers["coverage"]),
+                                  pd.DataFrame(load(built / driver_manifest)["coverage"]),
+                                  check_exact=False, rtol=0, atol=1e-8)
+    print("Cloud quarterly daily profiles, coverage and 72 heatmap cells match the full synthetic build.")
 
 
 def check_quarter_layers(baseline, version, quarter, manifest):
@@ -392,6 +447,11 @@ def check_year_close(baseline, root, quarter):
     assert digest(quarter / "quarter_findings.md") == report["draft_sha256"]
     assert report["baseline_market_sha256"] == digest(root / "history/smard.duckdb")
     check_quarter_layers(root, version, quarter, report)
+    with patch.dict(os.environ, {"BAVARIA_QUARTER_ROOT": str(quarter)}):
+        quarterly = AppTest.from_file(str(ROOT / "streamlit_app/app.py"), default_timeout=45)
+        quarterly.query_params["section"] = "Quarterly updates"
+        quarterly.run()
+        check_quarter_view(quarterly)
     market_db = quarter / "history/smard.duckdb"
     with duckdb.connect(str(market_db), read_only=True) as db:
         assert db.execute("SELECT count(*) FROM market.mart_market_hour").fetchone()[0] == 2159
@@ -464,10 +524,10 @@ def main():
     assert len(app.metric) == 4 and len(many(bankability / "annual_comparison.csv")) == 4
     app.segmented_control(key="section").set_value("Procurement").run()
     check(app, {"Lowest average cost": f"€{price:,.2f}/MWh", "Days compared": "731"})
-    check_cloud(bi, args.year_close_root)
+    check_cloud(bi, args.year_close_root, args.quarter_root)
     if args.year_close_root:
         check_year_close(data, args.year_close_root.resolve(), args.quarter_root.resolve())
-    print("Fixture verified: market, daily and weekly prices, 96 map keys, both scenarios and all six app views.")
+    print("Fixture verified: market, daily and weekly prices, 96 map keys, both scenarios and quarterly updates.")
 
 
 if __name__ == "__main__":

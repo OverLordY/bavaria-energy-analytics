@@ -9,11 +9,11 @@ import sys
 import streamlit as st
 
 APP_DIR = Path(__file__).resolve().parent
-PRICE_MODULES = ("solar_weather", "driver_calendar", "price_drivers", "price_explorer")
+APP_MODULES = ("data", "solar_weather", "driver_calendar", "price_drivers", "price_explorer", "quarterly_updates")
 
 
 @st.cache_resource(max_entries=1)
-def refresh_price_modules(revisions):
+def refresh_modules(revisions):
     # A Git pull can rerun this script with earlier imports still in memory.
     for name, _ in revisions:
         if name in sys.modules:
@@ -22,5 +22,6 @@ def refresh_price_modules(revisions):
 
 os.environ["BAVARIA_DATA_ROOT"] = str(APP_DIR.parent / "data" / "demo")
 os.environ["BAVARIA_RELEASE"] = "2026-12-02"
-refresh_price_modules(tuple((name, (APP_DIR / f"{name}.py").stat().st_mtime_ns) for name in PRICE_MODULES))
+os.environ["BAVARIA_QUARTER_ROOT"] = str(APP_DIR.parent / "data/demo/quarterly/2027-Q1")
+refresh_modules(tuple((name, (APP_DIR / f"{name}.py").stat().st_mtime_ns) for name in APP_MODULES))
 runpy.run_path(str(APP_DIR / "app.py"), run_name="__main__")

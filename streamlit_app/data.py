@@ -10,6 +10,11 @@ import pandas as pd
 
 PROJECT = Path(__file__).resolve().parents[1]
 RELEASE = "2026-12-02"
+QUARTER_MANIFEST = "quarter_manifest.json"
+QUARTER_DRIVERS = "price-drivers/price_driver_manifest.json"
+QUARTER_HOURS = "price-drivers/price_driver_hours.csv"
+QUARTER_DAILY = "price-drivers/quarterly_daily.csv"
+QUARTER_CALENDAR = "price-drivers/price_driver_month_hour.csv"
 
 
 @dataclass(frozen=True)
@@ -42,6 +47,23 @@ def current_release():
 
 def ratio(num, denom):
     return float(num / denom) if denom else None
+
+
+def quarterly_daily(hours):
+    rows = hours.assign(residual_gw=hours.demand_gw - hours.pv_gw - hours.wind_gw)
+    return rows.groupby(["delivery_year", "delivery_date"], as_index=False)[["ghi_wm2", "residual_gw"]].mean()
+
+
+def read_json(path):
+    return json.loads(path.read_text(encoding="utf-8-sig"))
+
+
+def checked_quarter_artifact(root, path, hashes):
+    artifact = root / path
+    with artifact.open("rb") as file:
+        if hashlib.file_digest(file, "sha256").hexdigest() != hashes.get(path):
+            raise ValueError(f"{artifact.name} does not match the quarterly manifest.")
+    return artifact
 
 
 def market_metrics(rows):

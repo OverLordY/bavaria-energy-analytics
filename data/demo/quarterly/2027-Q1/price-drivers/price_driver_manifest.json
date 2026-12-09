@@ -1,0 +1,39 @@
+{
+  "data_status": "synthetic",
+  "coverage": [
+    {
+      "delivery_year": 2026,
+      "expected_hours": 2159,
+      "distinct_hours": 2159,
+      "price_hours": 2159,
+      "pv_hours": 2159,
+      "wind_onshore_hours": 2159,
+      "wind_offshore_hours": 2159,
+      "demand_hours": 2159,
+      "ghi_hours": 2159,
+      "negative_hours": 0,
+      "mean_residual_gw": 25.265818560985657,
+      "ghi_ge_300_hours": 189,
+      "negative_and_ghi_ge_300_hours": 0
+    },
+    {
+      "delivery_year": 2027,
+      "expected_hours": 2159,
+      "distinct_hours": 2159,
+      "price_hours": 2159,
+      "pv_hours": 2159,
+      "wind_onshore_hours": 2159,
+      "wind_offshore_hours": 2159,
+      "demand_hours": 2159,
+      "ghi_hours": 2159,
+      "negative_hours": 6,
+      "mean_residual_gw": 25.2667578847467,
+      "ghi_ge_300_hours": 186,
+      "negative_and_ghi_ge_300_hours": 5
+    }
+  ],
+  "sha256": {
+    "quarterly_daily.csv": "c75abf025bc8dad75e105a0f9e5d47567571bde594350c578cffeac724ba992e",
+    "price_driver_month_hour.csv": "5cc170eafdfad12087faa5d1daa96272b34f101999baed7ac98408678fc695fd"
+  }
+}
