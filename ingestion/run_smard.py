@@ -101,6 +101,17 @@ def check_and_summarize(path: Path, mode: str, start: date, end: date) -> dict:
                     annual=yearly, monthly=month)
 
 
+def build_snapshot(output, observations, mode, start, end):
+    with tempfile.TemporaryDirectory(prefix="warehouse-build-", dir=output) as temp:
+        pending = Path(temp) / "smard.duckdb"
+        seed_warehouse(pending, observations, mode, start, end)
+        build_models(pending, output)
+        summary = check_and_summarize(pending, mode, start, end)
+        pending.replace(output / "smard.duckdb")
+    write_json(output / "quality_summary.json", summary)
+    return summary
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("pilot", "history"))
@@ -123,13 +134,7 @@ def main() -> None:
             parser.error("The final year must already be complete in Europe/Berlin")
         observations, _ = download_history(output, args.from_year, args.through_year, args.refresh)
 
-    with tempfile.TemporaryDirectory(prefix="warehouse-build-", dir=output) as temp:
-        pending = Path(temp) / "smard.duckdb"
-        seed_warehouse(pending, observations, args.mode, start, end)
-        build_models(pending, output)
-        summary = check_and_summarize(pending, args.mode, start, end)
-        pending.replace(output / "smard.duckdb")
-    write_json(output / "quality_summary.json", summary)
+    summary = build_snapshot(output, observations, args.mode, start, end)
     print(f"Validated {summary['raw_observations']:,} source rows and {summary['modeled_intervals']} market intervals")
     print(f"Warehouse: {output / 'smard.duckdb'}")
 

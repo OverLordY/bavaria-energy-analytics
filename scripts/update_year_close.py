@@ -2,7 +2,7 @@
 
 import argparse
 import csv
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 import hashlib
 import json
 from pathlib import Path
@@ -15,9 +15,15 @@ from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "ingestion"))
 from export_bi_marts import build as export_bi
+from run_smard import build_snapshot
+from smard import EXPORTS, download_history, get_export, write_json
+from update_forchheim_weather import build as build_weather
+from update_price_drivers import build_from_market
+from update_price_explorer import recover_prices
 
 BASE_RELEASE = "2026-12-02"
 CLOSE = date(2027, 1, 1)
+THROUGH = CLOSE - timedelta(days=1)
 BERLIN = ZoneInfo("Europe/Berlin")
 START = "<!-- year-close:start -->"
 END = "<!-- year-close:end -->"
@@ -47,10 +53,10 @@ def run(script, *args):
     subprocess.run([sys.executable, "-X", "utf8", str(ROOT / script), *map(str, args)], cwd=ROOT, check=True)
 
 
-def seed_archive(source, target):
+def seed_archive(source, target, pattern="*"):
     if source.is_dir():
         target.mkdir(parents=True, exist_ok=True)
-        for path in source.iterdir():
+        for path in source.glob(pattern):
             destination = target / path.name
             if path.is_file() and not destination.exists():
                 shutil.copy2(path, destination)
@@ -60,8 +66,26 @@ def historical_inputs(args, output, cache):
     source = args.source_data.resolve()
     old_pvgis = source / "bankability" / args.source_release / "raw/pvgis"
     history = cache / "history"
-    seed_archive(source / "history/source_csv", history / "source_csv")
-    run("ingestion/run_smard.py", "history", "--from-year", 2022, "--through-year", 2026, "--data-dir", cache)
+    source_csv = history / "source_csv"
+    seed_archive(source / "history/source_csv", source_csv)
+    previous_bi = source / "bi" / args.source_release / "bi_manifest.json"
+    if previous_bi.is_file():
+        previous_cutoff = read_json(previous_bi).get("price_explorer", {}).get("delivery_through")
+        if previous_cutoff:
+            previous_date = date.fromisoformat(previous_cutoff).isoformat()
+            seed_archive(source / "price-explorer" / previous_date / "history/source_csv",
+                         source_csv, "energy_charts_*.json")
+    if args.refresh_smard:
+        for kind in EXPORTS:
+            get_export(kind, date(2026, 1, 1), CLOSE, source_csv, True)
+    observations, manifest = download_history(history, 2022, 2026, False)
+    market_start = date(2022, 1, 1)
+    with tempfile.TemporaryDirectory(prefix="price-recovery-", dir=history) as temp:
+        checked, _, recovery = recover_prices(observations, Path(temp), market_start, CLOSE)
+        if recovery:
+            manifest["price_recovery"] = {**recovery, "repaired_sha256": digest(checked)}
+        build_snapshot(history, checked, "history", market_start, CLOSE)
+    write_json(history / "source_manifest.json", manifest)
 
     if args.pvgis:
         profiles = args.pvgis.resolve()
@@ -84,6 +108,8 @@ def historical_inputs(args, output, cache):
     (output / "history").mkdir()
     for name in ("smard.duckdb", "quality_summary.json", "source_manifest.json"):
         shutil.copy2(history / name, output / "history" / name)
+    if recovery:
+        seed_archive(source_csv, output / "history/source_csv", recovery["source_file"])
     return output / "history/smard.duckdb", profiles
 
 
@@ -103,6 +129,27 @@ def historical_release(args, output, cache):
     run("scenarios/run_procurement.py", *common, "--bankability-db", battery / "bankability.duckdb",
         "--assumptions", ROOT / "scenarios/procurement_assumptions.json", "--output", procurement)
     export_bi(market, geo_db, redispatch_db, geometry, output / "bi" / args.release, release=args.release)
+
+
+def hourly_extensions(args, output, cache):
+    weather = output / "weather" / args.release
+    bi = output / "bi" / args.release
+    if args.synthetic:
+        build_weather(weather, THROUGH, synthetic=True)
+    else:
+        weather_cache = cache / "weather"
+        old_weather = args.source_data.resolve() / "weather" / args.source_release / "raw"
+        seed_archive(old_weather, weather_cache / "raw", "sarah3_*-12-31.json")
+        build_weather(weather_cache, THROUGH, require_complete=True)
+        shutil.copytree(weather_cache, weather)
+        source = read_json(output / "history/source_manifest.json")
+        recovery = source.get("price_recovery")
+        if recovery:
+            manifest = read_json(bi / "bi_manifest.json")
+            manifest["price_explorer"] = {"delivery_through": THROUGH.isoformat(), "recovery": recovery}
+            write_json(bi / "bi_manifest.json", manifest)
+    build_from_market(output / "history/smard.duckdb", bi, weather,
+                      output / "price-drivers" / args.release, THROUGH, synthetic=args.synthetic)
 
 
 def curtailment_comparison(path):
@@ -129,6 +176,24 @@ def findings(output, release, synthetic):
     bi_manifest = read_json(bi / "bi_manifest.json")
     bank_quality = read_json(battery / "quality.json")
     procurement_quality = read_json(procurement / "quality.json")
+    weather_dir = output / "weather" / release
+    drivers_dir = output / "price-drivers" / release
+    weather_path = weather_dir / "forchheim_ghi_manifest.json"
+    drivers_path = drivers_dir / "price_driver_manifest.json"
+    weather = read_json(weather_path)
+    drivers = read_json(drivers_path)
+    driver_counts = {str(row["delivery_year"]): row for row in drivers["coverage"]}
+    status = "synthetic" if synthetic else "historical"
+    year_ends = ["2025-12-31", THROUGH.isoformat()]
+    require(weather["data_status"] == ("synthetic" if synthetic else "historical_satellite_estimate")
+            and weather["delivery_through"] == THROUGH.isoformat()
+            and [r["through_delivery_date"] for r in weather["exports"]] == year_ends
+            and all(r["expected_hours"] == r["observed_hours"] == 8760 for r in weather["exports"]),
+            "Forchheim weather requires both full calendar years")
+    require(drivers["data_status"] == status and drivers["delivery_through"] == THROUGH.isoformat()
+            and drivers["prior_through"] == year_ends[0] and set(driver_counts) == {"2025", "2026"}
+            and all(row["expected_hours"] == row["price_hours"] == row["ghi_hours"] == 8760
+                    for row in driver_counts.values()), "Price drivers require both full calendar years")
     require(market_quality["modeled_intervals"] == EXPECTED
             and market_quality["end_local_exclusive"] == str(CLOSE), "Incorrect 2026 market coverage")
     require(bank_quality["intervals"] == bank_quality["distinct_intervals"] == 2 * EXPECTED["60"],
@@ -143,6 +208,8 @@ def findings(output, release, synthetic):
     require(set(market) == {"2025", "2026"} and all(
         r["expected_intervals"] == r["priced_intervals"] == 8760 for r in market.values()
     ), "Annual findings require two fully priced years")
+    require(all(driver_counts[year]["negative_hours"] == market[year]["negative_hours"] for year in market),
+            "Price drivers do not reconcile to annual negative-price hours")
     bank = {r["market_year"]: r for r in read_csv(battery / "annual_comparison.csv")
             if r["market_year"] in market}
     require({year: row["year_role"] for year, row in bank.items()} == {"2025": "evaluation", "2026": "holdout"},
@@ -171,6 +238,9 @@ def findings(output, release, synthetic):
         pairs("Mean day-ahead price, €/MWh", market, "mean_eur_mwh"),
         pairs("German PV capture-price proxy, €/MWh", market, "pv_capture_eur_mwh"),
         pairs("Negative-price hours, hourly series", market, "negative_hours", 0),
+        pairs("Negative-price hours with Forchheim irradiance ≥ 300 W/m²",
+              driver_counts, "negative_and_ghi_ge_300_hours", 0),
+        pairs("Mean German residual load, GW", driver_counts, "mean_residual_gw"),
         pairs("Battery operating uplift, €/year", bank, "delta_operating_eur", 0),
         pairs("Battery change after capital recovery, €/year", bank, "delta_after_capital_recovery_eur", 0),
         pairs("Break-even incremental battery CAPEX, €", bank, "incremental_capex_ceiling_eur", 0),
@@ -194,14 +264,29 @@ def findings(output, release, synthetic):
               "[Model assumptions and methods](https://github.com/OverLordY/bavaria-energy-analytics/blob/main/docs/PROJECT_METHODS.md)"]
     draft = output / "findings_2025_2026.md"
     draft.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    manifest_files = [
+        draft, market_quality_path, output / "history/smard.duckdb", bi / "bi_manifest.json",
+        bi / "day_ahead_intervals.csv", bi / "day_ahead_intervals.parquet",
+        battery / "source_manifest.json", procurement / "source_manifest.json",
+        weather_path, weather_dir / "forchheim_ghi_hourly.csv", drivers_path,
+        *(drivers_dir / name for name in drivers["sha256"]),
+        *(weather_dir / row["file"] for row in weather["exports"] if "file" in row),
+    ]
+    source_manifest = output / "history/source_manifest.json"
+    if source_manifest.is_file():
+        manifest_files.append(source_manifest)
+        recovery = read_json(source_manifest).get("price_recovery")
+        if recovery:
+            manifest_files.append(output / "history" / "source_csv" / recovery["source_file"])
     (output / "year_close_manifest.json").write_text(json.dumps({
         "release": release, "data_status": bi_manifest["data_status"], "market_intervals": EXPECTED,
         "mastr_snapshot": bi_manifest["mastr_snapshot"], "redispatch_summaries_through": bi_manifest["redispatch_smard_through_month"],
         "redispatch_operator_through": bi_manifest["redispatch_tso_through"], "curtailment_comparison": grid,
-        "sha256": {path.relative_to(output).as_posix(): digest(path) for path in (
-            draft, market_quality_path, output / "history/smard.duckdb", bi / "bi_manifest.json",
-            battery / "source_manifest.json", procurement / "source_manifest.json",
-        )},
+        "hourly_extensions_through": THROUGH.isoformat(),
+        "forchheim_weather_hours": {row["from_delivery_date"][:4]: row["observed_hours"]
+                                    for row in weather["exports"]},
+        "price_driver_hours": {year: row["expected_hours"] for year, row in driver_counts.items()},
+        "sha256": {path.relative_to(output).as_posix(): digest(path) for path in manifest_files},
     }, indent=2) + "\n", encoding="utf-8")
 
 
@@ -227,6 +312,7 @@ def build(args):
                 run("scripts/build_fixture.py", "--output", staged, "--through-year", 2026, "--release", args.release)
             else:
                 historical_release(args, staged, cache)
+            hourly_extensions(args, staged, cache)
             findings(staged, args.release, args.synthetic)
             require(not output.exists(), f"{output} appeared while building. Choose another destination.")
             staged.rename(output)
@@ -276,6 +362,7 @@ def main():
     close.add_argument("--pvgis", type=Path, help="Complete verified PVGIS archive with source sidecars")
     close.add_argument("--geo-dir", type=Path, help="Optional rebuilt MaStR/BKG release, otherwise use the pinned snapshot")
     close.add_argument("--redispatch-dir", type=Path, help="Optional rebuilt Redispatch release, otherwise use the pinned snapshot")
+    close.add_argument("--refresh-smard", action="store_true", help="Refresh only the 2026 SMARD CSVs on retry")
     close.add_argument("--synthetic", action="store_true", help="Generate offline test data and mark draft ineligible for publication")
     close.set_defaults(action=build)
     publish = commands.add_parser("apply-findings", help="Replace the shared annual section with a reviewed historical draft")

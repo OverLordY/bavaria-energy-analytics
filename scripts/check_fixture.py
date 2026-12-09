@@ -249,6 +249,35 @@ def check_year_close(baseline, root, quarter):
     for path, sha256 in manifest["sha256"].items():
         assert digest(root / path) == sha256, path
 
+    coverage = {"2025": 8760, "2026": 8760}
+    assert manifest["hourly_extensions_through"] == "2026-12-31"
+    assert manifest["forchheim_weather_hours"] == manifest["price_driver_hours"] == coverage
+    weather = root / "weather" / version / "forchheim_ghi_hourly.csv"
+    drivers = root / "price-drivers" / version / "price_driver_hours.parquet"
+    prices = root / "bi" / version / "day_ahead_intervals.parquet"
+    for artifact in (weather, drivers, prices):
+        assert artifact.relative_to(root).as_posix() in manifest["sha256"]
+    assert "Synthetic rehearsal" in (root / "findings_2025_2026.md").read_text(encoding="utf-8")
+
+    driver_manifest = load(drivers.with_name("price_driver_manifest.json"))
+    assert driver_manifest["data_status"] == "synthetic"
+    with duckdb.connect() as db:
+        hourly = db.execute("""
+            SELECT delivery_year, count(*), count(DISTINCT h.start_utc),
+                   count_if(h.price_eur_mwh < 0),
+                   count_if(h.price_eur_mwh < 0 AND h.ghi_wm2 >= 300),
+                   count_if(h.price_eur_mwh IS NULL OR h.ghi_wm2 IS NULL
+                            OR h.price_eur_mwh IS DISTINCT FROM p.price_eur_mwh
+                            OR h.ghi_wm2 IS DISTINCT FROM w.ghi_wm2)
+            FROM read_parquet(?) h
+            LEFT JOIN read_parquet(?) p ON h.start_utc = p.start_utc AND p.resolution_minutes = 60
+            LEFT JOIN read_csv_auto(?) w ON h.start_utc AT TIME ZONE 'UTC' = w.start_utc::TIMESTAMPTZ
+            GROUP BY 1 ORDER BY 1
+        """, [str(drivers), str(prices), str(weather)]).fetchall()
+    assert hourly == [(2025, 8760, 8760, 51, 42, 0), (2026, 8760, 8760, 42, 36, 0)], hourly
+    assert [(row["negative_hours"], row["negative_and_ghi_ge_300_hours"])
+            for row in driver_manifest["coverage"]] == [row[3:5] for row in hourly]
+
     bank = "annual_comparison.csv"
     previous = {r["market_year"]: r for r in many(baseline / "bankability" / RELEASE / bank)}
     current = {r["market_year"]: r for r in many(root / "bankability" / version / bank)}
@@ -285,6 +314,18 @@ def check_year_close(baseline, root, quarter):
     app.selectbox[0].set_value("2026").run()
     check(app, {"Days compared": "365"})
 
+    app.segmented_control(key="section").set_value("Day & week prices").run()
+    app.radio(key="price_period").set_value("Solar overlap").run()
+    assert app.date_input(key="solar_date").max == date(2026, 12, 31)
+    app.date_input(key="solar_date").set_value(date(2026, 12, 31)).run()
+    check(app, {"Paired delivery hours": "744 / 744"})
+    assert list(app.dataframe[0].value["Paired hours"]) == [8760, 8760]
+    app.radio(key="price_period").set_value("Price drivers").run()
+    app.date_input(key="driver_date").set_value(date(2026, 10, 25)).run()
+    check(app, {})
+    assert len(app.dataframe[0].value) == 288
+    assert {"02:00 CEST", "02:00 CET"}.issubset(app.dataframe[1].value["Local delivery"])
+
     report = load(quarter / "quarter_manifest.json")
     assert report["data_status"] == "synthetic" and report["quarter"] == 1
     assert (report["from"], report["to_exclusive"]) == ("2027-01-01", "2027-04-01")
@@ -300,7 +341,7 @@ def check_year_close(baseline, root, quarter):
         result = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "scripts" / script),
                                  "apply-findings", option, str(folder)], capture_output=True, text=True)
         assert result.returncode == 1 and "Synthetic" in result.stderr, result.stderr
-    print("Year close verified: preserved 2024–2025, 2026 holdout, Streamlit options and matched Q1 windows.")
+    print("Year close verified: matched hourly prices and Forchheim weather, Price drivers, 2026 holdout and Q1 comparison.")
 
 
 def main():

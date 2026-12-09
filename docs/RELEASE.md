@@ -4,9 +4,7 @@
 
 The portfolio release is designed to build without provider credentials or historical downloads. The Python 3.12 environment includes a uv lock for dbt, DuckDB and the optional demo dependencies. GitHub Actions has a Windows and Ubuntu fixture job. The local fixture build generates market and solar inputs, synthetic district and publication tables, both scenarios, and the CSV and Parquet contracts consumed by both front ends.
 
-Synthetic coverage mirrors the production model's shape. The check expects 35,064 hourly intervals, 8,836 native quarter-hours, 25 hourly and 100 quarter-hour intervals on 26 October 2025, 96 map keys, and equal daily demand in all procurement strategies. It exercises six Streamlit sections and verifies manifest hashes. The fixture market and financial results use generated prices. The Project findings section reads the versioned findings and methods Markdown shared with GitHub.
-
-**Day & week prices** uses synthetic hourly prices for 2025 and 2026, with 15-minute values from 1 October 2025. **Price drivers** pairs those hours with PV, wind and grid load from the synthetic year-close warehouse, plus the synthetic Forchheim irradiance from Solar overlap. The Cloud exporter accepts the year-close BI folder as --price-bi and its history/smard.duckdb as --driver-market. CI regenerates the bundle and checks the comparison views, hourly values and repeated autumn hour.
+Synthetic coverage mirrors the production model's shape. The check expects 35,064 hourly intervals, 8,836 native quarter-hours, 25 hourly and 100 quarter-hour intervals on 26 October 2025, 96 map keys, and equal daily demand in all procurement strategies. It exercises five Streamlit sections and verifies manifest hashes. The fixture market and financial results use generated prices. The Project findings section reads the versioned findings and methods Markdown shared with GitHub.
 
 ## Historical project
 
@@ -23,6 +21,8 @@ The repository uses no declared open-source license for the original code. Provi
 
 ## Full-year 2026 refresh
 
+[Unified Windows runbook and verified offline rehearsal](YEAR_CLOSE_2026_UK.md)
+
 The historical headline compares **2026 with 2025**. The wider market baseline covers 2022–2026. Scenario calibration stays in 2023, 2024–2025 remains the original evaluation, and 2026 is a separate holdout under the same technical and economic assumptions. The two-year comparison also reports costs across 2025–2026.
 
 After 2026 closes in Europe/Berlin, use a new local output directory and choose the release date. These examples use 15 January 2027 as the release ID. Run from the project root after installing the locked dependencies with the demo extra.
@@ -34,7 +34,7 @@ uv run --locked --extra demo python scripts/update_year_close.py build --release
 .\streamlit_app\run.ps1 -DataRoot $annual -Release $release
 ~~~
 
-The build reuses verified market and PVGIS archives from the existing local project when available. It downloads the remaining SMARD and PVGIS inputs, builds dbt models, validates interval coverage and runs both scenarios against the same hourly prices. A successful build writes a new set of marts, a manifest and **findings_2025_2026.md**. Downloads are cached in the adjacent directory ending in **-inputs** so a retry can reuse them. Use a new release ID and output directory for a revision.
+The build reuses verified market and PVGIS archives from the existing local project when available. It downloads the remaining SMARD and PVGIS inputs, builds dbt models, validates interval coverage and runs both scenarios against the same hourly prices. The same run builds the Forchheim weather and Price drivers marts for 2025–2026 from the annual release. A successful build writes a new set of marts, a manifest and **findings_2025_2026.md**. Downloads are cached in the adjacent directory ending in **-inputs** so a retry can reuse them. Use a new release ID and output directory for a revision.
 
 JRC PVGIS must provide the full 2026 site profile in the supported hourly format. If the provider has yet to publish it, the market downloads can already be reused from the input cache. Resume once both SARAH-3 and ERA5 are available, or pass **--pvgis** pointing to an existing verified JRC archive containing both series and their source sidecars for 2022–2026. The historical build rejects synthetic profiles and incomplete coverage. [JRC PVGIS release notes](https://photovoltaic-geographic-information-system.ec.europa.eu/api/release-notes)
 
@@ -69,4 +69,4 @@ uv run --locked --extra demo python scripts/update_year_close.py build --synthet
 uv run --locked --extra demo python scripts/update_quarter.py build --synthetic --quarter 1 --baseline data/local/year-close-fixture --output data/local/quarterly-fixture
 ~~~
 
-These commands generate complete test windows without external data downloads. Both publication commands reject synthetic drafts.
+These commands generate complete test windows without external data downloads. The annual command includes synthetic weather and Price drivers, which can be opened in Streamlit using the rehearsal output and its release ID. Both publication commands reject synthetic drafts.
