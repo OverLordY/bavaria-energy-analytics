@@ -1,0 +1,57 @@
+{
+  "data_status": "historical",
+  "bidding_zone": "DE–LU",
+  "time_zone": "Europe/Berlin",
+  "through": "2026-11-30",
+  "rows": [
+    {
+      "month_order": 1,
+      "month": "January",
+      "expected_hours": 744,
+      "direct_2025": 744,
+      "negative_2025": 14,
+      "direct_2026": 744,
+      "recovered_2026": 0,
+      "verified_2026": 744,
+      "negative_2026": 2,
+      "negative_delta": -12
+    },
+    {
+      "month_order": 2,
+      "month": "February",
+      "expected_hours": 672,
+      "direct_2025": 672,
+      "negative_2025": 0,
+      "direct_2026": 672,
+      "recovered_2026": 0,
+      "verified_2026": 672,
+      "negative_2026": 7,
+      "negative_delta": 7
+    },
+    {
+      "month_order": 3,
+      "month": "March",
+      "expected_hours": 743,
+      "direct_2025": 743,
+      "negative_2025": 30,
+      "direct_2026": 743,
+      "recovered_2026": 0,
+      "verified_2026": 743,
+      "negative_2026": 33,
+      "negative_delta": 3
+    },
+    {
+      "month_order": 11,
+      "month": "November",
+      "expected_hours": 720,
+      "direct_2025": 720,
+      "negative_2025": 0,
+      "direct_2026": 696,
+      "recovered_2026": 24,
+      "verified_2026": 720,
+      "negative_2026": 0,
+      "negative_delta": 0
+    }
+  ],
+  "recovery_note": "On 21 Nov 2026 the direct SMARD export omitted 96 quarter-hour prices (24 hours). Fraunhofer Energy-Charts supplied the archived SMARD prices. All were positive. The 192 overlapping quarter-hour prices on 20 and 22 Nov agreed with the direct SMARD export."
+}

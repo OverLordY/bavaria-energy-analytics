@@ -12,6 +12,7 @@ import pandas as pd
 import streamlit as st
 
 from data import PROJECT
+from observed_month_comparison import render_observed_months
 
 MANIFEST = "year_close_manifest.json"
 FINDINGS = "findings_2025_2026.md"
@@ -119,6 +120,7 @@ def monthly_negative_prices(monthly, show_chart):
 
 def render_annual_comparison(show_chart):
     st.header("2026 vs 2025")
+    render_observed_months(show_chart)
     comparison, errors = available_annual(PROJECT / "data/local")
     if errors:
         st.warning("An annual release could not be verified. " + errors[0])

@@ -245,6 +245,7 @@ def check_cloud(fixture_bi, year_close_root=None, quarter_root=None):
         annual.query_params["section"] = "2026 vs 2025"
         annual.run()
         check_annual_view(annual)
+        check_observed_view(annual)
     finally:
         if module.render_price_explorer is stale_view:
             module.render_price_explorer = original
@@ -284,8 +285,33 @@ def check_annual_view(app):
     findings = "\n".join(item.value for item in app.markdown)
     assert "| Negative-price hours, hourly series | 51 | 42 |" in findings
     assert "Battery operating uplift" in findings and "PPA parity versus spot" in findings
-    charts = app.get("vega_lite_chart")
+    charts = [chart for chart in app.get("vega_lite_chart") if "market_month" in chart.proto.spec]
     assert len(charts) == 1 and "negative_hours" in charts[0].proto.spec
+
+
+def check_observed_view(app):
+    public = ROOT / "data/demo/observed/2026-vs-2025"
+    assert {file.relative_to(public).as_posix() for file in public.rglob("*") if file.is_file()} == {"monthly_summary.json"}
+    snapshot = load(public / "monthly_summary.json")
+    assert set(snapshot) == {"data_status", "bidding_zone", "time_zone", "through", "rows", "recovery_note"}
+    assert snapshot["data_status"] == "historical" and snapshot["through"] == "2026-11-30"
+    columns = ("month_order", "month", "expected_hours", "direct_2025", "negative_2025",
+               "direct_2026", "recovered_2026", "verified_2026", "negative_2026", "negative_delta")
+    expected = [
+        (1, "January", 744, 744, 14, 744, 0, 744, 2, -12),
+        (2, "February", 672, 672, 0, 672, 0, 672, 7, 7),
+        (3, "March", 743, 743, 30, 743, 0, 743, 33, 3),
+        (11, "November", 720, 720, 0, 696, 24, 720, 0, 0),
+    ]
+    assert len(snapshot["rows"]) == 4 and all(set(row) == set(columns) for row in snapshot["rows"])
+    assert [tuple(row[key] for key in columns) for row in snapshot["rows"]] == expected
+    assert any("Observed SMARD prices" in title.value for title in app.subheader)
+    assert len(app.dataframe) == 1
+    assert list(app.dataframe[0].value.itertuples(index=False, name=None)) == [row[1:] for row in expected]
+    assert any("24 hours recovered" in notice.value and snapshot["recovery_note"] in notice.value for notice in app.info)
+    charts = [chart for chart in app.get("vega_lite_chart") if "market_month" not in chart.proto.spec]
+    assert len(charts) == 1 and "negative_hours" in charts[0].proto.spec
+    print("Cloud historical SMARD block verified: four aggregate rows only and 24 hours recovered through Fraunhofer.")
 
 
 def check_cloud_annual(public, built):

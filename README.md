@@ -16,9 +16,9 @@ In the 2024–2025 historical replay, battery dispatch increased operating cash 
 
 ## Live demo
 
-[Open the live Streamlit demo](https://bavaria-energy-analytics.streamlit.app/) at **Project findings**. It presents historical aggregate findings and their sources. The seven interactive sections use synthetic market, solar irradiance, capacity, Redispatch and financial values. All eight sections are available without signing in. The map uses official names and boundaries for the 96 Bavarian districts and independent cities (1 January 2025). © BKG (2026) dl-de/by-2-0. Bavaria extract with selected attributes. [BKG attribution](https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_vg_nuts.pdf) · [Licence](https://www.govdata.de/dl-de/by-2-0)
+[Open the live Streamlit demo](https://bavaria-energy-analytics.streamlit.app/) at **Project findings**. It presents historical aggregate findings and their sources. The interactive sections use synthetic market, solar irradiance, capacity, Redispatch and financial values. The annual page also shows four months of historical market aggregates. All eight sections are available without signing in. The map uses official names and boundaries for the 96 Bavarian districts and independent cities (1 January 2025). © BKG (2026) dl-de/by-2-0. Bavaria extract with selected attributes. [BKG attribution](https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_vg_nuts.pdf) · [Licence](https://www.govdata.de/dl-de/by-2-0)
 
-[2026 vs 2025](https://bavaria-energy-analytics.streamlit.app/?section=2026+vs+2025) shows the synthetic full-year findings for electricity prices, Forchheim irradiance, battery storage and procurement. The monthly chart compares hours with negative day-ahead prices across 24 matched month-and-year totals. Each year has 8,760 priced hourly intervals.
+[2026 vs 2025](https://bavaria-energy-analytics.streamlit.app/?section=2026+vs+2025) shows observed SMARD monthly totals and data coverage for January, February, March and November. The same page includes a labelled synthetic full-year example for electricity prices, Forchheim irradiance, battery storage and procurement.
 
 [Day & week prices](https://bavaria-energy-analytics.streamlit.app/?section=Day+%26+week+prices) uses synthetic DE–LU data through 31 December 2026. Choose Day for price quartiles, Week for price ranges or Heatmap for a month of negative-price patterns by delivery day and local hour. The hourly view starts in January 2025 and the native-style 15-minute view on 1 October 2025. The district picker provides local capacity context. Bavaria shares the DE–LU day-ahead price for each delivery interval. The Forchheim household PV example compares exporting surplus with storing it for later use based on the rates and battery efficiency you enter.
 
@@ -44,6 +44,17 @@ These results use historical DE–LU day-ahead prices through 30 November 2026. 
 January–November 2026 had **109 fewer hours with negative hourly prices** than the same months of 2025. From noon to 18:00 local time, 17.47% of hours in 2026 were negative, around three times the overall share. The hourly series averages four quarter-hour prices after the 1 October 2025 market change. The native comparison measures every quarter-hour separately. [SMARD on the 15-minute market change](https://www.smard.de/en/15-minute-wholesale-prices-available-218078)
 
 The January–November 2026 audit covered all 8,016 hourly values and 32,064 native quarter-hour values. The direct SMARD export lacked the 96 prices for 21 November. The audit recovered them from the SMARD series archived by Fraunhofer Energy-Charts after an exact match on 192 neighbouring intervals. [SMARD market data](https://www.smard.de/en/downloadcenter/download-market-data) · [Fraunhofer Energy-Charts API](https://api.energy-charts.info/)
+
+### Observed comparison for four months
+
+| Month | Expected hours per year | Direct prices 2025 | Negative hours 2025 | Direct prices 2026 | Recovered hours 2026 | Verified hours 2026 | Negative hours 2026 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| January | 744 | 744 | 14 | 744 | 0 | 744 | 2 |
+| February | 672 | 672 | 0 | 672 | 0 | 672 | 7 |
+| March | 743 | 743 | 30 | 743 | 0 | 743 | 33 |
+| November | 720 | 720 | 0 | 696 | 24 | 720 | 0 |
+
+The direct export lacked **24 hours on 21 November 2026**. The SMARD series archived by Fraunhofer Energy-Charts supplied all 96 quarter-hour prices and each was positive. The 192 overlapping quarter-hour prices on 20 and 22 November agreed with the direct export. [Bundesnetzagentur | SMARD.de](https://www.smard.de/en/downloadcenter/download-market-data/) · [Fraunhofer Energy-Charts](https://api.energy-charts.info/)
 
 ### Historical solar overlap near Forchheim
 
