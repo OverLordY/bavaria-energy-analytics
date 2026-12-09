@@ -1,16 +1,16 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
-  "name": "48065f9edd9152d18774",
+  "name": "1a1e2fe0b2a25c4cb04b",
   "position": {
     "x": 24,
-    "y": 116,
+    "y": 166,
     "width": 1312,
-    "height": 44,
-    "z": 3,
-    "tabOrder": 3
+    "height": 54,
+    "z": 4,
+    "tabOrder": 4
   },
   "visual": {
-    "visualType": "textbox",
+    "visualType": "card",
     "visualContainerObjects": {
       "background": [
         {
@@ -18,7 +18,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
                 }
               }
             },
@@ -49,7 +49,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
                 }
               }
             },
@@ -75,25 +75,52 @@
         }
       ]
     },
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Annual release"
+                    }
+                  },
+                  "Property": "Findings"
+                }
+              },
+              "queryRef": "Annual release.Findings",
+              "nativeQueryRef": "Findings"
+            }
+          ]
+        }
+      }
+    },
     "objects": {
-      "general": [
+      "labels": [
         {
           "properties": {
-            "paragraphs": [
-              {
-                "textRuns": [
-                  {
-                    "value": "Negative-price time changed from 51 to 42 hours (-9 h). Mean day-ahead price moved from €87.34 to €89.34/MWh.",
-                    "textStyle": {
-                      "fontFamily": "Segoe UI",
-                      "fontSize": "17px",
-                      "color": "#12312C"
-                    }
-                  }
-                ],
-                "horizontalTextAlignment": "left"
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "13D"
+                }
               }
-            ]
+            }
+          }
+        }
+      ],
+      "categoryLabels": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
           }
         }
       ]

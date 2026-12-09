@@ -3,11 +3,11 @@
   "name": "d250beac651454e1a520",
   "position": {
     "x": 24,
-    "y": 166,
+    "y": 231,
     "width": 1312,
-    "height": 267,
-    "z": 4,
-    "tabOrder": 4
+    "height": 236,
+    "z": 6,
+    "tabOrder": 6
   },
   "visual": {
     "visualType": "clusteredColumnChart",
@@ -125,7 +125,14 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'A zero-height bar represents 0 negative-price hours. The release verifies every delivery hour.'"
                 }
               }
             }
@@ -142,13 +149,13 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Annual negative price months"
+                      "Entity": "Annual release"
                     }
                   },
                   "Property": "Month"
                 }
               },
-              "queryRef": "Annual negative price months.Month",
+              "queryRef": "Annual release.Month",
               "nativeQueryRef": "Month"
             }
           ]
@@ -160,13 +167,13 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Annual negative price months"
+                      "Entity": "Annual release"
                     }
                   },
                   "Property": "Delivery year"
                 }
               },
-              "queryRef": "Annual negative price months.Delivery year",
+              "queryRef": "Annual release.Delivery year",
               "nativeQueryRef": "Delivery year"
             }
           ]
@@ -178,13 +185,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Annual negative price months"
+                      "Entity": "Annual release"
                     }
                   },
                   "Property": "Negative-price hours"
                 }
               },
-              "queryRef": "Annual negative price months.Negative-price hours",
+              "queryRef": "Annual release.Negative-price hours",
               "nativeQueryRef": "Negative-price hours"
             }
           ]
@@ -196,13 +203,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Annual negative price months"
+                      "Entity": "Annual release"
                     }
                   },
                   "Property": "Priced delivery hours"
                 }
               },
-              "queryRef": "Annual negative price months.Priced delivery hours",
+              "queryRef": "Annual release.Priced delivery hours",
               "nativeQueryRef": "Priced delivery hours"
             }
           ]
@@ -215,7 +222,7 @@
               "Column": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "Annual negative price months"
+                    "Entity": "Annual release"
                   }
                 },
                 "Property": "Month"

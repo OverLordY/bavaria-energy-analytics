@@ -64,17 +64,20 @@ def load_annual(root, manifest):
     return checked_text(root, FINDINGS, hashes), monthly
 
 
-def available_annual(local):
+def select_annual(local, *, annual_root=None, release_roots=(), data_status=None):
     roots = ("year-close", "year-close-automation-rehearsal", "year-close-rehearsal")
-    explicit = os.environ.get("BAVARIA_ANNUAL_ROOT")
-    paths = [Path(explicit).resolve() / MANIFEST] if explicit else sorted({
-        path for parent in roots for path in (local / parent).glob(f"*/{MANIFEST}")
-    })
+    parents = set(release_roots)
+    if local is not None:
+        parents.update(local / parent for parent in roots)
+    paths = ([Path(annual_root).resolve() / MANIFEST] if annual_root else
+             sorted({path for parent in parents for path in parent.glob(f"*/{MANIFEST}")}))
     candidates, errors = [], []
     for path in paths:
         try:
             manifest = json.loads(path.read_text(encoding="utf-8-sig"))
             status, version = manifest["data_status"], manifest["release"]
+            if data_status and status != data_status:
+                continue
             scope = manifest.get("release_scope", "full")
             rank = RELEASE_PRIORITY[status, scope]
             released = date.fromisoformat(version)
@@ -85,10 +88,15 @@ def available_annual(local):
             errors.append(f"{path.parent.name}: {error}")
     for _, _, path, manifest in sorted(candidates, key=lambda row: row[:3], reverse=True):
         try:
-            return (manifest, *load_annual(path.parent, manifest)), errors
+            return (path.parent, manifest, *load_annual(path.parent, manifest)), errors
         except (OSError, KeyError, TypeError, ValueError) as error:
             errors.append(f"{path.parent.name}: {error}")
     return None, errors
+
+
+def available_annual(local):
+    selected, errors = select_annual(local, annual_root=os.environ.get("BAVARIA_ANNUAL_ROOT"))
+    return (selected[1:] if selected else None), errors
 
 
 def monthly_negative_prices(monthly, show_chart):

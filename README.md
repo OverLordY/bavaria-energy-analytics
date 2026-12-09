@@ -130,13 +130,15 @@ Open [Bavaria.pbip](powerbi/Bavaria.pbip). Set its DataFolder parameter to the a
 
 On **2026 vs 2025**, compare 16 annual metrics for prices, solar, storage and procurement, then inspect negative-price hours for each month in both years. The 24 chart points and both years’ priced-hour counts come from the same verified synthetic release as the [Streamlit annual comparison](https://bavaria-energy-analytics.streamlit.app/?section=2026+vs+2025). The demo shows 51 negative-price hours in 2025 and 42 in 2026. Each year has 8,760 priced hourly intervals.
 
-The annual tables are embedded in the Power BI model. The first **Refresh** loads them with the rest of the report. To regenerate the page and its synthetic tables from the committed annual release, run:
+The report uses its embedded synthetic release by default. After year close, `scripts/run_year_close_2026.py` prepares the same verified release used by local Streamlit. In Power Query, set `AnnualComparisonFolder` once to the absolute path of `data/local/powerbi-annual/2026-vs-2025`. After `power_bi` is **ready**, run **Home → Refresh** to load the prepared release. If a month has a zero-height bar, it has zero negative-price hours. All priced hours are checked during release validation. [Annual refresh guide](docs/YEAR_CLOSE_2026_UK.md#річні-висновки-в-power-bi)
+
+To regenerate the report with its embedded synthetic release, run:
 
 ```text
 uv run --locked --extra demo python -X utf8 ingestion/add_power_bi_annual.py
 ```
 
-GitHub Actions regenerates the page on Windows and Ubuntu and checks that the version in the repository matches.
+GitHub Actions checks the synthetic annual refresh on Windows and Ubuntu, including the snapshot, source checksums, monthly coverage and repeatability. It also regenerates the embedded demo and checks that it matches the committed report.
 
 ## Model lineage
 

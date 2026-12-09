@@ -1063,15 +1063,23 @@
         ]
       },
       {
-        "name": "Annual comparison",
-        "lineageTag": "a3a29e2b-2d99-5ba2-ab59-25bd6615b3e9",
+        "name": "Annual release",
+        "lineageTag": "b54dd396-cc1a-5cf1-9ec1-364574c7510d",
         "columns": [
+          {
+            "name": "Row type",
+            "sourceColumn": "row_type",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "lineageTag": "a9577746-88d5-5f59-8568-3b8a7a6a6568",
+            "isHidden": true
+          },
           {
             "name": "Metric order",
             "sourceColumn": "metric_order",
             "dataType": "int64",
             "summarizeBy": "none",
-            "lineageTag": "371e405e-beaa-5b61-a772-f305c60c6f5d",
+            "lineageTag": "f5ef7231-1601-524b-bb70-702a65c7bd27",
             "isHidden": true
           },
           {
@@ -1079,70 +1087,31 @@
             "sourceColumn": "metric",
             "dataType": "string",
             "summarizeBy": "none",
-            "lineageTag": "cf90b3f8-389c-5db6-8295-e16d16e32b45",
+            "lineageTag": "40cab7d7-442b-5323-b8ee-028d341e12d9",
             "sortByColumn": "Metric order"
           },
           {
-            "name": "2025",
+            "name": "2025 input",
             "sourceColumn": "value_2025",
             "dataType": "double",
             "summarizeBy": "none",
-            "lineageTag": "26e2e50b-0329-5de5-b098-89a6f3d9ff41",
-            "formatString": "#,0.##"
+            "lineageTag": "b7b5f538-e6de-52e3-a3fd-b2097d59a302",
+            "isHidden": true
           },
           {
-            "name": "2026",
+            "name": "2026 input",
             "sourceColumn": "value_2026",
             "dataType": "double",
             "summarizeBy": "none",
-            "lineageTag": "aa29fc91-a6b7-5e96-a24b-90c720c3a57b",
-            "formatString": "#,0.##"
-          }
-        ],
-        "partitions": [
-          {
-            "name": "Annual comparison",
-            "mode": "import",
-            "source": {
-              "type": "m",
-              "expression": [
-                "let",
-                "    Source = #table({\"metric_order\", \"metric\", \"value_2025\", \"value_2026\"}, {",
-                "        {1, \"Mean day-ahead price, €/MWh\", 87.34, 89.34},",
-                "        {2, \"German PV capture-price proxy, €/MWh\", 53.99, 55.99},",
-                "        {3, \"Negative-price hours, hourly series\", 51, 42},",
-                "        {4, \"Negative-price hours with Forchheim irradiance ≥ 300 W/m²\", 42, 36},",
-                "        {5, \"Mean German residual load, GW\", 24.83, 24.83},",
-                "        {6, \"Battery operating uplift, €/year\", 67413, 59473},",
-                "        {7, \"Battery change after capital recovery, €/year\", -166246, -174186},",
-                "        {8, \"Break-even incremental battery CAPEX, €\", 577022, 509055},",
-                "        {9, \"PPA parity versus spot, €/MWh\", 87.34, 89.34},",
-                "        {10, \"PPA parity versus flexible spot, €/MWh\", 80.76, 82.74},",
-                "        {11, \"Spot average cost, €/MWh\", 87.19, 89.17},",
-                "        {12, \"Spot P95 daily cost, €/day\", 6345, 6473},",
-                "        {13, \"Fixed PPA + spot average cost, €/MWh\", 86.24, 87.42},",
-                "        {14, \"Fixed PPA + spot P95 daily cost, €/day\", 5998, 6078},",
-                "        {15, \"Spot + flexibility average cost, €/MWh\", 84.53, 86.50},",
-                "        {16, \"Spot + flexibility P95 daily cost, €/day\", 6129, 6257}",
-                "    }),",
-                "    Typed = Table.TransformColumnTypes(Source, {{\"metric_order\", Int64.Type}, {\"metric\", type text}, {\"value_2025\", type number}, {\"value_2026\", type number}}, \"en-US\")",
-                "in",
-                "    Typed"
-              ]
-            }
-          }
-        ]
-      },
-      {
-        "name": "Annual negative price months",
-        "lineageTag": "13b385d6-35f3-558a-9f3e-8f70dd25ba7a",
-        "columns": [
+            "lineageTag": "e21c7d07-c972-5521-b747-9d0e5030c7e4",
+            "isHidden": true
+          },
           {
             "name": "Month order",
             "sourceColumn": "month_order",
             "dataType": "int64",
             "summarizeBy": "none",
-            "lineageTag": "fb1def16-7dc0-5fb5-8f7b-15ece58fab20",
+            "lineageTag": "5568b85d-321a-560a-ba4f-b2374b1c0788",
             "isHidden": true
           },
           {
@@ -1150,7 +1119,7 @@
             "sourceColumn": "month",
             "dataType": "string",
             "summarizeBy": "none",
-            "lineageTag": "34c9be6b-f68a-5ee0-b604-c604da2e5c53",
+            "lineageTag": "3f51e2a1-2a24-59d9-bebd-b741aa8b74f4",
             "sortByColumn": "Month order"
           },
           {
@@ -1158,14 +1127,14 @@
             "sourceColumn": "year",
             "dataType": "string",
             "summarizeBy": "none",
-            "lineageTag": "42269dfd-7c36-5cea-bb1e-2d4f5f6a95b5"
+            "lineageTag": "45157004-5c43-58e8-a899-b0e6a530bb0c"
           },
           {
             "name": "Negative hours input",
             "sourceColumn": "negative_hours",
             "dataType": "int64",
             "summarizeBy": "none",
-            "lineageTag": "bc5663df-5df3-5ed4-8da1-a5441f58b6c2",
+            "lineageTag": "9453e000-987a-5efa-bd48-dbe05b5e11ab",
             "isHidden": true
           },
           {
@@ -1173,63 +1142,91 @@
             "sourceColumn": "priced_hours",
             "dataType": "int64",
             "summarizeBy": "none",
-            "lineageTag": "465f93bf-24db-51cb-ad74-e75850f1c1db",
+            "lineageTag": "6265658e-d06b-5343-8740-17ed70fc6700",
             "isHidden": true
+          },
+          {
+            "name": "Release label input",
+            "sourceColumn": "release_label",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "lineageTag": "2cc98598-40ea-5622-82d7-02f8da6801e4",
+            "isHidden": true
+          },
+          {
+            "name": "Findings input",
+            "sourceColumn": "findings",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "lineageTag": "b384465f-ecb3-555f-8168-39a8d07ab647",
+            "isHidden": true
+          },
+          {
+            "name": "Coverage input",
+            "sourceColumn": "coverage_note",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "lineageTag": "d95c953c-fc64-5116-aa92-f7f2391ec075",
+            "isHidden": true
+          }
+        ],
+        "measures": [
+          {
+            "name": "2025",
+            "expression": "CALCULATE(IF(HASONEVALUE('Annual release'[Metric]), MAX('Annual release'[2025 input])), REMOVEFILTERS('Annual release'[Month], 'Annual release'[Month order], 'Annual release'[Delivery year]))",
+            "lineageTag": "f051ec6e-bbdf-5bdc-9fcd-59eba835e2c9",
+            "formatString": "#,0.##"
+          },
+          {
+            "name": "2026",
+            "expression": "CALCULATE(IF(HASONEVALUE('Annual release'[Metric]), MAX('Annual release'[2026 input])), REMOVEFILTERS('Annual release'[Month], 'Annual release'[Month order], 'Annual release'[Delivery year]))",
+            "lineageTag": "afdc0f60-137b-559c-99e6-1a53f7475a49",
+            "formatString": "#,0.##"
+          },
+          {
+            "name": "Negative-price hours",
+            "expression": "CALCULATE(SUM('Annual release'[Negative hours input]), REMOVEFILTERS('Annual release'[Metric], 'Annual release'[Metric order]))",
+            "lineageTag": "5ec5f161-9478-5b57-91be-c60d657211ed",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Priced delivery hours",
+            "expression": "CALCULATE(SUM('Annual release'[Priced hours input]), REMOVEFILTERS('Annual release'[Metric], 'Annual release'[Metric order]))",
+            "lineageTag": "d4f3dd62-ee58-5a9e-9a62-29574bdbd99b",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Release",
+            "expression": "CALCULATE(SELECTEDVALUE('Annual release'[Release label input]), REMOVEFILTERS('Annual release'), 'Annual release'[Row type] = \"release\")",
+            "lineageTag": "9fb79d64-c53c-5c52-ba4c-eb8018b8e186"
+          },
+          {
+            "name": "Findings",
+            "expression": "CALCULATE(SELECTEDVALUE('Annual release'[Findings input]), REMOVEFILTERS('Annual release'), 'Annual release'[Row type] = \"release\")",
+            "lineageTag": "c430cf53-ecd9-5876-9e01-6e78d1a9835e"
+          },
+          {
+            "name": "Coverage",
+            "expression": "CALCULATE(SELECTEDVALUE('Annual release'[Coverage input]), REMOVEFILTERS('Annual release'), 'Annual release'[Row type] = \"release\")",
+            "lineageTag": "b90ec237-6d52-5f9d-95b9-7507ddfe6cc5"
           }
         ],
         "partitions": [
           {
-            "name": "Annual negative price months",
+            "name": "Annual release",
             "mode": "import",
             "source": {
               "type": "m",
               "expression": [
                 "let",
-                "    Source = #table({\"month_order\", \"month\", \"year\", \"negative_hours\", \"priced_hours\"}, {",
-                "        {1, \"Jan\", \"2025\", 3, 744},",
-                "        {2, \"Feb\", \"2025\", 0, 672},",
-                "        {3, \"Mar\", \"2025\", 6, 743},",
-                "        {4, \"Apr\", \"2025\", 6, 720},",
-                "        {5, \"May\", \"2025\", 6, 744},",
-                "        {6, \"Jun\", \"2025\", 6, 720},",
-                "        {7, \"Jul\", \"2025\", 6, 744},",
-                "        {8, \"Aug\", \"2025\", 9, 744},",
-                "        {9, \"Sep\", \"2025\", 3, 720},",
-                "        {10, \"Oct\", \"2025\", 3, 745},",
-                "        {11, \"Nov\", \"2025\", 0, 720},",
-                "        {12, \"Dec\", \"2025\", 3, 744},",
-                "        {1, \"Jan\", \"2026\", 0, 744},",
-                "        {2, \"Feb\", \"2026\", 0, 672},",
-                "        {3, \"Mar\", \"2026\", 0, 743},",
-                "        {4, \"Apr\", \"2026\", 6, 720},",
-                "        {5, \"May\", \"2026\", 9, 744},",
-                "        {6, \"Jun\", \"2026\", 6, 720},",
-                "        {7, \"Jul\", \"2026\", 6, 744},",
-                "        {8, \"Aug\", \"2026\", 6, 744},",
-                "        {9, \"Sep\", \"2026\", 3, 720},",
-                "        {10, \"Oct\", \"2026\", 3, 745},",
-                "        {11, \"Nov\", \"2026\", 0, 720},",
-                "        {12, \"Dec\", \"2026\", 3, 744}",
-                "    }),",
-                "    Typed = Table.TransformColumnTypes(Source, {{\"month_order\", Int64.Type}, {\"month\", type text}, {\"year\", type text}, {\"negative_hours\", Int64.Type}, {\"priced_hours\", Int64.Type}}, \"en-US\")",
+                "    Source = if AnnualComparisonFolder = null or AnnualComparisonFolder = \"\" then Json.Document(\"{\"\"release\"\":\"\"2027-01-04\"\",\"\"data_status\"\":\"\"synthetic\"\",\"\"release_scope\"\":\"\"full\"\",\"\"delivery_through\"\":\"\"2026-12-31\"\",\"\"streamlit_source_sha256\"\":{\"\"findings_2025_2026.md\"\":\"\"fdf90d59c88f6915d9619c04c02ae0156b8a3b0be213948e65739ce52c43f8be\"\",\"\"history/quality_summary.json\"\":\"\"7e238368adfbe6151b9a62f498ded8996b7fca84c02f1bcf8cc6c3e38d8bd0b4\"\",\"\"bi/2027-01-04/bi_manifest.json\"\":\"\"7f4618bd7d8553ff337caf774e2dca0ef31f4ddf11e055237f79c9969d3e630e\"\"},\"\"rows\"\":[{\"\"row_type\"\":\"\"release\"\",\"\"release_label\"\":\"\"Synthetic demonstration · release 2027-01-04\"\",\"\"findings\"\":\"\"Negative-price hours moved from 51 to 42 (-9 h). Mean day-ahead price moved from €87.34 to €89.34/MWh.\"\",\"\"coverage_note\"\":\"\"Matched Bavarian PV curtailment from January through July was 70.00 GWh in 2025 and 77.20 GWh in 2026. SMARD coverage in this release ends in 2026-07.\"\"},{\"\"row_type\"\":\"\"metric\"\",\"\"metric_order\"\":1,\"\"metric\"\":\"\"Mean day-ahead price, €/MWh\"\",\"\"value_2025\"\":87.34,\"\"value_2026\"\":89.34},{\"\"row_type\"\":\"\"metric\"\",\"\"metric_order\"\":2,\"\"metric\"\":\"\"German PV capture-price proxy, €/MWh\"\",\"\"value_2025\"\":53.99,\"\"value_2026\"\":55.99},{\"\"row_type\"\":\"\"metric\"\",\"\"metric_order\"\":3,\"\"metric\"\":\"\"Negative-price hours, hourly series\"\",\"\"value_2025\"\":51.0,\"\"value_2026\"\":42.0},{\"\"row_type\"\":\"\"metric\"\",\"\"metric_order\"\":4,\"\"metric\"\":\"\"Negative-price hours with Forchheim irradiance ≥ 300 W/m²\"\",\"\"value_2025\"\":42.0,\"\"value_2026\"\":36.0},{\"\"row_type\"\":\"\"metric\"\",\"\"metric_order\"\":5,\"\"metric\"\":\"\"Mean German residual load, GW\"\",\"\"value_2025\"\":24.83,\"\"value_2026\"\":24.83},{\"\"row_type\"\":\"\"metric\"\",\"\"metric_order\"\":6,\"\"metric\"\":\"\"Battery operating uplift, €/year\"\",\"\"value_2025\"\":67413.0,\"\"value_2026\"\":59473.0},{\"\"row_type\"\":\"\"metric\"\",\"\"metric_order\"\":7,\"\"metric\"\":\"\"Battery change after capital recovery, €/year\"\",\"\"value_2025\"\":-166246.0,\"\"value_2026\"\":-174186.0},{\"\"row_type\"\":\"\"metric\"\",\"\"metric_order\"\":8,\"\"metric\"\":\"\"Break-even incremental battery CAPEX, €\"\",\"\"value_2025\"\":577022.0,\"\"value_2026\"\":509055.0},{\"\"row_type\"\":\"\"metric\"\",\"\"metric_order\"\":9,\"\"metric\"\":\"\"PPA parity versus spot, €/MWh\"\",\"\"value_2025\"\":87.34,\"\"value_2026\"\":89.34},{\"\"row_type\"\":\"\"metric\"\",\"\"metric_order\"\":10,\"\"metric\"\":\"\"PPA parity versus flexible spot, €/MWh\"\",\"\"value_2025\"\":80.76,\"\"value_2026\"\":82.74},{\"\"row_type\"\":\"\"metric\"\",\"\"metric_order\"\":11,\"\"metric\"\":\"\"Spot average cost, €/MWh\"\",\"\"value_2025\"\":87.19,\"\"value_2026\"\":89.17},{\"\"row_type\"\":\"\"metric\"\",\"\"metric_order\"\":12,\"\"metric\"\":\"\"Spot P95 daily cost, €/day\"\",\"\"value_2025\"\":6345.0,\"\"value_2026\"\":6473.0},{\"\"row_type\"\":\"\"metric\"\",\"\"metric_order\"\":13,\"\"metric\"\":\"\"Fixed PPA + spot average cost, €/MWh\"\",\"\"value_2025\"\":86.24,\"\"value_2026\"\":87.42},{\"\"row_type\"\":\"\"metric\"\",\"\"metric_order\"\":14,\"\"metric\"\":\"\"Fixed PPA + spot P95 daily cost, €/day\"\",\"\"value_2025\"\":5998.0,\"\"value_2026\"\":6078.0},{\"\"row_type\"\":\"\"metric\"\",\"\"metric_order\"\":15,\"\"metric\"\":\"\"Spot + flexibility average cost, €/MWh\"\",\"\"value_2025\"\":84.53,\"\"value_2026\"\":86.5},{\"\"row_type\"\":\"\"metric\"\",\"\"metric_order\"\":16,\"\"metric\"\":\"\"Spot + flexibility P95 daily cost, €/day\"\",\"\"value_2025\"\":6129.0,\"\"value_2026\"\":6257.0},{\"\"row_type\"\":\"\"month\"\",\"\"month_order\"\":1,\"\"month\"\":\"\"Jan\"\",\"\"year\"\":\"\"2025\"\",\"\"negative_hours\"\":3,\"\"priced_hours\"\":744},{\"\"row_type\"\":\"\"month\"\",\"\"month_order\"\":2,\"\"month\"\":\"\"Feb\"\",\"\"year\"\":\"\"2025\"\",\"\"negative_hours\"\":0,\"\"priced_hours\"\":672},{\"\"row_type\"\":\"\"month\"\",\"\"month_order\"\":3,\"\"month\"\":\"\"Mar\"\",\"\"year\"\":\"\"2025\"\",\"\"negative_hours\"\":6,\"\"priced_hours\"\":743},{\"\"row_type\"\":\"\"month\"\",\"\"month_order\"\":4,\"\"month\"\":\"\"Apr\"\",\"\"year\"\":\"\"2025\"\",\"\"negative_hours\"\":6,\"\"priced_hours\"\":720},{\"\"row_type\"\":\"\"month\"\",\"\"month_order\"\":5,\"\"month\"\":\"\"May\"\",\"\"year\"\":\"\"2025\"\",\"\"negative_hours\"\":6,\"\"priced_hours\"\":744},{\"\"row_type\"\":\"\"month\"\",\"\"month_order\"\":6,\"\"month\"\":\"\"Jun\"\",\"\"year\"\":\"\"2025\"\",\"\"negative_hours\"\":6,\"\"priced_hours\"\":720},{\"\"row_type\"\":\"\"month\"\",\"\"month_order\"\":7,\"\"month\"\":\"\"Jul\"\",\"\"year\"\":\"\"2025\"\",\"\"negative_hours\"\":6,\"\"priced_hours\"\":744},{\"\"row_type\"\":\"\"month\"\",\"\"month_order\"\":8,\"\"month\"\":\"\"Aug\"\",\"\"year\"\":\"\"2025\"\",\"\"negative_hours\"\":9,\"\"priced_hours\"\":744},{\"\"row_type\"\":\"\"month\"\",\"\"month_order\"\":9,\"\"month\"\":\"\"Sep\"\",\"\"year\"\":\"\"2025\"\",\"\"negative_hours\"\":3,\"\"priced_hours\"\":720},{\"\"row_type\"\":\"\"month\"\",\"\"month_order\"\":10,\"\"month\"\":\"\"Oct\"\",\"\"year\"\":\"\"2025\"\",\"\"negative_hours\"\":3,\"\"priced_hours\"\":745},{\"\"row_type\"\":\"\"month\"\",\"\"month_order\"\":11,\"\"month\"\":\"\"Nov\"\",\"\"year\"\":\"\"2025\"\",\"\"negative_hours\"\":0,\"\"priced_hours\"\":720},{\"\"row_type\"\":\"\"month\"\",\"\"month_order\"\":12,\"\"month\"\":\"\"Dec\"\",\"\"year\"\":\"\"2025\"\",\"\"negative_hours\"\":3,\"\"priced_hours\"\":744},{\"\"row_type\"\":\"\"month\"\",\"\"month_order\"\":1,\"\"month\"\":\"\"Jan\"\",\"\"year\"\":\"\"2026\"\",\"\"negative_hours\"\":0,\"\"priced_hours\"\":744},{\"\"row_type\"\":\"\"month\"\",\"\"month_order\"\":2,\"\"month\"\":\"\"Feb\"\",\"\"year\"\":\"\"2026\"\",\"\"negative_hours\"\":0,\"\"priced_hours\"\":672},{\"\"row_type\"\":\"\"month\"\",\"\"month_order\"\":3,\"\"month\"\":\"\"Mar\"\",\"\"year\"\":\"\"2026\"\",\"\"negative_hours\"\":0,\"\"priced_hours\"\":743},{\"\"row_type\"\":\"\"month\"\",\"\"month_order\"\":4,\"\"month\"\":\"\"Apr\"\",\"\"year\"\":\"\"2026\"\",\"\"negative_hours\"\":6,\"\"priced_hours\"\":720},{\"\"row_type\"\":\"\"month\"\",\"\"month_order\"\":5,\"\"month\"\":\"\"May\"\",\"\"year\"\":\"\"2026\"\",\"\"negative_hours\"\":9,\"\"priced_hours\"\":744},{\"\"row_type\"\":\"\"month\"\",\"\"month_order\"\":6,\"\"month\"\":\"\"Jun\"\",\"\"year\"\":\"\"2026\"\",\"\"negative_hours\"\":6,\"\"priced_hours\"\":720},{\"\"row_type\"\":\"\"month\"\",\"\"month_order\"\":7,\"\"month\"\":\"\"Jul\"\",\"\"year\"\":\"\"2026\"\",\"\"negative_hours\"\":6,\"\"priced_hours\"\":744},{\"\"row_type\"\":\"\"month\"\",\"\"month_order\"\":8,\"\"month\"\":\"\"Aug\"\",\"\"year\"\":\"\"2026\"\",\"\"negative_hours\"\":6,\"\"priced_hours\"\":744},{\"\"row_type\"\":\"\"month\"\",\"\"month_order\"\":9,\"\"month\"\":\"\"Sep\"\",\"\"year\"\":\"\"2026\"\",\"\"negative_hours\"\":3,\"\"priced_hours\"\":720},{\"\"row_type\"\":\"\"month\"\",\"\"month_order\"\":10,\"\"month\"\":\"\"Oct\"\",\"\"year\"\":\"\"2026\"\",\"\"negative_hours\"\":3,\"\"priced_hours\"\":745},{\"\"row_type\"\":\"\"month\"\",\"\"month_order\"\":11,\"\"month\"\":\"\"Nov\"\",\"\"year\"\":\"\"2026\"\",\"\"negative_hours\"\":0,\"\"priced_hours\"\":720},{\"\"row_type\"\":\"\"month\"\",\"\"month_order\"\":12,\"\"month\"\":\"\"Dec\"\",\"\"year\"\":\"\"2026\"\",\"\"negative_hours\"\":3,\"\"priced_hours\"\":744}]}\")",
+                "             else Json.Document(File.Contents(AnnualComparisonFolder & \"\\annual_release.json\")),",
+                "    Rows = Table.FromRecords(Source[rows], {\"row_type\", \"metric_order\", \"metric\", \"value_2025\", \"value_2026\", \"month_order\", \"month\", \"year\", \"negative_hours\", \"priced_hours\", \"release_label\", \"findings\", \"coverage_note\"}, MissingField.UseNull),",
+                "    Typed = Table.TransformColumnTypes(Rows, {{\"row_type\", type text}, {\"metric_order\", Int64.Type}, {\"metric\", type text}, {\"value_2025\", type number}, {\"value_2026\", type number}, {\"month_order\", Int64.Type}, {\"month\", type text}, {\"year\", type text}, {\"negative_hours\", Int64.Type}, {\"priced_hours\", Int64.Type}, {\"release_label\", type text}, {\"findings\", type text}, {\"coverage_note\", type text}}, \"en-US\")",
                 "in",
                 "    Typed"
               ]
             }
-          }
-        ],
-        "measures": [
-          {
-            "name": "Negative-price hours",
-            "expression": "SUM('Annual negative price months'[Negative hours input])",
-            "formatString": "#,0",
-            "lineageTag": "d266c9ec-172e-52c4-8ed9-16f79c6b3845"
-          },
-          {
-            "name": "Priced delivery hours",
-            "expression": "SUM('Annual negative price months'[Priced hours input])",
-            "formatString": "#,0",
-            "lineageTag": "13068e20-7a46-5099-9779-02d5676db909"
           }
         ]
       }
@@ -1303,12 +1300,23 @@
             "value": "Text"
           }
         ]
+      },
+      {
+        "name": "AnnualComparisonFolder",
+        "kind": "m",
+        "expression": "null meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=false]",
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Text"
+          }
+        ]
       }
     ],
     "annotations": [
       {
         "name": "PBI_QueryOrder",
-        "value": "[\"DataFolder\", \"Months\", \"Districts\", \"Market hourly\", \"Market native 15m\", \"Installed capacity\", \"Capacity additions\", \"Netztransparenz\", \"SMARD Bavaria\", \"Battery economics\", \"Procurement\", \"SMARD Germany\"]"
+        "value": "[\"DataFolder\", \"Months\", \"Districts\", \"Market hourly\", \"Market native 15m\", \"Installed capacity\", \"Capacity additions\", \"Netztransparenz\", \"SMARD Bavaria\", \"Battery economics\", \"Procurement\", \"SMARD Germany\", \"AnnualComparisonFolder\", \"Annual release\"]"
       },
       {
         "name": "__PBI_TimeIntelligenceEnabled",

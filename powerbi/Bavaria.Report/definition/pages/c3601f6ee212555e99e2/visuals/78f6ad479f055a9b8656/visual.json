@@ -3,11 +3,11 @@
   "name": "78f6ad479f055a9b8656",
   "position": {
     "x": 24,
-    "y": 448,
+    "y": 476,
     "width": 1312,
-    "height": 442,
-    "z": 5,
-    "tabOrder": 5
+    "height": 403,
+    "z": 7,
+    "tabOrder": 7
   },
   "visual": {
     "visualType": "tableEx",
@@ -129,41 +129,41 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Annual comparison"
+                      "Entity": "Annual release"
                     }
                   },
                   "Property": "Metric"
                 }
               },
-              "queryRef": "Annual comparison.Metric",
+              "queryRef": "Annual release.Metric",
               "nativeQueryRef": "Metric"
             },
             {
               "field": {
-                "Column": {
+                "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Annual comparison"
+                      "Entity": "Annual release"
                     }
                   },
                   "Property": "2025"
                 }
               },
-              "queryRef": "Annual comparison.2025",
+              "queryRef": "Annual release.2025",
               "nativeQueryRef": "2025"
             },
             {
               "field": {
-                "Column": {
+                "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Annual comparison"
+                      "Entity": "Annual release"
                     }
                   },
                   "Property": "2026"
                 }
               },
-              "queryRef": "Annual comparison.2026",
+              "queryRef": "Annual release.2026",
               "nativeQueryRef": "2026"
             }
           ]
@@ -176,7 +176,7 @@
               "Column": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "Annual comparison"
+                    "Entity": "Annual release"
                   }
                 },
                 "Property": "Metric"
@@ -222,6 +222,19 @@
               "expr": {
                 "Literal": {
                   "Value": "12D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }

@@ -33,7 +33,7 @@ jobs:
         run: uv sync --locked --extra demo
       - name: Build all fixture marts
         run: uv run --locked --extra demo python -X utf8 scripts/build_fixture.py
-      - name: Rehearse the 2026 quarterly baseline and full annual release
+      - name: Rehearse the 2026 baseline, annual release and Power BI refresh
         run: uv run --locked --extra demo python -X utf8 scripts/check_year_close_schedule.py --output data/local/year-close-schedule-fixture
       - name: Rehearse all four 2027 quarter closes and a repeat
         run: uv run --locked --extra demo python -X utf8 scripts/check_quarterly_schedule.py --baseline data/local/year-close-schedule-fixture/2027-01-04-quarterly --output data/local/quarterly-schedule-fixture

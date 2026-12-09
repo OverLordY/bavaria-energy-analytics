@@ -10,6 +10,9 @@ import tempfile
 
 from update_year_close import BERLIN, CLOSE, ROOT, read_json, require, verify_release
 
+sys.path.insert(0, str(ROOT / "ingestion"))
+from add_power_bi_annual import DATA_FOLDER, SNAPSHOT, export_snapshot, select_annual
+
 LOCAL = ROOT / "data/local"
 
 
@@ -46,6 +49,23 @@ def checked(args, output, log, *, baseline=None, quarterly_only=False):
         return {**result, "status": "invalid_release", "detail": str(error)}
 
 
+def power_bi_snapshot(args, root):
+    status = "synthetic" if args.synthetic else "historical"
+    output = root / "powerbi" if args.synthetic else DATA_FOLDER
+    try:
+        # A rehearsal uses only its own releases and never replaces the live snapshot.
+        local = None if args.synthetic else LOCAL
+        selected, errors = select_annual(local, release_roots=(root,), data_status=status)
+        if selected is None:
+            return {"status": "waiting_for_release", "detail": errors[0] if errors else "No verified release"}
+        snapshot, changed = export_snapshot(selected, output)
+        return {"status": "ready", "release": selected[1]["release"], "scope": snapshot["release_scope"],
+                "data_status": snapshot["data_status"], "snapshot": str(output / SNAPSHOT),
+                "updated": changed}
+    except (OSError, ValueError, KeyError) as error:
+        return {"status": "retry_needed", "detail": str(error)}
+
+
 def reconcile(args):
     today = args.as_of or datetime.now(BERLIN).date()
     root = args.output_root.resolve()
@@ -55,20 +75,24 @@ def reconcile(args):
     baseline = root / f"{args.release}-quarterly"
     full = root / args.release
     if today < CLOSE:
-        market_result = annual_result = {"status": "open"}
+        market_result = annual_result = power_bi = {"status": "open"}
     else:
         market_result = checked(args, baseline, root / "quarterly-baseline.log", quarterly_only=True)
         annual_result = (checked(args, full, root / "annual-close.log", baseline=baseline)
                          if market_result["status"] == "ready" else {"status": "waiting_for_baseline"})
+        power_bi = power_bi_snapshot(args, root)
     status = {
         "data_status": "synthetic" if args.synthetic else "historical",
         "as_of": str(today), "time_zone": "Europe/Berlin",
         "quarterly_baseline": market_result, "annual_release": annual_result,
-        "complete": market_result["status"] == annual_result["status"] == "ready",
+        "power_bi": power_bi,
+        "complete": (market_result["status"] == annual_result["status"] == power_bi["status"] == "ready"
+                     and power_bi.get("scope") == "full" and power_bi["release"] >= args.release),
     }
-    status["changed"] = [section for section in ("quarterly_baseline", "annual_release")
+    status["changed"] = [section for section in ("quarterly_baseline", "annual_release", "power_bi")
                          if status[section]["status"] != "open"
-                         and status[section]["status"] != previous.get(section, {}).get("status")]
+                         and (status[section]["status"] != previous.get(section, {}).get("status")
+                              or (section == "power_bi" and power_bi.get("updated")))]
     payload = json.dumps(status, ensure_ascii=False, indent=2) + "\n"
     with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", newline="\n", dir=root, delete=False) as file:
         temporary = Path(file.name)
