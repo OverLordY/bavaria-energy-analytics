@@ -1061,6 +1061,177 @@
             "value": "Table"
           }
         ]
+      },
+      {
+        "name": "Annual comparison",
+        "lineageTag": "a3a29e2b-2d99-5ba2-ab59-25bd6615b3e9",
+        "columns": [
+          {
+            "name": "Metric order",
+            "sourceColumn": "metric_order",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "371e405e-beaa-5b61-a772-f305c60c6f5d",
+            "isHidden": true
+          },
+          {
+            "name": "Metric",
+            "sourceColumn": "metric",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "lineageTag": "cf90b3f8-389c-5db6-8295-e16d16e32b45",
+            "sortByColumn": "Metric order"
+          },
+          {
+            "name": "2025",
+            "sourceColumn": "value_2025",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "lineageTag": "26e2e50b-0329-5de5-b098-89a6f3d9ff41",
+            "formatString": "#,0.##"
+          },
+          {
+            "name": "2026",
+            "sourceColumn": "value_2026",
+            "dataType": "double",
+            "summarizeBy": "none",
+            "lineageTag": "aa29fc91-a6b7-5e96-a24b-90c720c3a57b",
+            "formatString": "#,0.##"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Annual comparison",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = #table({\"metric_order\", \"metric\", \"value_2025\", \"value_2026\"}, {",
+                "        {1, \"Mean day-ahead price, €/MWh\", 87.34, 89.34},",
+                "        {2, \"German PV capture-price proxy, €/MWh\", 53.99, 55.99},",
+                "        {3, \"Negative-price hours, hourly series\", 51, 42},",
+                "        {4, \"Negative-price hours with Forchheim irradiance ≥ 300 W/m²\", 42, 36},",
+                "        {5, \"Mean German residual load, GW\", 24.83, 24.83},",
+                "        {6, \"Battery operating uplift, €/year\", 67413, 59473},",
+                "        {7, \"Battery change after capital recovery, €/year\", -166246, -174186},",
+                "        {8, \"Break-even incremental battery CAPEX, €\", 577022, 509055},",
+                "        {9, \"PPA parity versus spot, €/MWh\", 87.34, 89.34},",
+                "        {10, \"PPA parity versus flexible spot, €/MWh\", 80.76, 82.74},",
+                "        {11, \"Spot average cost, €/MWh\", 87.19, 89.17},",
+                "        {12, \"Spot P95 daily cost, €/day\", 6345, 6473},",
+                "        {13, \"Fixed PPA + spot average cost, €/MWh\", 86.24, 87.42},",
+                "        {14, \"Fixed PPA + spot P95 daily cost, €/day\", 5998, 6078},",
+                "        {15, \"Spot + flexibility average cost, €/MWh\", 84.53, 86.50},",
+                "        {16, \"Spot + flexibility P95 daily cost, €/day\", 6129, 6257}",
+                "    }),",
+                "    Typed = Table.TransformColumnTypes(Source, {{\"metric_order\", Int64.Type}, {\"metric\", type text}, {\"value_2025\", type number}, {\"value_2026\", type number}}, \"en-US\")",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Annual negative price months",
+        "lineageTag": "13b385d6-35f3-558a-9f3e-8f70dd25ba7a",
+        "columns": [
+          {
+            "name": "Month order",
+            "sourceColumn": "month_order",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "fb1def16-7dc0-5fb5-8f7b-15ece58fab20",
+            "isHidden": true
+          },
+          {
+            "name": "Month",
+            "sourceColumn": "month",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "lineageTag": "34c9be6b-f68a-5ee0-b604-c604da2e5c53",
+            "sortByColumn": "Month order"
+          },
+          {
+            "name": "Delivery year",
+            "sourceColumn": "year",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "lineageTag": "42269dfd-7c36-5cea-bb1e-2d4f5f6a95b5"
+          },
+          {
+            "name": "Negative hours input",
+            "sourceColumn": "negative_hours",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "bc5663df-5df3-5ed4-8da1-a5441f58b6c2",
+            "isHidden": true
+          },
+          {
+            "name": "Priced hours input",
+            "sourceColumn": "priced_hours",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "465f93bf-24db-51cb-ad74-e75850f1c1db",
+            "isHidden": true
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Annual negative price months",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = #table({\"month_order\", \"month\", \"year\", \"negative_hours\", \"priced_hours\"}, {",
+                "        {1, \"Jan\", \"2025\", 3, 744},",
+                "        {2, \"Feb\", \"2025\", 0, 672},",
+                "        {3, \"Mar\", \"2025\", 6, 743},",
+                "        {4, \"Apr\", \"2025\", 6, 720},",
+                "        {5, \"May\", \"2025\", 6, 744},",
+                "        {6, \"Jun\", \"2025\", 6, 720},",
+                "        {7, \"Jul\", \"2025\", 6, 744},",
+                "        {8, \"Aug\", \"2025\", 9, 744},",
+                "        {9, \"Sep\", \"2025\", 3, 720},",
+                "        {10, \"Oct\", \"2025\", 3, 745},",
+                "        {11, \"Nov\", \"2025\", 0, 720},",
+                "        {12, \"Dec\", \"2025\", 3, 744},",
+                "        {1, \"Jan\", \"2026\", 0, 744},",
+                "        {2, \"Feb\", \"2026\", 0, 672},",
+                "        {3, \"Mar\", \"2026\", 0, 743},",
+                "        {4, \"Apr\", \"2026\", 6, 720},",
+                "        {5, \"May\", \"2026\", 9, 744},",
+                "        {6, \"Jun\", \"2026\", 6, 720},",
+                "        {7, \"Jul\", \"2026\", 6, 744},",
+                "        {8, \"Aug\", \"2026\", 6, 744},",
+                "        {9, \"Sep\", \"2026\", 3, 720},",
+                "        {10, \"Oct\", \"2026\", 3, 745},",
+                "        {11, \"Nov\", \"2026\", 0, 720},",
+                "        {12, \"Dec\", \"2026\", 3, 744}",
+                "    }),",
+                "    Typed = Table.TransformColumnTypes(Source, {{\"month_order\", Int64.Type}, {\"month\", type text}, {\"year\", type text}, {\"negative_hours\", Int64.Type}, {\"priced_hours\", Int64.Type}}, \"en-US\")",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Negative-price hours",
+            "expression": "SUM('Annual negative price months'[Negative hours input])",
+            "formatString": "#,0",
+            "lineageTag": "d266c9ec-172e-52c4-8ed9-16f79c6b3845"
+          },
+          {
+            "name": "Priced delivery hours",
+            "expression": "SUM('Annual negative price months'[Priced hours input])",
+            "formatString": "#,0",
+            "lineageTag": "13068e20-7a46-5099-9779-02d5676db909"
+          }
+        ]
       }
     ],
     "relationships": [

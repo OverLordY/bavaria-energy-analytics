@@ -128,6 +128,16 @@ Open [the local dashboard](http://127.0.0.1:8501). The app identifies the synthe
 
 Open [Bavaria.pbip](powerbi/Bavaria.pbip). Set its DataFolder parameter to the absolute path of data/local/fixture/bi/2026-12-02 and refresh. The two scenario tables resolve sibling directories from the same data root. The bundled report map contains synthetic district shapes. The historical project copy keeps its separate BKG map and refreshable data sources.
 
+On **2026 vs 2025**, compare 16 annual metrics for prices, solar, storage and procurement, then inspect negative-price hours for each month in both years. The 24 chart points and both years’ priced-hour counts come from the same verified synthetic release as the [Streamlit annual comparison](https://bavaria-energy-analytics.streamlit.app/?section=2026+vs+2025). The demo shows 51 negative-price hours in 2025 and 42 in 2026. Each year has 8,760 priced hourly intervals.
+
+The annual tables are embedded in the Power BI model. The first **Refresh** loads them with the rest of the report. To regenerate the page and its synthetic tables from the committed annual release, run:
+
+```text
+uv run --locked --extra demo python -X utf8 ingestion/add_power_bi_annual.py
+```
+
+GitHub Actions regenerates the page on Windows and Ubuntu and checks that the version in the repository matches.
+
 ## Model lineage
 
 ```mermaid
