@@ -100,6 +100,15 @@ def synthetic_year(first, last):
     return rows, coverage(first, last, rows)
 
 
+def write_hourly(output, records):
+    data = output / "forchheim_ghi_hourly.csv"
+    with data.open("w", newline="", encoding="utf-8") as file:
+        writer = csv.writer(file, lineterminator="\n")
+        writer.writerow(["start_utc", "ghi_wm2"])
+        writer.writerows((start.isoformat(), value) for start, value in records)
+    return data
+
+
 def build(output, through, *, synthetic=False, require_complete=False):
     if through < START:
         raise ValueError(f"The weather layer starts on {START}")
@@ -121,11 +130,7 @@ def build(output, through, *, synthetic=False, require_complete=False):
     if not any(value is not None for _, value in records):
         raise ValueError("No irradiance values in the requested period")
 
-    data = output / "forchheim_ghi_hourly.csv"
-    with data.open("w", newline="", encoding="utf-8") as file:
-        writer = csv.writer(file, lineterminator="\n")
-        writer.writerow(["start_utc", "ghi_wm2"])
-        writer.writerows((start.isoformat(), value) for start, value in records)
+    data = write_hourly(output, records)
     manifest = {
         "data_status": "synthetic" if synthetic else "historical_satellite_estimate",
         "market_timezone": "Europe/Berlin",

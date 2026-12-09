@@ -51,7 +51,9 @@ The public findings are aggregate results and scenario outputs. The interactive 
 
 ## Quarterly market updates in 2027
 
-The quarterly script downloads one closed quarter of SMARD data and compares it with the same quarter from the verified 2026 annual release. It reports hourly and native 15-minute metrics separately. Each quarter has its own output, checksum and entry in the shared findings. The annual 2025–2026 scenario comparison remains the benchmark. Source-lagged Redispatch and MaStR can be refreshed separately with their own dates.
+The quarterly script compares one closed 2027 quarter with the same quarter from the verified 2026 annual release. It reports hourly and native 15-minute market metrics separately. The same run combines the archived 2026 Forchheim hourly irradiance with new SARAH-3 satellite estimates for the selected 2027 quarter and recalculates Price drivers. The paired CSV and Parquet outputs include German PV, wind, demand, joint price-driver groups and a local month-by-hour comparison of negative-price shares and residual load. The draft summarizes the irradiance overlap and the largest month-by-hour change with both denominators. Each quarter has a separate manifest and entry in the shared findings.
+
+The hourly layers require complete SMARD and Forchheim coverage for both windows. The comparison uses local calendar dates in Europe/Berlin and joins input series by UTC delivery start. If a provider's archive is incomplete after quarter close, retry once the full window becomes available. The annual 2025–2026 scenario comparison remains the benchmark. Redispatch and MaStR can be refreshed separately with their own dates.
 
 ~~~powershell
 $quarter = 'data/local/quarterly/2027-Q1'
@@ -69,4 +71,4 @@ uv run --locked --extra demo python scripts/update_year_close.py build --synthet
 uv run --locked --extra demo python scripts/update_quarter.py build --synthetic --quarter 1 --baseline data/local/year-close-fixture --output data/local/quarterly-fixture
 ~~~
 
-These commands generate complete test windows without external data downloads. The annual command includes synthetic weather and Price drivers, which can be opened in Streamlit using the rehearsal output and its release ID. Both publication commands reject synthetic drafts.
+These commands generate complete test windows without external data downloads. The annual result can be opened in Streamlit using its rehearsal output and release ID. The quarterly result includes `quarter_findings.md`, `quarter_manifest.json`, `weather/` and `price-drivers/`. The Q1 test checks 2,159 hourly deliveries per year including the spring clock change, as well as 8,636 native 15-minute deliveries per year. Both publication commands reject synthetic drafts.

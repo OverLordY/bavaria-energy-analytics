@@ -38,10 +38,9 @@ def inputs(bi, weather, *, synthetic):
     return data_path, ghi_path, {"price_parquet": prices_hash, "forchheim_ghi_csv": ghi_hash}
 
 
-def export_comparison(db, staging, dates, prices, weather):
+def export_comparison(db, staging, dates):
+    """Export matched hourly rows using the prices, power and weather views."""
     prior_start, prior_through, start, through = dates
-    db.read_parquet(str(prices)).create_view("prices")
-    db.read_csv(str(weather)).create_view("weather")
     db.execute("""
         CREATE TEMP TABLE hours AS
         SELECT unnest(generate_series(timezone('UTC', ?::TIMESTAMPTZ),
@@ -68,11 +67,23 @@ def export_comparison(db, staging, dates, prices, weather):
     return export_driver_marts(db, staging)
 
 
-def save_comparison(staging, output, dates, result, input_hashes, *, synthetic):
+def extend_coverage(db, summary):
+    """Add the irradiance overlap and residual-load metrics used in release findings."""
+    metrics = {row["delivery_year"]: row for row in fetch_records(db, """
+        SELECT delivery_year, avg(demand_gw - pv_gw - wind_gw) AS mean_residual_gw,
+               count_if(ghi_wm2 >= 300) AS ghi_ge_300_hours,
+               count_if(price_eur_mwh < 0 AND ghi_wm2 >= 300) AS negative_and_ghi_ge_300_hours
+        FROM driver_hours GROUP BY delivery_year
+    """)}
+    for row in summary:
+        row.update(metrics[row["delivery_year"]])
+
+
+def save_comparison(staging, output, dates, result, input_hashes, *, synthetic, additional_files=()):
     prior_start, prior_through, start, through = (day.isoformat() for day in dates)
     summary, cutoffs = result
     files = ("price_driver_hours.csv", "price_driver_hours.parquet",
-             "price_driver_groups.csv", "price_driver_groups.parquet")
+             "price_driver_groups.csv", "price_driver_groups.parquet", *additional_files)
     manifest = "price_driver_manifest.json"
     write_json(staging / manifest, {
         "data_status": "synthetic" if synthetic else "historical",
@@ -82,8 +93,9 @@ def save_comparison(staging, output, dates, result, input_hashes, *, synthetic):
         "thresholds": cutoffs, "coverage": summary, "input_sha256": input_hashes,
         "sha256": {name: sha(staging / name) for name in files},
     })
-    for name in (*files, manifest):
-        (staging / name).replace(output / name)
+    if staging != output:
+        for name in (*files, manifest):
+            (staging / name).replace(output / name)
     print(f"Verified price-driver hours through {through}: {sum(r['expected_hours'] for r in summary)}")
 
 
@@ -113,14 +125,10 @@ def build_from_market(market, bi, weather, output, through, *, synthetic=False):
                 SELECT start_utc, pv_mwh, wind_onshore_mwh, wind_offshore_mwh, net_load_mwh
                 FROM annual.market.mart_market_hour WHERE power_region = 'DE'
             """)
-            summary, cutoffs = export_comparison(db, staging, dates, prices, ghi)
-            annual_metrics = {row["delivery_year"]: row for row in fetch_records(db, """
-                SELECT delivery_year, avg(demand_gw - pv_gw - wind_gw) AS mean_residual_gw,
-                       count_if(price_eur_mwh < 0 AND ghi_wm2 >= 300) AS negative_and_ghi_ge_300_hours
-                FROM driver_hours GROUP BY delivery_year
-            """)}
-            for row in summary:
-                row.update(annual_metrics[row["delivery_year"]])
+            db.read_parquet(str(prices)).create_view("prices")
+            db.read_csv(str(ghi)).create_view("weather")
+            summary, cutoffs = export_comparison(db, staging, dates)
+            extend_coverage(db, summary)
         hashes["market_duckdb"] = sha(market)
         save_comparison(staging, output, dates, (summary, cutoffs), hashes, synthetic=synthetic)
 
@@ -153,7 +161,9 @@ def build(prior_db, current_history, bi, weather, output, through):
                 FROM current_power.market.int_smard_power
                 WHERE resolution_minutes = 60 AND power_region = 'DE'
             """)
-            result = export_comparison(db, staging, dates, prices, ghi)
+            db.read_parquet(str(prices)).create_view("prices")
+            db.read_csv(str(ghi)).create_view("weather")
+            result = export_comparison(db, staging, dates)
         hashes.update(prior_duckdb=sha(prior_db), normalized_current_smard=source_hash)
         save_comparison(staging, output, dates, result, hashes, synthetic=False)
 

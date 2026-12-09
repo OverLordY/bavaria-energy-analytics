@@ -1,7 +1,8 @@
 """Compare a closed 2027 quarter with the same 2026 quarter."""
 
 import argparse
-from datetime import date, datetime
+from calendar import month_abbr
+from datetime import date, datetime, timedelta
 import json
 from pathlib import Path
 import tempfile
@@ -10,6 +11,7 @@ import duckdb
 
 from update_year_close import BERLIN, ROOT, digest, read_json, require, replace_doc_section
 from build_fixture import fixture_market
+from quarter_layers import build_drivers, build_weather
 from run_smard import build_models, check_and_summarize, seed_warehouse
 from smard import download_windows, midnight
 
@@ -34,6 +36,42 @@ def metrics(path, start, end):
     return rows
 
 
+def checked_weather(baseline, manifest, synthetic):
+    folder = baseline / "weather" / manifest["release"]
+    path = folder / "forchheim_ghi_hourly.csv"
+    metadata = folder / "forchheim_ghi_manifest.json"
+    expected = manifest["sha256"]
+    for artifact in (path, metadata):
+        require(expected.get(artifact.relative_to(baseline).as_posix()) == digest(artifact),
+                f"Use the verified annual Forchheim archive: {artifact.name}")
+    source = read_json(metadata)
+    require(source["data_status"] == ("synthetic" if synthetic else "historical_satellite_estimate")
+            and source["delivery_through"] == "2026-12-31" and source["csv_sha256"] == digest(path),
+            "The 2026 weather source must match the verified annual release")
+    return path, source
+
+
+def driver_findings(rows, largest):
+    old, new = rows
+    fields = (
+        ("Hourly prices paired with Forchheim irradiance", "ghi_hours", ",d"),
+        ("Hours with Forchheim irradiance ≥300 W/m²", "ghi_ge_300_hours", ",d"),
+        ("Negative-price hours with irradiance ≥300 W/m²", "negative_and_ghi_ge_300_hours", ",d"),
+        ("Mean German residual load, GW", "mean_residual_gw", ",.2f"),
+    )
+    lines = [f"| {label} | {old[key]:{spec}} | {new[key]:{spec}} |" for label, key, spec in fields]
+    month, hour, change, old_neg, old_total, new_neg, new_total = largest
+    lines += ["", "Residual load is German demand minus German PV and onshore and offshore wind. "
+              "Forchheim irradiance describes one site. Prices apply to the Germany–Luxembourg bidding zone."]
+    if change:
+        lines += ["", f"The largest month-by-hour change in negative-price share was **{month_abbr[month]} "
+                  f"{hour:02d}:00** in Europe/Berlin ({change:+.2f} percentage points, "
+                  f"{old_neg}/{old_total} hours in 2026 and {new_neg}/{new_total} in 2027)."]
+    else:
+        lines += ["", "No month-by-hour cell changed in negative-price share."]
+    return lines
+
+
 def build(args):
     quarter = args.quarter
     start, end = quarter_bounds(2027, quarter)
@@ -46,7 +84,10 @@ def build(args):
     require(manifest["data_status"] == status and manifest["market_intervals"] == {"60": 43824, "15": 43876}
             and manifest["sha256"]["history/smard.duckdb"] == digest(baseline_db),
             "Use the validated 2026 close of the same data type")
-    old = metrics(baseline_db, *quarter_bounds(2026, quarter))
+    prior_start, prior_end = quarter_bounds(2026, quarter)
+    dates = (prior_start, prior_end - timedelta(days=1), start, end - timedelta(days=1))
+    prior_weather, prior_source = checked_weather(baseline, manifest, args.synthetic)
+    old = metrics(baseline_db, prior_start, prior_end)
 
     output = args.output.resolve()
     require(not output.exists(), f"{output} already exists. Use a new revision directory.")
@@ -57,13 +98,20 @@ def build(args):
         if args.synthetic:
             current_db = fixture_market(staged, start=start, close=end)
         else:
-            current_db = staged / "smard.duckdb"
-            observations, _ = download_windows(staged, [(start, end)], False)
+            history = staged / "history"
+            current_db = history / "smard.duckdb"
+            observations, _ = download_windows(history, [(start, end)], False)
             seed_warehouse(current_db, observations, "quarter", start, end)
-            build_models(current_db, staged)
+            build_models(current_db, history)
             quality = check_and_summarize(current_db, "quarter", start, end)
-            (staged / "quality_summary.json").write_text(json.dumps(quality, indent=2) + "\n", encoding="utf-8")
+            (history / "quality_summary.json").write_text(json.dumps(quality, indent=2) + "\n", encoding="utf-8")
         new = metrics(current_db, start, end)
+        weather = build_weather(staged / "weather", prior_weather, prior_source, dates, synthetic=args.synthetic)
+        coverage, largest = build_drivers(staged / "price-drivers", baseline_db, current_db,
+                                          weather, dates, synthetic=args.synthetic)
+        require([(row["delivery_year"], row["price_hours"], row["negative_hours"]) for row in coverage]
+                == [(2026, old[0][2], old[0][4]), (2027, new[0][2], new[0][4])],
+                "Quarterly Price drivers do not reconcile to the hourly market")
         lines = [
             f"#### Q{quarter} 2027 vs Q{quarter} 2026",
             "",
@@ -78,12 +126,23 @@ def build(args):
             for index, label in ((4, "negative-price hours"), (5, "mean day-ahead price, €/MWh"),
                                  (6, "German PV capture-price proxy, €/MWh")):
                 lines.append(f"| {basis} {label} | {earlier[index]:,.2f} | {later[index]:,.2f} |")
+        lines += driver_findings(coverage, largest)
         lines += ["", "[SMARD market data](https://www.smard.de/en/downloadcenter/download-market-data/)"]
         draft = staged / "quarter_findings.md"
         draft.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        provenance = current_db.parent / "source_manifest.json"
+        artifacts = [draft, current_db, current_db.parent / "quality_summary.json",
+                     *weather.parent.rglob("*.csv"), *weather.parent.rglob("*.json"),
+                     *(staged / "price-drivers").iterdir()]
+        if provenance.is_file():
+            artifacts.append(provenance)
         (staged / "quarter_manifest.json").write_text(json.dumps({
             "data_status": status, "quarter": quarter, "from": str(start), "to_exclusive": str(end),
+            "baseline_from": str(prior_start), "baseline_to_exclusive": str(prior_end), "time_zone": "Europe/Berlin",
             "baseline_market_sha256": digest(baseline_db), "draft_sha256": digest(draft),
+            "baseline_weather_sha256": digest(prior_weather),
+            "matched_driver_hours": {row["delivery_year"]: row["price_hours"] for row in coverage},
+            "sha256": {file.relative_to(staged).as_posix(): digest(file) for file in sorted(artifacts)},
         }, indent=2) + "\n", encoding="utf-8")
         require(not output.exists(), f"{output} appeared while building. Use a different directory.")
         staged.rename(output)
@@ -94,6 +153,8 @@ def apply(args):
     source = args.quarter_root.resolve()
     manifest = read_json(source / "quarter_manifest.json")
     require(manifest["data_status"] == "historical", "Synthetic quarterly findings cannot be published")
+    for relative, expected in manifest.get("sha256", {}).items():
+        require(digest(source / relative) == expected, f"Archived output changed: {relative}")
     draft = source / "quarter_findings.md"
     require(digest(draft) == manifest["draft_sha256"], "Quarterly draft does not match the reviewed release")
     quarter = manifest["quarter"]

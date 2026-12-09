@@ -241,6 +241,66 @@ def check_cloud(fixture_bi, year_close_root=None):
     print("Cloud fixture verified: 96 BKG districts, solar overlap, price drivers and all six app views.")
 
 
+def check_quarter_layers(baseline, version, quarter, manifest):
+    assert manifest["matched_driver_hours"] == {"2026": 2159, "2027": 2159}
+    for path, sha256 in manifest["sha256"].items():
+        assert digest(quarter / path) == sha256, path
+    weather = quarter / "weather/forchheim_ghi_hourly.csv"
+    prior_weather = baseline / "weather" / version / weather.name
+    assert manifest["baseline_weather_sha256"] == digest(prior_weather)
+    market = quarter / "history/smard.duckdb"
+    drivers = quarter / "price-drivers"
+    coverage = load(drivers / "price_driver_manifest.json")["coverage"]
+    assert [(row["delivery_year"], row["price_hours"], row["ghi_hours"]) for row in coverage] == [
+        (2026, 2159, 2159), (2027, 2159, 2159),
+    ]
+    with duckdb.connect() as db:
+        for alias, file in (("earlier", baseline / "history/smard.duckdb"), ("later", market)):
+            path = file.as_posix().replace("'", "''")
+            db.execute(f"ATTACH '{path}' AS {alias} (READ_ONLY)")
+        db.read_parquet(str(drivers / "price_driver_hours.parquet")).create_view("drivers")
+        db.read_csv(str(weather)).create_view("weather")
+        db.read_csv(str(prior_weather)).create_view("baseline_weather")
+        actual = db.execute("""
+            WITH prior AS (
+                SELECT start_utc, price_eur_mwh, pv_mwh, wind_onshore_mwh, wind_offshore_mwh, net_load_mwh
+                FROM earlier.market.mart_market_hour WHERE market_date >= DATE '2026-01-01'
+                    AND market_date < DATE '2026-04-01'
+            ), expected AS (
+                SELECT * FROM prior UNION ALL
+                SELECT start_utc, price_eur_mwh, pv_mwh, wind_onshore_mwh, wind_offshore_mwh, net_load_mwh
+                FROM later.market.mart_market_hour
+            )
+            SELECT d.delivery_year, count(*), count(DISTINCT d.start_utc),
+                   count_if(d.price_eur_mwh < 0), count_if(d.price_eur_mwh < 0 AND d.ghi_wm2 >= 300),
+                   count_if(d.price_eur_mwh IS DISTINCT FROM e.price_eur_mwh
+                         OR d.ghi_wm2 IS DISTINCT FROM w.ghi_wm2
+                         OR (d.delivery_year = 2026 AND d.ghi_wm2 IS DISTINCT FROM bw.ghi_wm2)
+                         OR abs(d.pv_gw * 1000 - e.pv_mwh) > 1e-8
+                         OR abs(d.wind_gw * 1000 - e.wind_onshore_mwh - e.wind_offshore_mwh) > 1e-8
+                         OR abs(d.demand_gw * 1000 - e.net_load_mwh) > 1e-8)
+            FROM drivers d LEFT JOIN expected e ON d.start_utc = e.start_utc
+            LEFT JOIN weather w ON d.start_utc AT TIME ZONE 'UTC' = w.start_utc::TIMESTAMPTZ
+            LEFT JOIN baseline_weather bw ON d.start_utc AT TIME ZONE 'UTC' = bw.start_utc::TIMESTAMPTZ
+            GROUP BY 1 ORDER BY 1
+        """).fetchall()
+        assert actual == [(r["delivery_year"], 2159, 2159, r["negative_hours"],
+                           r["negative_and_ghi_ge_300_hours"], 0) for r in coverage]
+        assert db.execute("""
+            SELECT delivery_date, count(*) FROM drivers WHERE
+                delivery_date IN (DATE '2026-03-29', DATE '2027-03-28')
+            GROUP BY 1 ORDER BY 1
+        """).fetchall() == [(date(2026, 3, 29), 23), (date(2027, 3, 28), 23)]
+    calendar = many(drivers / "price_driver_month_hour.csv")
+    assert len({(row["delivery_month"], row["delivery_hour"]) for row in calendar}) == len(calendar) == 72
+    for year in (2026, 2027):
+        assert sum(int(row[f"priced_hours_{year}"]) for row in calendar) == 2159
+        assert sum(int(row[f"negative_hours_{year}"]) for row in calendar) == actual[year - 2026][3]
+        assert next(row for row in calendar if (row["delivery_month"], row["delivery_hour"]) == ("3", "2"))[
+            f"priced_hours_{year}"] == "30"
+    print("Q1 2026–2027 hourly market, Forchheim, Price drivers, month-hour and spring DST verified.")
+
+
 def check_year_close(baseline, root, quarter):
     manifest = load(root / "year_close_manifest.json")
     version = manifest["release"]
@@ -331,6 +391,7 @@ def check_year_close(baseline, root, quarter):
     assert (report["from"], report["to_exclusive"]) == ("2027-01-01", "2027-04-01")
     assert digest(quarter / "quarter_findings.md") == report["draft_sha256"]
     assert report["baseline_market_sha256"] == digest(root / "history/smard.duckdb")
+    check_quarter_layers(root, version, quarter, report)
     market_db = quarter / "history/smard.duckdb"
     with duckdb.connect(str(market_db), read_only=True) as db:
         assert db.execute("SELECT count(*) FROM market.mart_market_hour").fetchone()[0] == 2159
