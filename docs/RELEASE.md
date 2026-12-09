@@ -21,7 +21,9 @@ The repository uses no declared open-source license for the original code. Provi
 
 ## Full-year 2026 refresh
 
-[Unified Windows runbook and verified offline rehearsal](YEAR_CLOSE_2026_UK.md)
+[Ukrainian runbook and scheduled annual command](YEAR_CLOSE_2026_UK.md#автоматичне-річне-оновлення)
+
+Run `uv run --locked --extra demo python -X utf8 scripts/run_year_close_2026.py` from the project root after the calendar closes in Europe/Berlin. The command creates a quarterly baseline once the market and Forchheim data pass coverage checks. It reuses that verified market and weather in the full annual release when the remaining scenario data are ready. Each release includes a separate review draft. The Windows and Ubuntu CI matrix builds both synthetic release scopes and runs all four quarter comparisons using the standalone baseline.
 
 The historical headline compares **2026 with 2025**. The wider market baseline covers 2022–2026. Scenario calibration stays in 2023, 2024–2025 remains the original evaluation, and 2026 is a separate holdout under the same technical and economic assumptions. The two-year comparison also reports costs across 2025–2026.
 

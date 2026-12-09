@@ -12,9 +12,11 @@ import sys
 import tempfile
 from zoneinfo import ZoneInfo
 
+import duckdb
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "ingestion"))
-from export_bi_marts import build as export_bi
+from export_bi_marts import build as export_bi, export_price_intervals
 from run_smard import build_snapshot
 from smard import EXPORTS, download_history, get_export, write_json
 from update_forchheim_weather import build as build_weather
@@ -62,9 +64,8 @@ def seed_archive(source, target, pattern="*"):
                 shutil.copy2(path, destination)
 
 
-def historical_inputs(args, output, cache):
+def historical_market(args, output, cache):
     source = args.source_data.resolve()
-    old_pvgis = source / "bankability" / args.source_release / "raw/pvgis"
     history = cache / "history"
     source_csv = history / "source_csv"
     seed_archive(source / "history/source_csv", source_csv)
@@ -84,9 +85,21 @@ def historical_inputs(args, output, cache):
         checked, _, recovery = recover_prices(observations, Path(temp), market_start, CLOSE)
         if recovery:
             manifest["price_recovery"] = {**recovery, "repaired_sha256": digest(checked)}
-        build_snapshot(history, checked, "history", market_start, CLOSE)
+        quality = build_snapshot(history, checked, "history", market_start, CLOSE)
+    check_market(quality)
     write_json(history / "source_manifest.json", manifest)
 
+    (output / "history").mkdir()
+    for name in ("smard.duckdb", "quality_summary.json", "source_manifest.json"):
+        shutil.copy2(history / name, output / "history" / name)
+    if recovery:
+        seed_archive(source_csv, output / "history/source_csv", recovery["source_file"])
+    return output / "history/smard.duckdb"
+
+
+def historical_profiles(args, cache):
+    source = args.source_data.resolve()
+    old_pvgis = source / "bankability" / args.source_release / "raw/pvgis"
     if args.pvgis:
         profiles = args.pvgis.resolve()
     else:
@@ -105,12 +118,7 @@ def historical_inputs(args, output, cache):
                     and source_info.get("url", "").startswith("https://photovoltaic-geographic-information-system.ec.europa.eu/"),
                     f"Expected an archived JRC PVGIS response in {metadata}")
 
-    (output / "history").mkdir()
-    for name in ("smard.duckdb", "quality_summary.json", "source_manifest.json"):
-        shutil.copy2(history / name, output / "history" / name)
-    if recovery:
-        seed_archive(source_csv, output / "history/source_csv", recovery["source_file"])
-    return output / "history/smard.duckdb", profiles
+    return profiles
 
 
 def historical_release(args, output, cache):
@@ -121,7 +129,18 @@ def historical_release(args, output, cache):
     redispatch_db = redispatch / "redispatch.duckdb"
     for artifact in (geo_db, geometry, redispatch_db):
         require(artifact.is_file(), f"Missing {artifact}. Provide a built --geo-dir or --redispatch-dir.")
-    market, pv = historical_inputs(args, output, cache)
+    if args.quarterly_baseline:
+        baseline = args.quarterly_baseline.resolve()
+        manifest = verify_release(baseline, "historical")
+        for folder in ("history", "weather"):
+            shutil.copytree(baseline / folder, output / folder)
+        source_weather = output / "weather" / manifest["release"]
+        if source_weather.name != args.release:
+            source_weather.rename(source_weather.with_name(args.release))
+        market = output / "history/smard.duckdb"
+    else:
+        market = historical_market(args, output, cache)
+    pv = historical_profiles(args, cache)
     battery, procurement = [output / kind / args.release for kind in ("bankability", "procurement")]
     common = ("--market-db", market, "--through-year", 2026)
     run("scenarios/run_bankability.py", *common, "--pvgis", pv, "--assumptions",
@@ -137,11 +156,12 @@ def hourly_extensions(args, output, cache):
     if args.synthetic:
         build_weather(weather, THROUGH, synthetic=True)
     else:
-        weather_cache = cache / "weather"
-        old_weather = args.source_data.resolve() / "weather" / args.source_release / "raw"
-        seed_archive(old_weather, weather_cache / "raw", "sarah3_*-12-31.json")
-        build_weather(weather_cache, THROUGH, require_complete=True)
-        shutil.copytree(weather_cache, weather)
+        if not (weather / "forchheim_ghi_manifest.json").is_file():
+            weather_cache = cache / "weather"
+            old_weather = args.source_data.resolve() / "weather" / args.source_release / "raw"
+            seed_archive(old_weather, weather_cache / "raw", "sarah3_*-12-31.json")
+            build_weather(weather_cache, THROUGH, require_complete=True)
+            shutil.copytree(weather_cache, weather)
         source = read_json(output / "history/source_manifest.json")
         recovery = source.get("price_recovery")
         if recovery:
@@ -167,15 +187,56 @@ def curtailment_comparison(path):
     return {"matched_months": len(matched), "gwh_2025": old, "gwh_2026": new}
 
 
-def findings(output, release, synthetic):
+def check_market(quality):
+    intervals = {str(minutes): count for minutes, count in quality["modeled_intervals"].items()}
+    require(intervals == EXPECTED and quality["end_local_exclusive"] == str(CLOSE),
+            "Incorrect 2026 market coverage")
+    annual = {(row["market_year"], row["resolution_minutes"]): row for row in quality["annual"]}
+    for key, hours in {(2025, 60): 8760, (2026, 60): 8760, (2025, 15): 8836, (2026, 15): 35040}.items():
+        row = annual.get(key, {})
+        require(row.get("expected_intervals") == row.get("priced_intervals") == hours,
+                f"Incomplete SMARD priced intervals for {key[0]} at {key[1]} minutes")
+    return annual
+
+
+def verify_release(root, status):
+    manifest = read_json(root / "year_close_manifest.json")
+    require(manifest["data_status"] == status and manifest["market_intervals"] == EXPECTED
+            and manifest["hourly_extensions_through"] == THROUGH.isoformat(),
+            "Use the verified 2026 annual release of the same data type")
+    version = manifest["release"]
+    scope = manifest.get("release_scope", "full")
+    require(scope in {"quarterly_baseline", "full"}, "Unrecognized annual release scope")
+    hashes = manifest["sha256"]
+    needed = ["history/smard.duckdb", "history/quality_summary.json", "findings_2025_2026.md",
+              f"weather/{version}/forchheim_ghi_hourly.csv", f"weather/{version}/forchheim_ghi_manifest.json"]
+    if scope == "full":
+        needed += [f"{module}/{version}/source_manifest.json" for module in ("bankability", "procurement")]
+    require(all(path in hashes for path in needed), "Missing checksums in the annual release")
+    for relative, expected in hashes.items():
+        require(digest(root / relative) == expected, f"Archived output changed: {relative}")
+    check_market(read_json(root / "history/quality_summary.json"))
+    return manifest
+
+
+def baseline_prices(output, market, release, synthetic):
+    bi = output / "bi" / release
+    bi.mkdir(parents=True)
+    with duckdb.connect(str(market), read_only=True) as db:
+        export_price_intervals(db, bi)
+    write_json(bi / "bi_manifest.json", {
+        "release": release, "data_status": "synthetic" if synthetic else "historical",
+        "sha256": {file.name: digest(file) for file in sorted(bi.iterdir())},
+    })
+
+
+def findings(output, release, synthetic, baseline_only=False):
     market_quality_path = output / "history/quality_summary.json"
     bi = output / "bi" / release
     battery = output / "bankability" / release
     procurement = output / "procurement" / release
     market_quality = read_json(market_quality_path)
     bi_manifest = read_json(bi / "bi_manifest.json")
-    bank_quality = read_json(battery / "quality.json")
-    procurement_quality = read_json(procurement / "quality.json")
     weather_dir = output / "weather" / release
     drivers_dir = output / "price-drivers" / release
     weather_path = weather_dir / "forchheim_ghi_manifest.json"
@@ -194,44 +255,22 @@ def findings(output, release, synthetic):
             and drivers["prior_through"] == year_ends[0] and set(driver_counts) == {"2025", "2026"}
             and all(row["expected_hours"] == row["price_hours"] == row["ghi_hours"] == 8760
                     for row in driver_counts.values()), "Price drivers require both full calendar years")
-    require(market_quality["modeled_intervals"] == EXPECTED
-            and market_quality["end_local_exclusive"] == str(CLOSE), "Incorrect 2026 market coverage")
-    require(bank_quality["intervals"] == bank_quality["distinct_intervals"] == 2 * EXPECTED["60"],
-            "Incorrect battery interval coverage")
-    require(procurement_quality["days_with_all_three_scenarios"] == 1826
-            and procurement_quality["max_daily_demand_delta_mwh"] < 1e-8, "Procurement daily parity failed")
-    require(bi_manifest["release"] == release
-            and bi_manifest["data_status"] == ("synthetic" if synthetic else "historical"), "Release provenance mismatch")
-
-    market = {str(r["market_year"]): r for r in market_quality["annual"]
-              if r["resolution_minutes"] == 60 and r["market_year"] in (2025, 2026)}
-    require(set(market) == {"2025", "2026"} and all(
-        r["expected_intervals"] == r["priced_intervals"] == 8760 for r in market.values()
-    ), "Annual findings require two fully priced years")
+    require(bi_manifest["release"] == release and bi_manifest["data_status"] == status, "Release provenance mismatch")
+    annual = check_market(market_quality)
+    market = {str(year): annual[year, 60] for year in (2025, 2026)}
     require(all(driver_counts[year]["negative_hours"] == market[year]["negative_hours"] for year in market),
             "Price drivers do not reconcile to annual negative-price hours")
-    bank = {r["market_year"]: r for r in read_csv(battery / "annual_comparison.csv")
-            if r["market_year"] in market}
-    require({year: row["year_role"] for year, row in bank.items()} == {"2025": "evaluation", "2026": "holdout"},
-            "The 2026 holdout was not kept separate")
-    config = read_json(battery / "assumptions.json")
-    rate, life = (config["economics"][key] for key in ("capital_recovery_rate", "battery_life_years"))
-    factor = rate / (1 - (1 + rate) ** -life) if rate else 1 / life
-    costs = {(row["period_id"], row["scenario"]): row for row in read_csv(procurement / "period_comparison.csv")}
-    parity = {row["period_id"]: row for row in read_csv(procurement / "ppa_break_even.csv")}
-    grid = curtailment_comparison(bi / "bavaria_pv_redispatch.csv")
 
     def pairs(title, rows, key, digits=2):
         return "| " + " | ".join([title, *(f"{float(rows[year][key]):,.{digits}f}" for year in ("2025", "2026"))]) + " |"
-
-    for row in bank.values():
-        row["incremental_capex_ceiling_eur"] = max(0, float(row["delta_operating_eur"])) / factor
 
     lines = [
         "### 2026 full-year results vs 2025",
         "",
         "**Synthetic rehearsal.** These figures use generated inputs." if synthetic else
-        "The 2026 results use the same hourly basis and model rules as 2025. The 2023 calibration and 2024–2025 evaluation remain separate.",
+        ("Market and Forchheim results use two complete calendar years."
+         if baseline_only else "The 2026 results use the same hourly basis and model rules as 2025. "
+         "The 2023 calibration and 2024–2025 evaluation remain separate."),
         "",
         "| Metric | 2025 | 2026 |",
         "| --- | ---: | ---: |",
@@ -241,16 +280,44 @@ def findings(output, release, synthetic):
         pairs("Negative-price hours with Forchheim irradiance ≥ 300 W/m²",
               driver_counts, "negative_and_ghi_ge_300_hours", 0),
         pairs("Mean German residual load, GW", driver_counts, "mean_residual_gw"),
-        pairs("Battery operating uplift, €/year", bank, "delta_operating_eur", 0),
-        pairs("Battery change after capital recovery, €/year", bank, "delta_after_capital_recovery_eur", 0),
-        pairs("Break-even incremental battery CAPEX, €", bank, "incremental_capex_ceiling_eur", 0),
-        pairs("PPA parity versus spot, €/MWh", parity, "ppa_breakeven_vs_spot_eur_mwh"),
-        pairs("PPA parity versus flexible spot, €/MWh", parity, "ppa_breakeven_vs_spot_flex_eur_mwh"),
     ]
-    for key, caption in (("spot", "Spot"), ("ppa", "Fixed PPA + spot"), ("spot_flex", "Spot + flexibility")):
-        rows = {year: costs[year, key] for year in ("2025", "2026")}
-        lines += [pairs(f"{caption} average cost, €/MWh", rows, "comparison_eur_mwh"),
-                  pairs(f"{caption} P95 daily cost, €/day", rows, "p95_daily_comparison_eur", 0)]
+    grid = None
+    if not baseline_only:
+        bank_quality = read_json(battery / "quality.json")
+        procurement_quality = read_json(procurement / "quality.json")
+        require(bank_quality["intervals"] == bank_quality["distinct_intervals"] == 2 * EXPECTED["60"],
+                "Incorrect battery interval coverage")
+        require(procurement_quality["days_with_all_three_scenarios"] == 1826
+                and procurement_quality["max_daily_demand_delta_mwh"] < 1e-8, "Procurement daily parity failed")
+        bank = {r["market_year"]: r for r in read_csv(battery / "annual_comparison.csv")
+                if r["market_year"] in market}
+        require({year: row["year_role"] for year, row in bank.items()} == {"2025": "evaluation", "2026": "holdout"},
+                "The 2026 holdout was not kept separate")
+        config = read_json(battery / "assumptions.json")
+        rate, life = (config["economics"][key] for key in ("capital_recovery_rate", "battery_life_years"))
+        factor = rate / (1 - (1 + rate) ** -life) if rate else 1 / life
+        costs = {(row["period_id"], row["scenario"]): row for row in read_csv(procurement / "period_comparison.csv")}
+        parity = {row["period_id"]: row for row in read_csv(procurement / "ppa_break_even.csv")}
+        grid = curtailment_comparison(bi / "bavaria_pv_redispatch.csv")
+
+        for row in bank.values():
+            row["incremental_capex_ceiling_eur"] = max(0, float(row["delta_operating_eur"])) / factor
+
+        lines += [
+            pairs("Battery operating uplift, €/year", bank, "delta_operating_eur", 0),
+            pairs("Battery change after capital recovery, €/year", bank, "delta_after_capital_recovery_eur", 0),
+            pairs("Break-even incremental battery CAPEX, €", bank, "incremental_capex_ceiling_eur", 0),
+            pairs("PPA parity versus spot, €/MWh", parity, "ppa_breakeven_vs_spot_eur_mwh"),
+            pairs("PPA parity versus flexible spot, €/MWh", parity, "ppa_breakeven_vs_spot_flex_eur_mwh"),
+        ]
+        for key, caption in (("spot", "Spot"), ("ppa", "Fixed PPA + spot"), ("spot_flex", "Spot + flexibility")):
+            rows = {year: costs[year, key] for year in ("2025", "2026")}
+            lines += [pairs(f"{caption} average cost, €/MWh", rows, "comparison_eur_mwh"),
+                      pairs(f"{caption} P95 daily cost, €/day", rows, "p95_daily_comparison_eur", 0)]
+    delta_hours = market["2026"]["negative_hours"] - market["2025"]["negative_hours"]
+    delta_price = market["2026"]["mean_eur_mwh"] - market["2025"]["mean_eur_mwh"]
+    lines += ["", f"From 2025 to 2026, negative hours changed by **{delta_hours:+,.0f} h** "
+              f"and mean hourly day-ahead price changed by **{delta_price:+,.2f} €/MWh**."]
     if not synthetic and not market["2026"].get("published_source"):
         lines += ["", "SMARD source interval coverage is verified. The annual published benchmark comparison is pending."]
     if grid:
@@ -267,11 +334,12 @@ def findings(output, release, synthetic):
     manifest_files = [
         draft, market_quality_path, output / "history/smard.duckdb", bi / "bi_manifest.json",
         bi / "day_ahead_intervals.csv", bi / "day_ahead_intervals.parquet",
-        battery / "source_manifest.json", procurement / "source_manifest.json",
         weather_path, weather_dir / "forchheim_ghi_hourly.csv", drivers_path,
         *(drivers_dir / name for name in drivers["sha256"]),
         *(weather_dir / row["file"] for row in weather["exports"] if "file" in row),
     ]
+    if not baseline_only:
+        manifest_files += [battery / "source_manifest.json", procurement / "source_manifest.json"]
     source_manifest = output / "history/source_manifest.json"
     if source_manifest.is_file():
         manifest_files.append(source_manifest)
@@ -280,8 +348,10 @@ def findings(output, release, synthetic):
             manifest_files.append(output / "history" / "source_csv" / recovery["source_file"])
     (output / "year_close_manifest.json").write_text(json.dumps({
         "release": release, "data_status": bi_manifest["data_status"], "market_intervals": EXPECTED,
-        "mastr_snapshot": bi_manifest["mastr_snapshot"], "redispatch_summaries_through": bi_manifest["redispatch_smard_through_month"],
-        "redispatch_operator_through": bi_manifest["redispatch_tso_through"], "curtailment_comparison": grid,
+        "release_scope": "quarterly_baseline" if baseline_only else "full",
+        "mastr_snapshot": bi_manifest.get("mastr_snapshot"),
+        "redispatch_summaries_through": bi_manifest.get("redispatch_smard_through_month"),
+        "redispatch_operator_through": bi_manifest.get("redispatch_tso_through"), "curtailment_comparison": grid,
         "hourly_extensions_through": THROUGH.isoformat(),
         "forchheim_weather_hours": {row["from_delivery_date"][:4]: row["observed_hours"]
                                     for row in weather["exports"]},
@@ -308,12 +378,21 @@ def build(args):
     try:
         with tempfile.TemporaryDirectory(prefix=f".{output.name}-", dir=output.parent) as temp:
             staged = Path(temp) / "release"
-            if args.synthetic:
+            if args.quarterly_baseline_only:
+                if args.synthetic:
+                    from build_fixture import fixture_market
+
+                    staged.mkdir()
+                    market = fixture_market(staged, through_year=2026)
+                else:
+                    market = historical_market(args, staged, cache)
+                baseline_prices(staged, market, args.release, args.synthetic)
+            elif args.synthetic:
                 run("scripts/build_fixture.py", "--output", staged, "--through-year", 2026, "--release", args.release)
             else:
                 historical_release(args, staged, cache)
             hourly_extensions(args, staged, cache)
-            findings(staged, args.release, args.synthetic)
+            findings(staged, args.release, args.synthetic, args.quarterly_baseline_only)
             require(not output.exists(), f"{output} appeared while building. Choose another destination.")
             staged.rename(output)
     finally:
@@ -323,11 +402,10 @@ def build(args):
 
 def apply_findings(args):
     root = args.release_root.resolve()
-    manifest = read_json(root / "year_close_manifest.json")
-    require(manifest["data_status"] == "historical", "Synthetic findings cannot replace the published historical section")
-    require(manifest["market_intervals"] == EXPECTED, "Expected a validated full 2026 market release")
-    for relative, expected in manifest["sha256"].items():
-        require(digest(root / relative) == expected, f"Archived output changed: {relative}")
+    raw = read_json(root / "year_close_manifest.json")
+    require(raw["data_status"] == "historical", "Synthetic findings cannot replace the published historical section")
+    manifest = verify_release(root, "historical")
+    require(manifest.get("release_scope", "full") == "full", "Use the full annual draft for the shared annual findings")
     draft = root / "findings_2025_2026.md"
     bi = read_json(root / "bi" / manifest["release"] / "bi_manifest.json")
     require(bi["data_status"] == "historical", "The BI release must also be historical")
@@ -363,6 +441,11 @@ def main():
     close.add_argument("--geo-dir", type=Path, help="Optional rebuilt MaStR/BKG release, otherwise use the pinned snapshot")
     close.add_argument("--redispatch-dir", type=Path, help="Optional rebuilt Redispatch release, otherwise use the pinned snapshot")
     close.add_argument("--refresh-smard", action="store_true", help="Refresh only the 2026 SMARD CSVs on retry")
+    baseline = close.add_mutually_exclusive_group()
+    baseline.add_argument("--quarterly-baseline-only", action="store_true",
+                          help="Build historical market, Forchheim and Price drivers without financial scenarios")
+    baseline.add_argument("--quarterly-baseline", type=Path,
+                          help="Reuse a verified market and Forchheim release in the full historical build")
     close.add_argument("--synthetic", action="store_true", help="Generate offline test data and mark draft ineligible for publication")
     close.set_defaults(action=build)
     publish = commands.add_parser("apply-findings", help="Replace the shared annual section with a reviewed historical draft")

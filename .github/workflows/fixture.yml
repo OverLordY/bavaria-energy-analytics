@@ -33,9 +33,9 @@ jobs:
         run: uv sync --locked --extra demo
       - name: Build all fixture marts
         run: uv run --locked --extra demo python -X utf8 scripts/build_fixture.py
-      - name: Run the full 2026 close with synthetic data
-        run: uv run --locked --extra demo python -X utf8 scripts/update_year_close.py build --synthetic --release 2027-01-15 --output data/local/year-close-fixture
+      - name: Rehearse the 2026 quarterly baseline and full annual release
+        run: uv run --locked --extra demo python -X utf8 scripts/check_year_close_schedule.py --output data/local/year-close-schedule-fixture
       - name: Rehearse all four 2027 quarter closes and a repeat
-        run: uv run --locked --extra demo python -X utf8 scripts/check_quarterly_schedule.py --baseline data/local/year-close-fixture --output data/local/quarterly-schedule-fixture
+        run: uv run --locked --extra demo python -X utf8 scripts/check_quarterly_schedule.py --baseline data/local/year-close-schedule-fixture/2027-01-04-quarterly --output data/local/quarterly-schedule-fixture
       - name: Verify quarterly Cloud data, Forchheim, Price drivers and app routes
-        run: uv run --locked --extra demo python -X utf8 scripts/check_fixture.py --year-close-root data/local/year-close-fixture --quarter-root data/local/quarterly-schedule-fixture/2027-Q1
+        run: uv run --locked --extra demo python -X utf8 scripts/check_fixture.py --year-close-root data/local/year-close-schedule-fixture/2027-01-04 --quarter-baseline-root data/local/year-close-schedule-fixture/2027-01-04-quarterly --quarter-root data/local/quarterly-schedule-fixture/2027-Q1

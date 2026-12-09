@@ -356,7 +356,7 @@ def check_quarter_layers(baseline, version, quarter, manifest):
     print("Q1 2026–2027 hourly market, Forchheim, Price drivers, month-hour and spring DST verified.")
 
 
-def check_year_close(baseline, root, quarter):
+def check_year_close(baseline, root, quarter, quarter_baseline):
     manifest = load(root / "year_close_manifest.json")
     version = manifest["release"]
     assert manifest["data_status"] == "synthetic"
@@ -445,8 +445,9 @@ def check_year_close(baseline, root, quarter):
     assert report["data_status"] == "synthetic" and report["quarter"] == 1
     assert (report["from"], report["to_exclusive"]) == ("2027-01-01", "2027-04-01")
     assert digest(quarter / "quarter_findings.md") == report["draft_sha256"]
-    assert report["baseline_market_sha256"] == digest(root / "history/smard.duckdb")
-    check_quarter_layers(root, version, quarter, report)
+    quarter_version = load(quarter_baseline / "year_close_manifest.json")["release"]
+    assert report["baseline_market_sha256"] == digest(quarter_baseline / "history/smard.duckdb")
+    check_quarter_layers(quarter_baseline, quarter_version, quarter, report)
     with patch.dict(os.environ, {"BAVARIA_QUARTER_ROOT": str(quarter)}):
         quarterly = AppTest.from_file(str(ROOT / "streamlit_app/app.py"), default_timeout=45)
         quarterly.query_params["section"] = "Quarterly updates"
@@ -470,9 +471,12 @@ def main():
     parser.add_argument("--data-root", type=Path, default=ROOT / "data/local/fixture")
     parser.add_argument("--year-close-root", type=Path)
     parser.add_argument("--quarter-root", type=Path)
+    parser.add_argument("--quarter-baseline-root", type=Path, help="Annual market and weather baseline used for the quarter")
     args = parser.parse_args()
     if bool(args.year_close_root) != bool(args.quarter_root):
         parser.error("Provide both the year-close and quarterly rehearsal directories")
+    if args.quarter_baseline_root and not args.year_close_root:
+        parser.error("A quarterly baseline requires the year-close and quarterly rehearsal directories")
     data = args.data_root.resolve()
     bi, bankability, procurement = [data / module / RELEASE for module in ("bi", "bankability", "procurement")]
     for directory, name, key in (
@@ -526,7 +530,8 @@ def main():
     check(app, {"Lowest average cost": f"€{price:,.2f}/MWh", "Days compared": "731"})
     check_cloud(bi, args.year_close_root, args.quarter_root)
     if args.year_close_root:
-        check_year_close(data, args.year_close_root.resolve(), args.quarter_root.resolve())
+        quarter_baseline = args.quarter_baseline_root or args.year_close_root
+        check_year_close(data, args.year_close_root.resolve(), args.quarter_root.resolve(), quarter_baseline.resolve())
     print("Fixture verified: market, daily and weekly prices, 96 map keys, both scenarios and quarterly updates.")
 
 
