@@ -167,6 +167,14 @@ uv run --locked --extra demo python -X utf8 ingestion/add_power_bi_observed.py
 
 GitHub Actions checks the synthetic annual refresh on Windows and Ubuntu, including the snapshot, source checksums, monthly coverage and repeatability. It also regenerates both comparison pages and checks that they match the committed report.
 
+### Load the 12 observed SMARD months after the 2026 close
+
+1. From the local project root, run `uv run --locked --extra demo python -X utf8 scripts/run_year_close_2026.py` in historical mode. In `data/local/year-close/automation_status.json`, check that `observed_smard.status` is `ready`, `data_status` within `observed_smard` is `historical`, `months` is `12`, and `through` is `2026-12-31`. If the step is still waiting or needs a retry, keep using the last verified snapshot until the source data pass the checks.
+2. In **local Streamlit**, open or reload **2026 vs 2025**. The observed comparison automatically reads the verified monthly snapshot. Confirm that January through December appear for both years and that the Fraunhofer note is visible.
+3. In **Power BI Desktop**, set `AnnualComparisonFolder` once in Power Query to the absolute path of `data/local/powerbi-annual/2026-vs-2025`. Run **Home → Refresh**, check the same twelve months and the Fraunhofer note on **2026 vs 2025 · SMARD**, then save the report.
+
+The runner writes the shared snapshot to `data/local/powerbi-annual/2026-vs-2025/observed_month_comparison.json` once the market baseline is verified. Public Streamlit displays the monthly summary published in this repository. [Year-close guide](docs/YEAR_CLOSE_2026_UK.md#помісячний-блок-smard-після-закриття-року)
+
 ## Model lineage
 
 ```mermaid
