@@ -83,7 +83,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Observed DE–LU day-ahead prices · January–November · Europe/Berlin",
+                    "value": "Observed DE–LU day-ahead prices · matched delivery months · Europe/Berlin",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "15px",

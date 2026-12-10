@@ -6,9 +6,9 @@ from pathlib import Path
 
 from add_power_bi_annual import m_text
 from build_power_bi import BG, DARK, MEASURES, NAME, Page, color, key, literal, properties, read, write
+from observed_smard import PUBLISHED, SNAPSHOT
 
 ROOT = Path(__file__).resolve().parents[1]
-SUMMARY = ROOT / "data/demo/observed/2026-vs-2025/monthly_summary.json"
 TABLE = "Observed price months"
 PAGE_ID = key("observed-2026-vs-2025").hex[:20]
 ANNUAL_ID = key("annual-2026-vs-2025").hex[:20]
@@ -47,7 +47,11 @@ def add_model(project, rows):
         "name": TABLE, "lineageTag": str(key(TABLE)), "columns": columns, "measures": measures,
         "partitions": [{"name": TABLE, "mode": "import", "source": {"type": "m", "expression": [
             "let",
-            f"    Source = Json.Document({embedded}),",
+            f'    LocalFile = if AnnualComparisonFolder = null or Text.Trim(AnnualComparisonFolder) = "" '
+            f'then null else try File.Contents(AnnualComparisonFolder & "\\{SNAPSHOT}") otherwise null,',
+            "    Local = if LocalFile = null then null else Json.Document(LocalFile),",
+            '    Source = if Local <> null and Local[data_status] = "historical" '
+            f'then Local[rows] else Json.Document({embedded}),',
             f"    Rows = Table.FromRecords(Source, {{{fields}}}),",
             f'    Typed = Table.TransformColumnTypes(Rows, {{{dtype}}}, "en-US")',
             "in", "    Typed",
@@ -68,9 +72,9 @@ def add_page(project, snapshot):
         "objects": {"background": [{"properties": {"color": color(BG), "transparency": literal(0)}}]},
     })
     page = Page(path)
-    page.header(page_name, "Observed DE–LU day-ahead prices · January–November · Europe/Berlin")
+    page.header(page_name, "Observed DE–LU day-ahead prices · matched delivery months · Europe/Berlin")
     month = (TABLE, "Month")
-    page.visual("comparison", (24, 124, 1312, 235), "clusteredColumnChart", "Hours with a negative day-ahead price",
+    page.visual("comparison", (24, 124, 1312, 220), "clusteredColumnChart", "Hours with a negative day-ahead price",
                 {"Category": [month], "Y": [(TABLE, SERIES[year]) for year in YEARS]},
                 {"legend": properties(show=True, position="Top", showTitle=False),
                  "categoryAxis": properties(axisType="Categorical", showAxisTitle=False),
@@ -80,7 +84,7 @@ def add_page(project, snapshot):
     definition["visual"]["visualContainerObjects"]["subTitle"] = properties(
         show=True, text="A zero-height bar represents zero negative-price hours.")
     write(chart, definition)
-    page.visual("coverage", (24, 373, 1312, 383), "tableEx", "Data coverage and negative-price hours",
+    page.visual("coverage", (24, 354, 1312, 402), "tableEx", "Data coverage and negative-price hours",
                 {"Values": [(TABLE, label) for _, label in FIELDS[1:]]},
                 {"values": properties(fontSize=11), "columnHeaders": properties(fontSize=12),
                  "grid": properties(rowPadding=2), "total": properties(totals=False)}, (month, "Ascending"))
@@ -97,7 +101,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--powerbi", type=Path, default=ROOT / "powerbi")
     args = parser.parse_args()
-    snapshot = read(SUMMARY)
+    snapshot = read(PUBLISHED)
     rows = snapshot["rows"]
     columns = {column for column, _ in FIELDS}
     if (snapshot["data_status"] != "historical" or snapshot["bidding_zone"] != "DE–LU"

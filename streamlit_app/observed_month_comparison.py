@@ -1,6 +1,8 @@
 """Show the historical monthly aggregates in the public demo."""
 
 import json
+import os
+from pathlib import Path
 
 import altair as alt
 import pandas as pd
@@ -8,12 +10,15 @@ import streamlit as st
 
 from data import PROJECT
 
-SNAPSHOT = PROJECT / "data/demo/observed/2026-vs-2025/monthly_summary.json"
+PUBLISHED = PROJECT / "data/demo/observed/2026-vs-2025/monthly_summary.json"
+LOCAL = PROJECT / "data/local/powerbi-annual/2026-vs-2025/observed_month_comparison.json"
 
 
 def render_observed_months(show_chart):
     try:
-        snapshot = json.loads(SNAPSHOT.read_text(encoding="utf-8"))
+        configured = os.environ.get("BAVARIA_OBSERVED_SNAPSHOT")
+        path = Path(configured) if configured else LOCAL if LOCAL.is_file() else PUBLISHED
+        snapshot = json.loads(path.read_text(encoding="utf-8"))
         if snapshot["data_status"] != "historical":
             raise ValueError("Expected historical prices.")
         rows = pd.DataFrame(snapshot["rows"]).sort_values("month_order")
@@ -21,7 +26,8 @@ def render_observed_months(show_chart):
         st.warning("The observed SMARD comparison could not be loaded.")
         return
 
-    st.subheader("Observed SMARD prices · January–November")
+    period = "January–December" if len(rows) == 12 else "January–November"
+    st.subheader(f"Observed SMARD prices · {period}")
     st.caption("Germany–Luxembourg day-ahead · matched delivery months in 2025 and 2026 · Europe/Berlin")
     chart = rows.melt(id_vars=["month"], value_vars=["negative_2025", "negative_2026"],
                       var_name="year", value_name="negative_hours")
@@ -47,7 +53,7 @@ def render_observed_months(show_chart):
         "negative_2026": "Negative h 2026",
         "negative_delta": "Δ negative h",
     }
-    st.dataframe(rows[list(columns)].rename(columns=columns), hide_index=True, row_height=30, height=380)
+    st.dataframe(rows[list(columns)].rename(columns=columns), hide_index=True, row_height=30, height=50 + 30 * len(rows))
     st.info("**21 November 2026 · 24 hours recovered.** " + snapshot["recovery_note"])
     st.caption("After 1 October 2025, hourly prices are the mean of four quarters. "
                "[Bundesnetzagentur | SMARD.de](https://www.smard.de/en/downloadcenter/download-market-data/) · "

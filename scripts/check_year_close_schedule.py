@@ -2,21 +2,27 @@
 
 import argparse
 from collections import Counter
+import csv
 from datetime import datetime, timezone
 from decimal import Decimal
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
 from update_year_close import ROOT, digest, read_csv, read_json, verify_release
 
 sys.path.insert(0, str(ROOT / "ingestion"))
 from add_power_bi_annual import FINDINGS, MARKET, export_snapshot, select_annual
+from observed_smard import PUBLISHED, SNAPSHOT
+from run_year_close_2026 import observed_smard_snapshot
 
 RELEASES = ("quarterly_baseline", "annual_release")
-SECTIONS = (*RELEASES, "power_bi")
+SECTIONS = ("quarterly_baseline", "observed_smard", "annual_release", "power_bi")
 
 
 def reconcile(output, as_of):
@@ -84,6 +90,62 @@ def check_power_bi_baseline(base, output):
     assert "financial scenarios pending" in snapshot["rows"][0]["release_label"]
 
 
+def check_smard_december(base, output, state, annual_export):
+    assert state["status"] == "ready" and state["months"] == 12 and state["through"] == "2026-12-31"
+    path = Path(state["snapshot"])
+    assert path == output / "powerbi" / SNAPSHOT
+    snapshot = read_json(path)
+    assert snapshot["data_status"] == state["data_status"] == "synthetic"
+    assert [row["month_order"] for row in snapshot["rows"]] == list(range(1, 13))
+    annual_data = {(str(row["year"]), row["month_order"]): (row["priced_hours"], row["negative_hours"])
+                   for row in read_json(annual_export)["rows"] if row["row_type"] == "month"}
+    for row in snapshot["rows"]:
+        for year in ("2025", "2026"):
+            assert (row["expected_hours"], row[f"negative_{year}"]) == annual_data[year, row["month_order"]]
+        assert all(row[field] is None for field in ("direct_2025", "direct_2026", "recovered_2026", "verified_2026"))
+    assert snapshot["rows"][-1]["expected_hours"] == 744
+    assert "recovery_note" not in snapshot
+
+    with TemporaryDirectory(prefix="incomplete-smard-", dir=output) as test_dir:
+        test = Path(test_dir)
+        version = state["release"]
+        bi = test / "baseline" / "bi" / version
+        bi.mkdir(parents=True)
+        prices = bi / "day_ahead_intervals.csv"
+        original = base / "bi" / version / prices.name
+        omitted = False
+        berlin = ZoneInfo("Europe/Berlin")
+        with original.open(encoding="utf-8", newline="") as source, prices.open("w", encoding="utf-8", newline="") as target:
+            reader = csv.DictReader(source)
+            writer = csv.DictWriter(target, reader.fieldnames)
+            writer.writeheader()
+            for row in reader:
+                start = datetime.fromisoformat(row["start_utc"]).replace(tzinfo=timezone.utc).astimezone(berlin)
+                if not omitted and row["resolution_minutes"] == "60" and (start.year, start.month) == (2026, 12):
+                    omitted = True
+                    continue
+                writer.writerow(row)
+        assert omitted
+        metadata = read_json(original.with_name("bi_manifest.json"))
+        # Recompute the file hash so the hourly validation catches the omission.
+        metadata["sha256"][prices.name] = digest(prices)
+        prices.with_name("bi_manifest.json").write_text(json.dumps(metadata), encoding="utf-8")
+        previous = test / "powerbi" / SNAPSHOT
+        previous.parent.mkdir()
+        shutil.copyfile(PUBLISHED, previous)
+        previous_bytes = previous.read_bytes()
+        args = SimpleNamespace(synthetic=True, release=version)
+        without_baseline = observed_smard_snapshot(args, test, test / "baseline", {"status": "retry_needed"})
+        assert without_baseline["status"] == "waiting_for_baseline"
+        rejected = observed_smard_snapshot(args, test, test / "baseline", {"status": "ready"})
+        assert rejected["status"] == "retry_needed" and "2026-12" in rejected["detail"]
+        assert previous.read_bytes() == previous_bytes
+        prior = read_json(previous)
+        assert len(prior["rows"]) == 11 and "Fraunhofer Energy-Charts" in prior["recovery_note"]
+    print("SMARD December verified: 744 delivery hours in both years. An incomplete month preserved all eleven previous months and the Fraunhofer note.")
+    return path
+
+
 def check_schedule(output):
     assert not output.exists(), f"Use an empty rehearsal output: {output}"
     before = reconcile(output, "2026-12-31")
@@ -110,6 +172,8 @@ def check_schedule(output):
     hashes = [digest(file) for file in manifests]
     export = check_power_bi(full, output, after["power_bi"], annual)
     export_hash = digest(export)
+    observed = check_smard_december(base, output, after["observed_smard"], export)
+    observed_hash = digest(observed)
     check_power_bi_baseline(base, output)
 
     repeat = reconcile(output, "2027-01-11")
@@ -117,6 +181,7 @@ def check_schedule(output):
     assert all(not repeat[section].get("built") for section in SECTIONS)
     assert [digest(file) for file in manifests] == hashes
     assert not repeat["power_bi"]["updated"] and digest(export) == export_hash
+    assert not repeat["observed_smard"]["updated"] and digest(observed) == observed_hash
     print("Power BI export verified: 16 annual metrics, 24 monthly points, complete hourly coverage and zero negative-price counts.")
     print("Synthetic 2026 quarterly baseline and full annual release verified, with identical market and Forchheim data.")
     print("The annual runner skipped the open year and preserved both releases on repeat.")

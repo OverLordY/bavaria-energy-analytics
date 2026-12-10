@@ -25,5 +25,6 @@ os.environ["BAVARIA_DATA_ROOT"] = str(APP_DIR.parent / "data" / "demo")
 os.environ["BAVARIA_RELEASE"] = "2026-12-02"
 os.environ["BAVARIA_QUARTER_ROOT"] = str(APP_DIR.parent / "data/demo/quarterly/2027-Q1")
 os.environ["BAVARIA_ANNUAL_ROOT"] = str(APP_DIR.parent / "data/demo/annual/2026-vs-2025")
+os.environ["BAVARIA_OBSERVED_SNAPSHOT"] = str(APP_DIR.parent / "data/demo/observed/2026-vs-2025/monthly_summary.json")
 refresh_modules(tuple((name, (APP_DIR / f"{name}.py").stat().st_mtime_ns) for name in APP_MODULES))
 runpy.run_path(str(APP_DIR / "app.py"), run_name="__main__")

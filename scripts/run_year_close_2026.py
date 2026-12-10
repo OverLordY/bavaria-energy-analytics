@@ -12,6 +12,7 @@ from update_year_close import BERLIN, CLOSE, ROOT, read_json, require, verify_re
 
 sys.path.insert(0, str(ROOT / "ingestion"))
 from add_power_bi_annual import DATA_FOLDER, SNAPSHOT, export_snapshot, select_annual
+from observed_smard import PUBLISHED, SNAPSHOT as OBSERVED_SNAPSHOT, compare, save_snapshot
 
 LOCAL = ROOT / "data/local"
 
@@ -66,6 +67,23 @@ def power_bi_snapshot(args, root):
         return {"status": "retry_needed", "detail": str(error)}
 
 
+def observed_smard_snapshot(args, root, baseline, market_result):
+    output = root / "powerbi" if args.synthetic else DATA_FOLDER
+    destination = output / OBSERVED_SNAPSHOT
+    if market_result["status"] != "ready":
+        return {"status": "waiting_for_baseline", "snapshot": str(destination)}
+    try:
+        snapshot = compare(baseline / "bi" / args.release, baseline / "history/source_csv", 12,
+                           destination if destination.is_file() else PUBLISHED, synthetic=args.synthetic)
+        snapshot["release"] = args.release
+        changed = save_snapshot(destination, snapshot)
+        return {"status": "ready", "release": args.release, "months": len(snapshot["rows"]),
+                "through": snapshot["through"], "data_status": snapshot["data_status"],
+                "snapshot": str(destination), "updated": changed}
+    except (OSError, ValueError, KeyError) as error:
+        return {"status": "retry_needed", "snapshot": str(destination), "detail": str(error)}
+
+
 def reconcile(args):
     today = args.as_of or datetime.now(BERLIN).date()
     root = args.output_root.resolve()
@@ -75,9 +93,10 @@ def reconcile(args):
     baseline = root / f"{args.release}-quarterly"
     full = root / args.release
     if today < CLOSE:
-        market_result = annual_result = power_bi = {"status": "open"}
+        market_result = annual_result = power_bi = observed_smard = {"status": "open"}
     else:
         market_result = checked(args, baseline, root / "quarterly-baseline.log", quarterly_only=True)
+        observed_smard = observed_smard_snapshot(args, root, baseline, market_result)
         annual_result = (checked(args, full, root / "annual-close.log", baseline=baseline)
                          if market_result["status"] == "ready" else {"status": "waiting_for_baseline"})
         power_bi = power_bi_snapshot(args, root)
@@ -85,14 +104,16 @@ def reconcile(args):
         "data_status": "synthetic" if args.synthetic else "historical",
         "as_of": str(today), "time_zone": "Europe/Berlin",
         "quarterly_baseline": market_result, "annual_release": annual_result,
+        "observed_smard": observed_smard,
         "power_bi": power_bi,
         "complete": (market_result["status"] == annual_result["status"] == power_bi["status"] == "ready"
+                     and observed_smard["status"] == "ready"
                      and power_bi.get("scope") == "full" and power_bi["release"] >= args.release),
     }
-    status["changed"] = [section for section in ("quarterly_baseline", "annual_release", "power_bi")
+    status["changed"] = [section for section in ("quarterly_baseline", "observed_smard", "annual_release", "power_bi")
                          if status[section]["status"] != "open"
                          and (status[section]["status"] != previous.get(section, {}).get("status")
-                              or (section == "power_bi" and power_bi.get("updated")))]
+                              or status[section].get("updated"))]
     payload = json.dumps(status, ensure_ascii=False, indent=2) + "\n"
     with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", newline="\n", dir=root, delete=False) as file:
         temporary = Path(file.name)
