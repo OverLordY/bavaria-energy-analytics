@@ -39,9 +39,10 @@ jobs:
         run: uv run --locked --extra demo python -X utf8 scripts/check_quarterly_schedule.py --baseline data/local/year-close-schedule-fixture/2027-01-04-quarterly --output data/local/quarterly-schedule-fixture
       - name: Verify annual and quarterly Cloud data and app routes
         run: uv run --locked --extra demo python -X utf8 scripts/check_fixture.py --year-close-root data/local/year-close-schedule-fixture/2027-01-04 --quarter-baseline-root data/local/year-close-schedule-fixture/2027-01-04-quarterly --quarter-root data/local/quarterly-schedule-fixture/2027-Q1
-      - name: Verify the synthetic Power BI annual page
+      - name: Verify the Power BI annual and observed SMARD pages
         shell: bash
         run: |
           uv run --locked --extra demo python -X utf8 ingestion/add_power_bi_annual.py
+          uv run --locked --extra demo python -X utf8 ingestion/add_power_bi_observed.py
           git diff --exit-code -- powerbi
           test -z "$(git ls-files --others --exclude-standard -- powerbi)"

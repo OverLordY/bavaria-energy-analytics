@@ -143,13 +143,16 @@ On **2026 vs 2025**, compare 16 annual metrics for prices, solar, storage and pr
 
 The report uses its embedded synthetic release by default. After year close, `scripts/run_year_close_2026.py` prepares the same verified release used by local Streamlit. In Power Query, set `AnnualComparisonFolder` once to the absolute path of `data/local/powerbi-annual/2026-vs-2025`. After `power_bi` is **ready**, run **Home → Refresh** to load the prepared release. If a month has a zero-height bar, it has zero negative-price hours. All priced hours are checked during release validation. [Annual refresh guide](docs/YEAR_CLOSE_2026_UK.md#річні-висновки-в-power-bi)
 
-To regenerate the report with its embedded synthetic release, run:
+Open **2026 vs 2025 · SMARD** for the same four historical months shown in Streamlit. The page embeds the [published monthly summary](data/demo/observed/2026-vs-2025/monthly_summary.json) and shows direct SMARD coverage alongside the 24 hours recovered through Fraunhofer Energy-Charts.
+
+To regenerate both annual comparison pages, run:
 
 ```text
 uv run --locked --extra demo python -X utf8 ingestion/add_power_bi_annual.py
+uv run --locked --extra demo python -X utf8 ingestion/add_power_bi_observed.py
 ```
 
-GitHub Actions checks the synthetic annual refresh on Windows and Ubuntu, including the snapshot, source checksums, monthly coverage and repeatability. It also regenerates the embedded demo and checks that it matches the committed report.
+GitHub Actions checks the synthetic annual refresh on Windows and Ubuntu, including the snapshot, source checksums, monthly coverage and repeatability. It also regenerates both comparison pages and checks that they match the committed report.
 
 ## Model lineage
 

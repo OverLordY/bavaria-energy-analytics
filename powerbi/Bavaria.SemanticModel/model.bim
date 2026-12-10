@@ -1229,6 +1229,115 @@
             }
           }
         ]
+      },
+      {
+        "name": "Observed price months",
+        "lineageTag": "121098a0-7d92-5c9d-8775-8325f2162473",
+        "columns": [
+          {
+            "name": "Month order",
+            "sourceColumn": "month_order",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "749d0406-c4a8-5911-807b-d7f6fc49a86a",
+            "isHidden": true
+          },
+          {
+            "name": "Month",
+            "sourceColumn": "month",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "lineageTag": "7e6a4a51-8c14-52ff-8ecf-1e5daeb2288f",
+            "sortByColumn": "Month order"
+          },
+          {
+            "name": "Expected h per year",
+            "sourceColumn": "expected_hours",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "072bf0d4-6088-5ccc-b793-b7215a82a3ae"
+          },
+          {
+            "name": "Direct SMARD h 2025",
+            "sourceColumn": "direct_2025",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "0a0635ff-74a4-527e-bf61-7c043ca79a59"
+          },
+          {
+            "name": "Negative h 2025",
+            "sourceColumn": "negative_2025",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "0013b254-61cf-5122-8f30-effea5a6f692"
+          },
+          {
+            "name": "Direct SMARD h 2026",
+            "sourceColumn": "direct_2026",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "0af1dec4-feeb-5c5d-afb8-af4244b8a9ff"
+          },
+          {
+            "name": "Recovered h 2026",
+            "sourceColumn": "recovered_2026",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "390abf04-f8c1-534e-95a4-509d4c57f320"
+          },
+          {
+            "name": "Verified h 2026",
+            "sourceColumn": "verified_2026",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "f19fb0d3-eff2-5ebc-8cba-f364a7793e53"
+          },
+          {
+            "name": "Negative h 2026",
+            "sourceColumn": "negative_2026",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "7c619fbd-6617-5acd-8500-b28bbdb235ef"
+          },
+          {
+            "name": "Δ negative h",
+            "sourceColumn": "negative_delta",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "lineageTag": "115aadb2-fb4b-5d79-aacc-a2bd96c81cd0"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Observed 2025",
+            "expression": "SUM('Observed price months'[Negative h 2025])",
+            "formatString": "#,0",
+            "lineageTag": "e10619da-baaf-5625-a0bd-e55e74e77a2b"
+          },
+          {
+            "name": "Observed 2026",
+            "expression": "SUM('Observed price months'[Negative h 2026])",
+            "formatString": "#,0",
+            "lineageTag": "93615f52-5657-53b1-bd17-5c02ad3ec689"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Observed price months",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Json.Document(\"[{\"\"month_order\"\":1,\"\"month\"\":\"\"January\"\",\"\"expected_hours\"\":744,\"\"direct_2025\"\":744,\"\"negative_2025\"\":14,\"\"direct_2026\"\":744,\"\"recovered_2026\"\":0,\"\"verified_2026\"\":744,\"\"negative_2026\"\":2,\"\"negative_delta\"\":-12},{\"\"month_order\"\":2,\"\"month\"\":\"\"February\"\",\"\"expected_hours\"\":672,\"\"direct_2025\"\":672,\"\"negative_2025\"\":0,\"\"direct_2026\"\":672,\"\"recovered_2026\"\":0,\"\"verified_2026\"\":672,\"\"negative_2026\"\":7,\"\"negative_delta\"\":7},{\"\"month_order\"\":3,\"\"month\"\":\"\"March\"\",\"\"expected_hours\"\":743,\"\"direct_2025\"\":743,\"\"negative_2025\"\":30,\"\"direct_2026\"\":743,\"\"recovered_2026\"\":0,\"\"verified_2026\"\":743,\"\"negative_2026\"\":33,\"\"negative_delta\"\":3},{\"\"month_order\"\":11,\"\"month\"\":\"\"November\"\",\"\"expected_hours\"\":720,\"\"direct_2025\"\":720,\"\"negative_2025\"\":0,\"\"direct_2026\"\":696,\"\"recovered_2026\"\":24,\"\"verified_2026\"\":720,\"\"negative_2026\"\":0,\"\"negative_delta\"\":0}]\"),",
+                "    Rows = Table.FromRecords(Source, {\"month_order\", \"month\", \"expected_hours\", \"direct_2025\", \"negative_2025\", \"direct_2026\", \"recovered_2026\", \"verified_2026\", \"negative_2026\", \"negative_delta\"}),",
+                "    Typed = Table.TransformColumnTypes(Rows, {{\"month_order\", Int64.Type}, {\"month\", type text}, {\"expected_hours\", Int64.Type}, {\"direct_2025\", Int64.Type}, {\"negative_2025\", Int64.Type}, {\"direct_2026\", Int64.Type}, {\"recovered_2026\", Int64.Type}, {\"verified_2026\", Int64.Type}, {\"negative_2026\", Int64.Type}, {\"negative_delta\", Int64.Type}}, \"en-US\")",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ]
       }
     ],
     "relationships": [
