@@ -145,7 +145,12 @@ Open [the local dashboard](http://127.0.0.1:8501). The app identifies the synthe
 
 **Power BI Desktop on Windows**
 
-Open [Bavaria.pbip](powerbi/Bavaria.pbip). Set its DataFolder parameter to the absolute path of data/local/fixture/bi/2026-12-02 and refresh. The two scenario tables resolve sibling directories from the same data root. The bundled report map contains synthetic district shapes. The historical project copy keeps its separate BKG map and refreshable data sources.
+1. Clone the repository into a new folder. From the repository root, run `uv sync --locked --extra demo` and `uv run --locked --extra demo python -X utf8 scripts/build_fixture.py` to prepare the synthetic source files.
+2. Open [Bavaria.pbip](powerbi/Bavaria.pbip) in Power BI Desktop. Open **Home → Transform data**. In Power Query, go to **Home → Manage Parameters** and set `DataFolder` to the absolute path of `data/local/fixture/bi/2026-12-02` in your clone. Select **Close & Apply**.
+3. In Power BI Desktop, select **Home → Refresh** and wait for it to finish. Open **2026 vs 2025 · SMARD**, then save the project with **Ctrl+S**. If prompted to upgrade the semantic model to TMDL, choose **Don't upgrade** to keep the repository's model format.
+4. Close Power BI Desktop and reopen the same local `Bavaria.pbip`. On **2026 vs 2025 · SMARD**, confirm that the chart and coverage table show January through November and that the Fraunhofer note records the 24 recovered hours on 21 November 2026. A second **Refresh** is unnecessary because the saved project has a local data cache. Each new clone needs the first refresh and save.
+
+The two scenario tables resolve sibling directories from the same data root. The bundled report map contains synthetic district shapes. The historical project copy keeps its separate BKG map and refreshable data sources.
 
 On **2026 vs 2025**, compare 16 annual metrics for prices, solar, storage and procurement, then inspect negative-price hours for each month in both years. The 24 chart points and both years’ priced-hour counts come from the same verified synthetic release as the [Streamlit annual comparison](https://bavaria-energy-analytics.streamlit.app/?section=2026+vs+2025). The demo shows 51 negative-price hours in 2025 and 42 in 2026. Each year has 8,760 priced hourly intervals.
 
