@@ -301,17 +301,24 @@ def check_observed_view(app):
         (1, "January", 744, 744, 14, 744, 0, 744, 2, -12),
         (2, "February", 672, 672, 0, 672, 0, 672, 7, 7),
         (3, "March", 743, 743, 30, 743, 0, 743, 33, 3),
+        (4, "April", 720, 720, 75, 720, 0, 720, 123, 48),
+        (5, "May", 744, 744, 129, 744, 0, 744, 77, -52),
+        (6, "June", 720, 720, 141, 720, 0, 720, 49, -92),
+        (7, "July", 744, 744, 12, 744, 0, 744, 79, 67),
+        (8, "August", 744, 744, 64, 744, 0, 744, 54, -10),
+        (9, "September", 720, 720, 60, 720, 0, 720, 38, -22),
+        (10, "October", 745, 745, 48, 745, 0, 745, 2, -46),
         (11, "November", 720, 720, 0, 696, 24, 720, 0, 0),
     ]
-    assert len(snapshot["rows"]) == 4 and all(set(row) == set(columns) for row in snapshot["rows"])
+    assert len(snapshot["rows"]) == 11 and all(set(row) == set(columns) for row in snapshot["rows"])
     assert [tuple(row[key] for key in columns) for row in snapshot["rows"]] == expected
-    assert any("Observed SMARD prices" in title.value for title in app.subheader)
+    assert any("Observed SMARD prices · January–November" in title.value for title in app.subheader)
     assert len(app.dataframe) == 1
     assert list(app.dataframe[0].value.itertuples(index=False, name=None)) == [row[1:] for row in expected]
     assert any("24 hours recovered" in notice.value and snapshot["recovery_note"] in notice.value for notice in app.info)
     charts = [chart for chart in app.get("vega_lite_chart") if "market_month" not in chart.proto.spec]
     assert len(charts) == 1 and "negative_hours" in charts[0].proto.spec
-    print("Cloud historical SMARD block verified: four aggregate rows only and 24 hours recovered through Fraunhofer.")
+    print("Cloud historical SMARD block verified: eleven aggregate rows only and 24 hours recovered through Fraunhofer.")
 
 
 def check_cloud_annual(public, built):

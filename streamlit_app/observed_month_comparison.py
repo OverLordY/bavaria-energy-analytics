@@ -21,8 +21,8 @@ def render_observed_months(show_chart):
         st.warning("The observed SMARD comparison could not be loaded.")
         return
 
-    st.subheader("Observed SMARD prices · selected months")
-    st.caption("January, February, March and November · Germany–Luxembourg day-ahead · Europe/Berlin")
+    st.subheader("Observed SMARD prices · January–November")
+    st.caption("Germany–Luxembourg day-ahead · matched delivery months in 2025 and 2026 · Europe/Berlin")
     chart = rows.melt(id_vars=["month"], value_vars=["negative_2025", "negative_2026"],
                       var_name="year", value_name="negative_hours")
     chart["year"] = chart["year"].str[-4:]
@@ -47,7 +47,7 @@ def render_observed_months(show_chart):
         "negative_2026": "Negative h 2026",
         "negative_delta": "Δ negative h",
     }
-    st.dataframe(rows[list(columns)].rename(columns=columns), hide_index=True)
+    st.dataframe(rows[list(columns)].rename(columns=columns), hide_index=True, row_height=30, height=380)
     st.info("**21 November 2026 · 24 hours recovered.** " + snapshot["recovery_note"])
     st.caption("After 1 October 2025, hourly prices are the mean of four quarters. "
                "[Bundesnetzagentur | SMARD.de](https://www.smard.de/en/downloadcenter/download-market-data/) · "

@@ -16,9 +16,9 @@ In the 2024–2025 historical replay, battery dispatch increased operating cash 
 
 ## Live demo
 
-[Open the live Streamlit demo](https://bavaria-energy-analytics.streamlit.app/) at **Project findings**. It presents historical aggregate findings and their sources. The interactive sections use synthetic market, solar irradiance, capacity, Redispatch and financial values. The annual page also shows four months of historical market aggregates. All eight sections are available without signing in. The map uses official names and boundaries for the 96 Bavarian districts and independent cities (1 January 2025). © BKG (2026) dl-de/by-2-0. Bavaria extract with selected attributes. [BKG attribution](https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_vg_nuts.pdf) · [Licence](https://www.govdata.de/dl-de/by-2-0)
+[Open the live Streamlit demo](https://bavaria-energy-analytics.streamlit.app/) at **Project findings**. It presents historical aggregate findings and their sources. The interactive sections use synthetic market, solar irradiance, capacity, Redispatch and financial values. The annual page also shows January–November historical market aggregates. All eight sections are available without signing in. The map uses official names and boundaries for the 96 Bavarian districts and independent cities (1 January 2025). © BKG (2026) dl-de/by-2-0. Bavaria extract with selected attributes. [BKG attribution](https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_vg_nuts.pdf) · [Licence](https://www.govdata.de/dl-de/by-2-0)
 
-[2026 vs 2025](https://bavaria-energy-analytics.streamlit.app/?section=2026+vs+2025) shows observed SMARD monthly totals and data coverage for January, February, March and November. The same page includes a labelled synthetic full-year example for electricity prices, Forchheim irradiance, battery storage and procurement.
+[2026 vs 2025](https://bavaria-energy-analytics.streamlit.app/?section=2026+vs+2025) shows observed SMARD monthly totals and data coverage for every month from January through November in 2025 and 2026. The same page includes a labelled synthetic full-year example for electricity prices, Forchheim irradiance, battery storage and procurement.
 
 [Day & week prices](https://bavaria-energy-analytics.streamlit.app/?section=Day+%26+week+prices) uses synthetic DE–LU data through 31 December 2026. Choose Day for price quartiles, Week for price ranges or Heatmap for a month of negative-price patterns by delivery day and local hour. The hourly view starts in January 2025 and the native-style 15-minute view on 1 October 2025. The district picker provides local capacity context. Bavaria shares the DE–LU day-ahead price for each delivery interval. The Forchheim household PV example compares exporting surplus with storing it for later use based on the rates and battery efficiency you enter.
 
@@ -45,14 +45,22 @@ January–November 2026 had **109 fewer hours with negative hourly prices** than
 
 The January–November 2026 audit covered all 8,016 hourly values and 32,064 native quarter-hour values. The direct SMARD export lacked the 96 prices for 21 November. The audit recovered them from the SMARD series archived by Fraunhofer Energy-Charts after an exact match on 192 neighbouring intervals. [SMARD market data](https://www.smard.de/en/downloadcenter/download-market-data) · [Fraunhofer Energy-Charts API](https://api.energy-charts.info/)
 
-### Observed comparison for four months
+### Observed SMARD comparison for January–November
 
 | Month | Expected hours per year | Direct prices 2025 | Negative hours 2025 | Direct prices 2026 | Recovered hours 2026 | Verified hours 2026 | Negative hours 2026 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | January | 744 | 744 | 14 | 744 | 0 | 744 | 2 |
 | February | 672 | 672 | 0 | 672 | 0 | 672 | 7 |
 | March | 743 | 743 | 30 | 743 | 0 | 743 | 33 |
+| April | 720 | 720 | 75 | 720 | 0 | 720 | 123 |
+| May | 744 | 744 | 129 | 744 | 0 | 744 | 77 |
+| June | 720 | 720 | 141 | 720 | 0 | 720 | 49 |
+| July | 744 | 744 | 12 | 744 | 0 | 744 | 79 |
+| August | 744 | 744 | 64 | 744 | 0 | 744 | 54 |
+| September | 720 | 720 | 60 | 720 | 0 | 720 | 38 |
+| October | 745 | 745 | 48 | 745 | 0 | 745 | 2 |
 | November | 720 | 720 | 0 | 696 | 24 | 720 | 0 |
+| **January–November** | **8,016** | **8,016** | **573** | **7,992** | **24** | **8,016** | **464** |
 
 The direct export lacked **24 hours on 21 November 2026**. The SMARD series archived by Fraunhofer Energy-Charts supplied all 96 quarter-hour prices and each was positive. The 192 overlapping quarter-hour prices on 20 and 22 November agreed with the direct export. [Bundesnetzagentur | SMARD.de](https://www.smard.de/en/downloadcenter/download-market-data/) · [Fraunhofer Energy-Charts](https://api.energy-charts.info/)
 
@@ -143,7 +151,7 @@ On **2026 vs 2025**, compare 16 annual metrics for prices, solar, storage and pr
 
 The report uses its embedded synthetic release by default. After year close, `scripts/run_year_close_2026.py` prepares the same verified release used by local Streamlit. In Power Query, set `AnnualComparisonFolder` once to the absolute path of `data/local/powerbi-annual/2026-vs-2025`. After `power_bi` is **ready**, run **Home → Refresh** to load the prepared release. If a month has a zero-height bar, it has zero negative-price hours. All priced hours are checked during release validation. [Annual refresh guide](docs/YEAR_CLOSE_2026_UK.md#річні-висновки-в-power-bi)
 
-Open **2026 vs 2025 · SMARD** for the same four historical months shown in Streamlit. The page embeds the [published monthly summary](data/demo/observed/2026-vs-2025/monthly_summary.json) and shows direct SMARD coverage alongside the 24 hours recovered through Fraunhofer Energy-Charts.
+Open **2026 vs 2025 · SMARD** for the same eleven historical months shown in Streamlit. The page embeds the [published monthly summary](data/demo/observed/2026-vs-2025/monthly_summary.json) and shows direct SMARD coverage alongside the 24 hours recovered through Fraunhofer Energy-Charts.
 
 To regenerate both annual comparison pages, run:
 

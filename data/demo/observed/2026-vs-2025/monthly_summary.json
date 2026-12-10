@@ -11,9 +11,9 @@
       "direct_2025": 744,
       "negative_2025": 14,
       "direct_2026": 744,
+      "negative_2026": 2,
       "recovered_2026": 0,
       "verified_2026": 744,
-      "negative_2026": 2,
       "negative_delta": -12
     },
     {
@@ -23,9 +23,9 @@
       "direct_2025": 672,
       "negative_2025": 0,
       "direct_2026": 672,
+      "negative_2026": 7,
       "recovered_2026": 0,
       "verified_2026": 672,
-      "negative_2026": 7,
       "negative_delta": 7
     },
     {
@@ -35,10 +35,94 @@
       "direct_2025": 743,
       "negative_2025": 30,
       "direct_2026": 743,
+      "negative_2026": 33,
       "recovered_2026": 0,
       "verified_2026": 743,
-      "negative_2026": 33,
       "negative_delta": 3
+    },
+    {
+      "month_order": 4,
+      "month": "April",
+      "expected_hours": 720,
+      "direct_2025": 720,
+      "negative_2025": 75,
+      "direct_2026": 720,
+      "negative_2026": 123,
+      "recovered_2026": 0,
+      "verified_2026": 720,
+      "negative_delta": 48
+    },
+    {
+      "month_order": 5,
+      "month": "May",
+      "expected_hours": 744,
+      "direct_2025": 744,
+      "negative_2025": 129,
+      "direct_2026": 744,
+      "negative_2026": 77,
+      "recovered_2026": 0,
+      "verified_2026": 744,
+      "negative_delta": -52
+    },
+    {
+      "month_order": 6,
+      "month": "June",
+      "expected_hours": 720,
+      "direct_2025": 720,
+      "negative_2025": 141,
+      "direct_2026": 720,
+      "negative_2026": 49,
+      "recovered_2026": 0,
+      "verified_2026": 720,
+      "negative_delta": -92
+    },
+    {
+      "month_order": 7,
+      "month": "July",
+      "expected_hours": 744,
+      "direct_2025": 744,
+      "negative_2025": 12,
+      "direct_2026": 744,
+      "negative_2026": 79,
+      "recovered_2026": 0,
+      "verified_2026": 744,
+      "negative_delta": 67
+    },
+    {
+      "month_order": 8,
+      "month": "August",
+      "expected_hours": 744,
+      "direct_2025": 744,
+      "negative_2025": 64,
+      "direct_2026": 744,
+      "negative_2026": 54,
+      "recovered_2026": 0,
+      "verified_2026": 744,
+      "negative_delta": -10
+    },
+    {
+      "month_order": 9,
+      "month": "September",
+      "expected_hours": 720,
+      "direct_2025": 720,
+      "negative_2025": 60,
+      "direct_2026": 720,
+      "negative_2026": 38,
+      "recovered_2026": 0,
+      "verified_2026": 720,
+      "negative_delta": -22
+    },
+    {
+      "month_order": 10,
+      "month": "October",
+      "expected_hours": 745,
+      "direct_2025": 745,
+      "negative_2025": 48,
+      "direct_2026": 745,
+      "negative_2026": 2,
+      "recovered_2026": 0,
+      "verified_2026": 745,
+      "negative_delta": -46
     },
     {
       "month_order": 11,
@@ -47,9 +131,9 @@
       "direct_2025": 720,
       "negative_2025": 0,
       "direct_2026": 696,
+      "negative_2026": 0,
       "recovered_2026": 24,
       "verified_2026": 720,
-      "negative_2026": 0,
       "negative_delta": 0
     }
   ],

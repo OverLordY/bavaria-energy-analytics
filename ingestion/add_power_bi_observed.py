@@ -68,9 +68,9 @@ def add_page(project, snapshot):
         "objects": {"background": [{"properties": {"color": color(BG), "transparency": literal(0)}}]},
     })
     page = Page(path)
-    page.header(page_name, "Observed DE–LU day-ahead prices · January, February, March and November · Europe/Berlin")
+    page.header(page_name, "Observed DE–LU day-ahead prices · January–November · Europe/Berlin")
     month = (TABLE, "Month")
-    page.visual("comparison", (24, 126, 1312, 308), "clusteredColumnChart", "Hours with a negative day-ahead price",
+    page.visual("comparison", (24, 124, 1312, 235), "clusteredColumnChart", "Hours with a negative day-ahead price",
                 {"Category": [month], "Y": [(TABLE, SERIES[year]) for year in YEARS]},
                 {"legend": properties(show=True, position="Top", showTitle=False),
                  "categoryAxis": properties(axisType="Categorical", showAxisTitle=False),
@@ -80,14 +80,14 @@ def add_page(project, snapshot):
     definition["visual"]["visualContainerObjects"]["subTitle"] = properties(
         show=True, text="A zero-height bar represents zero negative-price hours.")
     write(chart, definition)
-    page.visual("coverage", (24, 452, 1312, 234), "tableEx", "Data coverage and negative-price hours",
+    page.visual("coverage", (24, 373, 1312, 383), "tableEx", "Data coverage and negative-price hours",
                 {"Values": [(TABLE, label) for _, label in FIELDS[1:]]},
                 {"values": properties(fontSize=11), "columnHeaders": properties(fontSize=12),
-                 "grid": properties(rowPadding=4), "total": properties(totals=False)}, (month, "Ascending"))
-    page.text("recovery-title", "21 November 2026 · 24 hours recovered", (24, 704, 1312, 54), 23, DARK)
-    page.text("recovery-note", snapshot["recovery_note"], (24, 758, 1312, 94), 17, DARK)
+                 "grid": properties(rowPadding=2), "total": properties(totals=False)}, (month, "Ascending"))
+    page.text("recovery-title", "21 November 2026 · 24 hours recovered", (24, 765, 1312, 54), 23, DARK)
+    page.text("recovery-note", snapshot["recovery_note"], (24, 820, 1312, 78), 16, DARK)
     page.text("source", "Sources · Bundesnetzagentur | SMARD.de and Fraunhofer Energy-Charts. "
-              "After 1 October 2025, hourly prices are the mean of four quarters.", (24, 883, 1312, 52), 13)
+              "After 1 October 2025, hourly prices are the mean of four quarters.", (24, 906, 1312, 48), 13)
     index["pageOrder"] = [page_id for page_id in index["pageOrder"] if page_id != PAGE_ID]
     index["pageOrder"].insert(index["pageOrder"].index(ANNUAL_ID) + 1, PAGE_ID)
     write(pages / "pages.json", index)
@@ -102,12 +102,12 @@ def main():
     columns = {column for column, _ in FIELDS}
     if (snapshot["data_status"] != "historical" or snapshot["bidding_zone"] != "DE–LU"
             or snapshot["time_zone"] != "Europe/Berlin" or snapshot["through"] != "2026-11-30"
-            or [row["month_order"] for row in rows] != [1, 2, 3, 11]
+            or [row["month_order"] for row in rows] != list(range(1, 12))
             or any(set(row) != columns for row in rows)):
-        raise ValueError("Expected the four published historical monthly aggregates.")
+        raise ValueError("Expected the eleven published January–November historical monthly aggregates.")
     add_model(args.powerbi, rows)
     add_page(args.powerbi, snapshot)
-    print("Built 2026 vs 2025 · SMARD from the four published monthly aggregates.")
+    print("Built 2026 vs 2025 · SMARD from the eleven published monthly aggregates.")
 
 
 if __name__ == "__main__":
