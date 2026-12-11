@@ -399,7 +399,10 @@ def procurement_page(release, _metadata):
 def findings_page():
     docs = Path(__file__).resolve().parents[1] / "docs"
     with st.container(key="project_findings"):
-        st.markdown((docs / "PROJECT_FINDINGS.md").read_text(encoding="utf-8"))
+        findings = (docs / "PROJECT_FINDINGS.md").read_text(encoding="utf-8")
+        for section in ("year-close", "quarterly"):
+            findings = findings.replace(f"<!-- {section}:start -->", "").replace(f"<!-- {section}:end -->", "")
+        st.markdown(findings)
         with st.expander("Read the methodology and 2026 year-close checklist"):
             st.markdown((docs / "PROJECT_METHODS.md").read_text(encoding="utf-8"))
 
