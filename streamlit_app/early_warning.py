@@ -26,6 +26,100 @@ def read_replay(summary_path, hours_path, versions):
     return summary, hours
 
 
+def error_groups(hours, flag, dimension):
+    import calendar
+    time = pd.to_datetime(hours.delivery_local, utc=True).dt.tz_convert("Europe/Berlin")
+    keys, names = {
+        "Month": (time.dt.month - 1, list(calendar.month_abbr)[1:]),
+        "Hour": (time.dt.hour, [f"{i:02}:00" for i in range(24)]),
+        "Weekday": (time.dt.day_of_week, list(calendar.day_name)),
+    }[dimension]
+    alert, negative = hours[flag], hours.negative
+    rows = pd.DataFrame({
+        "Hours": 1, "Negative": negative, "Alerts": alert, "Correct alerts": alert & negative,
+        "False alerts": alert & ~negative, "Missed": ~alert & negative,
+        "Expected": hours.probability,
+    }).groupby(keys).sum().reset_index(drop=True)
+    rows.insert(0, dimension, names)
+    rows["False / alerts"] = rows["False alerts"] / rows.Alerts.where(rows.Alerts > 0)
+    rows["Missed / negative"] = rows.Missed / rows.Negative.where(rows.Negative > 0)
+    rows["Mean forecast"] = rows.pop("Expected") / rows.Hours
+    rows["Observed"] = rows.Negative / rows.Hours
+    return rows
+
+
+def show_errors(hours, flag, choice, show_chart):
+    st.subheader(f"Where did {choice} make mistakes?")
+    dimension = st.radio("Group all 2025 hours by", ["Month", "Hour", "Weekday"],
+                         horizontal=True, key="warning_group")
+    rows = error_groups(hours, flag, dimension)
+    fields = ["False alerts", "Missed"]
+    for field in fields:
+        peak = rows[field].max()
+        names = ", ".join(rows.loc[rows[field].eq(peak), dimension])
+        st.write(f"Peak count · {field.lower()} · **{names}** ({peak} each)" if ", " in names
+                 else f"Peak count · {field.lower()} · **{names}** ({peak})")
+    long = rows.melt(id_vars=[dimension, "Hours", "Negative", "Alerts"], value_vars=fields,
+                     var_name="Error", value_name="Count")
+    chart = alt.Chart(long).mark_bar().encode(
+        x=alt.X(f"{dimension}:N", sort=rows[dimension].tolist(), title="Berlin delivery time",
+                axis=alt.Axis(labelAngle=-45 if dimension == "Hour" else 0)),
+        xOffset=alt.XOffset("Error:N", sort=fields),
+        y=alt.Y("Count:Q", title="Delivery hours"),
+        color=alt.Color("Error:N", scale=alt.Scale(domain=fields, range=["#C45100", "#813BB5"])),
+        tooltip=[f"{dimension}:N", "Error:N", "Count:Q", "Hours:Q", "Negative:Q", "Alerts:Q"])
+    show_chart(chart, height=210)
+    view = rows.copy()
+    for col in view.columns[-4:]:
+        view[col] = view[col].map(lambda v: "—" if pd.isna(v) else f"{v:.1%}")
+    st.dataframe(view, hide_index=True, width="stretch")
+    st.caption("False alerts are divided by alerts. Misses are divided by negative hours. "
+               "A dash means the denominator is zero. Mean forecast and observed frequency use all "
+               "hours in the group. Repeated autumn hours count separately.")
+    st.download_button("Download grouped errors (CSV)", rows.to_csv(index=False),
+                       file_name=f"warning_synthetic_2025_{flag}_{dimension}.csv", mime="text/csv")
+
+
+def show_calibration(hours, calibration, show_chart):
+    st.subheader("Probability calibration · 2025")
+    st.caption("One forecast for all three modes. Platt scaling was fitted on 2024 logits. "
+               "The alert thresholds were transformed with the same increasing function, preserving all decisions.")
+    raw, fitted = calibration["raw"], calibration["calibrated"]
+    st.write(f"Average forecast **{raw['mean']:.2%} → {fitted['mean']:.2%}** · "
+             f"Synthetic negative-price frequency **{hours.negative.mean():.2%}**")
+    st.dataframe(pd.DataFrame([{
+        "Estimate": label, "Brier score": round(item["brier"], 5),
+        "Log loss": round(item["log_loss"], 5), "Calibration error (pp)": round(100 * item["ece"], 3)
+    } for label, item in (("Raw", raw), ("Calibrated", fitted))]), hide_index=True, width="stretch")
+    st.caption("Lower is better for all three metrics. Calibration error is the weighted mean absolute "
+               "gap between predicted and observed frequencies across ten equal-width bands.")
+    bands = []
+    for label, field in (("Raw", "logistic_score"), ("Calibrated", "probability")):
+        group = (hours[field] * 10).astype(int).clip(upper=9)
+        frame = hours.groupby(group).agg(Forecast=(field, "mean"), Observed=("negative", "mean"),
+                                         Hours=("negative", "size"), Negative=("negative", "sum"))
+        frame["Band"] = [f"{n*10}–{n*10+10}%" for n in frame.index]
+        frame["Estimate"] = label
+        bands.append(frame)
+    data = pd.concat(bands, ignore_index=True)
+    diagonal = alt.Chart(pd.DataFrame({"p": [0., 1.]})).mark_line(
+        strokeDash=[5, 4], color="#788793").encode(x="p:Q", y="p:Q")
+    points = alt.Chart(data).mark_point(filled=True, size=75).encode(
+        x=alt.X("Forecast:Q", title="Mean forecast", axis=alt.Axis(format=".0%")),
+        y=alt.Y("Observed:Q", title="Observed frequency", axis=alt.Axis(format=".0%")),
+        color=alt.Color("Estimate:N", scale=alt.Scale(domain=["Raw", "Calibrated"],
+                                                    range=["#425E98", "#007566"])),
+        tooltip=["Estimate:N", "Band:N", "Hours:Q", "Negative:Q",
+                 alt.Tooltip("Forecast:Q", format=".2%"), alt.Tooltip("Observed:Q", format=".2%")])
+    show_chart(points + diagonal, height=285)
+    st.caption("Above the diagonal, the model underestimated risk. Inspect the counts before interpreting "
+               "small samples. Bands include their lower endpoint. Empty bands are omitted.")
+    for col in ("Forecast", "Observed"):
+        data[col] = data[col].map(lambda value: f"{value:.2%}")
+    st.dataframe(data[["Estimate", "Band", "Hours", "Negative", "Forecast", "Observed"]],
+                 hide_index=True, width="stretch")
+
+
 def render_early_warning(release, show_chart):
     st.header("Negative-price early warning 2.0")
     st.info("Synthetic 2025 replay · hourly DE–LU day-ahead prices · not a live alert feed")
@@ -42,8 +136,8 @@ def render_early_warning(release, show_chart):
         return
 
     comparison = summary["comparison"]
-    if summary.get("version") != 2:
-        st.warning("The synthetic replay needs a version 2 dataset.")
+    if "calibration" not in summary.get("logistic", {}):
+        st.warning("The synthetic replay needs calibrated data.")
         return
     residual = comparison["residual"]
     choice = st.radio("Logistic regression · alert mode", list(MODES.values()), index=2,
@@ -75,6 +169,17 @@ def render_early_warning(release, show_chart):
     st.dataframe(table, hide_index=True, width="stretch")
     st.caption("Precision is the share of alerts that were correct. Recall is the share of negative-price "
                "hours caught. Average precision compares the rankings across thresholds.")
+    replay, errors, calibration = st.tabs(["Hourly replay", "Error analysis", "Probability calibration"])
+    with errors:
+        show_errors(hours, flag, choice, show_chart)
+    with calibration:
+        show_calibration(hours, summary["logistic"]["calibration"], show_chart)
+    with replay:
+        show_day(hours, stats, flag, choice, summary, show_chart)
+
+
+def show_day(hours, stats, flag, choice, summary, show_chart):
+    residual = summary["comparison"]["residual"]
     st.subheader("Hourly replay")
     defaults = hours.loc[hours.negative & hours.conservative_alert, "delivery_date"]
     dates = hours.delivery_date.drop_duplicates().tolist()
@@ -87,13 +192,13 @@ def render_early_warning(release, show_chart):
     day.loc[day[flag], "outcome"] = "False alert"
     day.loc[day.negative, "outcome"] = "Missed"
     day.loc[day.negative & day[flag], "outcome"] = "Correct alert"
-    cutoff = stats["threshold"]
+    cutoff = stats["probability_threshold"]
     base = alt.Chart(day).encode(
         x=alt.X("delivery_hour:O", sort=day.delivery_hour.tolist(), title="Berlin delivery hour",
                 axis=alt.Axis(labelAngle=-45, labelFontSize=10)),
-        y=alt.Y("logistic_score:Q", title="Logistic score", scale=alt.Scale(domain=[0, 1])),
+        y=alt.Y("probability:Q", title="Negative-price probability", axis=alt.Axis(format=".0%"), scale=alt.Scale(domain=[0, 1])),
         tooltip=[alt.Tooltip("delivery_hour:N", title="Delivery hour"),
-                 alt.Tooltip("logistic_score:Q", title="Score", format=".4f"),
+                 alt.Tooltip("probability:Q", title="Probability", format=".2%"),
                  alt.Tooltip("price_eur_mwh:Q", title="Synthetic €/MWh", format=".2f"),
                  alt.Tooltip("outcome:N", title=choice)],
     )
@@ -104,15 +209,17 @@ def render_early_warning(release, show_chart):
     rule = alt.Chart(pd.DataFrame({"cutoff": [cutoff]})).mark_rule(
         strokeDash=[6, 4], color="#AC4600").encode(y="cutoff:Q")
     show_chart(base.mark_line(color="#425E76") + rule + dots, height=260)
-    st.caption(f"{choice} alerts at or above the dashed line ({cutoff:.4f}, rounded). "
-               "Scores are uncalibrated. Prices and outcomes are shown after delivery.")
+    st.caption(f"{choice} alerts at or above the dashed line ({cutoff:.2%}, rounded). "
+               "Probabilities are calibrated on 2024. Prices and outcomes are shown after delivery.")
     fields = {
         "delivery_hour": "Delivery hour", "price_eur_mwh": "Synthetic €/MWh",
-        "logistic_score": "Score", flag: choice, "outcome": "Outcome",
+        "probability": "Probability", flag: choice, "outcome": "Outcome",
         "calendar_alert": "Calendar alert", "residual_alert": "Residual alert",
         "forecast_residual_gw": "Forecast residual GW",
     }
-    st.dataframe(day[list(fields)].rename(columns=fields).round(4), hide_index=True, width="stretch")
+    daily = day[list(fields)].rename(columns=fields).round(4)
+    daily["Probability"] = day.probability.map(lambda p: f"{p:.2%}")
+    st.dataframe(daily, hide_index=True, width="stretch")
     with st.expander("Original residual-load forecast"):
         st.caption(f"Annual mean absolute error {summary['residual_mae_gw']:.2f} GW")
         forecast_limit = -residual["threshold"]

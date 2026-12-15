@@ -94,6 +94,45 @@ def measures(scores, labels, threshold):
 MODES = {"conservative": 0.5, "balanced": 1.0, "sensitive": 2.0}
 
 
+def logit_design(score):
+    p = np.clip(np.asarray(score, dtype=float), 1e-12, 1 - 1e-12)
+    return np.column_stack((np.ones(len(p)), np.log(p) - np.log1p(-p)))
+
+
+def fit_calibrator(scores, labels):
+    # Logistic recalibration on the held-out 2024 logits only.
+    x = logit_design(scores)
+    coef = np.array([0., 1.])
+    for _ in range(60):
+        prob = 1 / (1 + np.exp(-x @ coef))
+        step = np.linalg.solve(x.T @ ((prob * (1 - prob))[:, None] * x),
+                               x.T @ (labels.to_numpy(float) - prob))
+        coef += step
+        if np.max(np.abs(step)) < 1e-10:
+            if not np.isfinite(coef).all() or coef[1] <= 0:
+                raise ValueError("Calibration must preserve the order of the scores")
+            return coef
+    raise ValueError("Calibration failed to converge")
+
+
+def calibrated(scores, coef):
+    return 1 / (1 + np.exp(-logit_design(scores) @ coef))
+
+
+def probability_metrics(score, labels):
+    y = labels.to_numpy(float)
+    p = np.asarray(score, dtype=float)
+    if not np.isfinite(p).all() or not ((p > 0) & (p < 1)).all():
+        raise ValueError("Invalid replay probabilities")
+    groups = np.minimum((p * 10).astype(int), 9)
+    return {
+        "brier": float(np.mean((p - y)**2)),
+        "log_loss": float(-np.mean(y * np.log(p) + (1 - y) * np.log1p(-p))),
+        "ece": float(np.abs(np.bincount(groups, weights=p-y)).sum() / len(y)),
+        "mean": float(p.mean()),
+    }
+
+
 def logistic_replay(rows, test, comparison):
     # The full D-1 delivery price curve clears on D-2. Match by Berlin clock hour.
     date = pd.to_datetime(rows.delivery_date)
@@ -136,13 +175,24 @@ def logistic_replay(rows, test, comparison):
     test["logistic_score"] = score.loc[test.index]
     test["previous_price_fallback"] = previous.loc[test.index].isna()
     labels = sample.loc[cal, "negative"]
+    coef = fit_calibrator(score[cal], labels)
+    test["probability"] = calibrated(test.logistic_score, coef)
     groups = score_groups(score[cal], labels)
     for mode, beta in MODES.items():
         objective = (1 + beta**2) * groups.tp / (groups.alerts + beta**2 * labels.sum())
         threshold = float(objective.idxmax())
         test[mode + "_alert"] = test.logistic_score.ge(threshold)
         comparison[mode] = measures(test.logistic_score, test.negative, threshold)
+        limit = float(calibrated([threshold], coef)[0])
+        comparison[mode]["probability_threshold"] = limit
+        if not test.probability.ge(limit).equals(test[mode + "_alert"]):
+            raise ValueError("Recalibration changed decisions")
     return {
+        "calibration": {
+            "year": 2024, "method": "Platt scaling on logits", "coefficients": coef.tolist(),
+            "raw": probability_metrics(test.logistic_score, test.negative),
+            "calibrated": probability_metrics(test.probability, test.negative),
+        },
         "beta": MODES, "train_hours": int(train.sum()), "calibration_hours": int(cal.sum()),
         "center": center.to_dict(), "scale": scale.to_dict(),
         "weights": dict(zip(["intercept", *features.columns, *hours.columns], w.tolist(), strict=True)),
@@ -198,7 +248,12 @@ def main():
 
     market = ROOT / "data/local/fixture/history/smard.duckdb"
     output = ROOT / "data/demo/early-warning" / RELEASE
-    rows, summary = backtest(read_market(market))
+    inputs = read_market(market)
+    rows, summary = backtest(inputs)
+    inputs.loc[inputs.market_year == 2025, "negative"] ^= True
+    flipped, _ = backtest(inputs)
+    assert rows.probability.equals(flipped.probability)
+    assert rows.probability.between(0, 1).all()
     rows = rows.drop(columns=["market_year", "month", "hour", "lag_48_gw", "lag_168_gw", "residual_score"])
     for field in ("start_utc", "decision_utc"):
         rows[field] = rows[field].astype(str)
@@ -216,13 +271,18 @@ def main():
         for key, value in metrics.items():
             assert isclose(value, manifest["comparison"][rule][key], abs_tol=1e-8), (rule, key)
     assert isclose(summary["residual_mae_gw"], manifest["residual_mae_gw"])
+    cal = manifest["logistic"]["calibration"]
+    assert cal["year"] == 2024 and cal["coefficients"][1] > 0
+    for name, field in (("raw", "logistic_score"), ("calibrated", "probability")):
+        for metric, value in probability_metrics(published[field], published.negative).items():
+            assert isclose(cal[name][metric], value, abs_tol=1e-8), metric
     app = AppTest.from_file(str(ROOT / "streamlit_app/cloud.py"), default_timeout=45).run()
     app.segmented_control(key="section").set_value("Negative-price early warning").run()
     assert not app.error and not app.exception
     assert any("Synthetic 2025" in notice.value for notice in app.info)
     assert manifest["version"] == 2 and manifest["test_year"] == 2025
     assert len(app.dataframe[0].value) == 5
-    assert len(app.get("vega_lite_chart")) == 2 and len(app.get("download_button")) == 1
+    assert len(app.get("vega_lite_chart")) == 4 and len(app.get("download_button")) == 2
     assert set(labels) == set(MODES)
     for mode, label in labels.items():
         app.radio(key="warning_mode").set_value(label).run()
@@ -231,13 +291,26 @@ def main():
         assert [metric.value for metric in app.metric] == [
             f"{stats[key]:,}" for key in ("true_alerts", "false_alerts", "missed")
         ]
-        assert label in app.dataframe[-1].value
+        assert label in app.dataframe[1].value
         assert published[mode + "_alert"].equals(published.logistic_score.ge(stats["threshold"]))
-        assert any(f"{stats['threshold']:.4f}" in cap.value for cap in app.caption)
+        assert any(f"{stats['probability_threshold']:.2%}" in cap.value for cap in app.caption)
+        assert published[mode + "_alert"].equals(published.probability.ge(stats["probability_threshold"]))
+        for dim, count in (("Month", 12), ("Hour", 24), ("Weekday", 7)):
+            app.radio(key="warning_group").set_value(dim).run()
+            assert not app.error and not app.exception
+            groups = app.dataframe[2].value
+            assert groups[dim].nunique() == count and groups.Hours.sum() == 8760
+            assert groups.Negative.sum() == manifest["test_negative_hours"]
+            assert groups["False alerts"].sum() == stats["false_alerts"]
+            assert groups["Missed"].sum() == stats["missed"]
+            assert groups["Correct alerts"].sum() == stats["true_alerts"]
+    bands = app.dataframe[4].value.groupby("Estimate")
+    assert bands.Hours.sum().tolist() == [8760, 8760]
+    assert bands.Negative.sum().tolist() == [manifest["test_negative_hours"]] * 2
     for date, count in (("2025-03-30", 23), ("2025-10-26", 25)):
         app.selectbox(key="early_warning_date").set_value(date).run()
         assert not app.error and not app.exception
-        assert len(app.dataframe[-1].value) == count
+        assert len(app.dataframe[1].value) == count
     print("Verified synthetic 2025 replay, two baselines, three logistic modes and DST dates.")
 
 

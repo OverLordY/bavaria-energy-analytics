@@ -34,7 +34,7 @@ In the 2024–2025 historical replay, battery dispatch increased operating cash 
 
 ### Negative-price early warning
 
-[Open Negative-price early warning 2.0](https://bavaria-energy-analytics.streamlit.app/?section=Negative-price%20early%20warning). Choose a delivery date and switch between Conservative, Balanced and High sensitivity. The chart compares a logistic regression score with the selected threshold. Each point shows the outcome for one hour. The score is uncalibrated. The demo uses **synthetic 2025 data** with 51 negative hours and calendar-driven price dips.
+[Open Negative-price early warning 2.0](https://bavaria-energy-analytics.streamlit.app/?section=Negative-price%20early%20warning). Choose a delivery date and switch between Conservative, Balanced and High sensitivity. **Hourly replay** compares calibrated probabilities with the selected threshold. **Error analysis** groups false alerts and misses by month, Berlin hour or weekday and includes a CSV download. **Probability calibration** compares forecast probabilities with observed frequencies and shows the number of hours behind each point. The demo uses **synthetic 2025 data** with 51 negative hours and calendar-driven price dips.
 
 #### Historical SMARD results for 2025
 
@@ -47,6 +47,22 @@ In the separate historical replay, **573 of 8,760 DE–LU hourly prices were neg
 | Logistic · Conservative | 282 | 179 | 291 | 61.2% | 49.2% | 0.545 |
 | Logistic · Balanced | 337 | 250 | 236 | 57.4% | 58.8% | 0.581 |
 | Logistic · High sensitivity | 460 | 594 | 113 | 43.6% | 80.3% | 0.565 |
+
+#### Calibration and errors on historical data
+
+Platt scaling fitted on 2024 logits raised the mean forecast from **5.24% to 5.92%** against an observed frequency of **6.54%** in 2025. Applying the same increasing transformation to each threshold preserved every alert. Calibration improved probability estimates without changing the false-alert counts above.
+
+| Historical metric · lower is better | Raw | Calibrated |
+| --- | ---: | ---: |
+| Brier score | 0.03799 | 0.03694 |
+| Log loss | 0.12813 | 0.12536 |
+| Expected calibration error (percentage points) | 1.298 | 0.988 |
+
+Expected calibration error fell by **23.9%**. It weights the absolute forecast–frequency gap in each of ten equal-width bands by its hour count. Only four hours reached the 90–100% band, so evidence for very high probabilities is limited. The synthetic demo has a different distribution. Its Brier score increased slightly while log loss and calibration error decreased.
+
+In **High sensitivity**, September had the most false alerts of any month (92 of 130 alerts) and the most misses (22 of 60 negative hours). Across the year, 12:00–13:00 Berlin time had the highest hourly counts for both errors (79 false alerts and 13 misses). Mondays produced 177 false alerts out of 210 alerts. Wednesdays had the most misses, 28 of 61 negative hours. These views overlap and their counts cannot be added.
+
+#### Replay method
 
 The baselines use the historical negative-price rate by Berlin month and hour, or a linear forecast of demand minus German wind and solar generation. Logistic regression uses residual load 48 and 168 UTC hours earlier, delivery hour, weekend and Sunday flags, seasonality and earlier day-ahead prices. Prices come from the same local hour on the preceding day and 168 hours earlier. The model averages repeated local hours, substitutes the weekly price for a missing hour and clips price inputs to −50 through 150 €/MWh.
 
