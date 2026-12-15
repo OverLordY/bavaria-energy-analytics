@@ -10,7 +10,7 @@ import streamlit as st
 
 APP_DIR = Path(__file__).resolve().parent
 APP_MODULES = ("data", "solar_weather", "driver_calendar", "price_drivers", "price_explorer",
-               "quarterly_updates", "observed_month_comparison", "annual_comparison")
+               "quarterly_updates", "observed_month_comparison", "annual_comparison", "battery_decision_lab")
 
 
 @st.cache_resource(max_entries=1)

@@ -33,6 +33,8 @@ jobs:
         run: uv sync --locked --extra demo
       - name: Build all fixture marts
         run: uv run --locked --extra demo python -X utf8 scripts/build_fixture.py
+      - name: Verify the synthetic 2025 Battery Decision Lab
+        run: uv run --locked --extra demo python -X utf8 scripts/check_battery_decision_lab.py
       - name: Rehearse the 2026 close and check complete and incomplete SMARD December
         run: uv run --locked --extra demo python -X utf8 scripts/check_year_close_schedule.py --output data/local/year-close-schedule-fixture
       - name: Rehearse all four 2027 quarter closes and a repeat

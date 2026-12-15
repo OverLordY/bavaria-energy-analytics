@@ -422,8 +422,9 @@ def render():
     findings = "Project findings"
     annual = "2026 vs 2025"
     quarterly = "Quarterly updates"
+    lab = "Battery Decision Lab"
     section = st.segmented_control(
-        "Section", [findings, annual, *pages, quarterly], default=findings, required=True,
+        "Section", [findings, annual, *pages, lab, quarterly], default=findings, required=True,
         label_visibility="collapsed", key="section", wrap=True, bind="query-params",
     )
     if section == findings:
@@ -439,6 +440,11 @@ def render():
     release = current_release()
     try:
         demo_metadata = load(release, "bi", "bi_manifest.json")
+        if section == lab:
+            from battery_decision_lab import render_battery_decision_lab
+
+            render_battery_decision_lab(release, demo_metadata, show_chart)
+            return
         if demo_metadata.get("data_status") == "synthetic":
             geography = (
                 "The map uses official Bavarian district boundaries and names from BKG."

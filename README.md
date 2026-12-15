@@ -16,7 +16,7 @@ In the 2024–2025 historical replay, battery dispatch increased operating cash 
 
 ## Live demo
 
-[Open the live Streamlit demo](https://bavaria-energy-analytics.streamlit.app/) at **Project findings**. It presents historical aggregate findings and their sources. The interactive sections use synthetic market, solar irradiance, capacity, Redispatch and financial values. The annual page also shows January–November historical market aggregates. All eight sections are available without signing in. The map uses official names and boundaries for the 96 Bavarian districts and independent cities (1 January 2025). © BKG (2026) dl-de/by-2-0. Bavaria extract with selected attributes. [BKG attribution](https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_vg_nuts.pdf) · [Licence](https://www.govdata.de/dl-de/by-2-0)
+[Open the live Streamlit demo](https://bavaria-energy-analytics.streamlit.app/) at **Project findings**. It presents historical aggregate findings and their sources. The interactive sections use synthetic market, solar irradiance, capacity, Redispatch and financial values. The annual page also shows January–November historical market aggregates. The public demo is available without signing in. The map uses official names and boundaries for the 96 Bavarian districts and independent cities (1 January 2025). © BKG (2026) dl-de/by-2-0. Bavaria extract with selected attributes. [BKG attribution](https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_vg_nuts.pdf) · [Licence](https://www.govdata.de/dl-de/by-2-0)
 
 [2026 vs 2025](https://bavaria-energy-analytics.streamlit.app/?section=2026+vs+2025) shows observed SMARD monthly totals and data coverage for every month from January through November in 2025 and 2026. The same page includes a labelled synthetic full-year example for electricity prices, Forchheim irradiance, battery storage and procurement.
 
@@ -31,6 +31,20 @@ In the 2024–2025 historical replay, battery dispatch increased operating cash 
 [Monthly and hourly changes](https://bavaria-energy-analytics.streamlit.app/?section=Day+%26+week+prices&price_period=Price+drivers#monthly-and-hourly-changes) compares matching periods across the full synthetic 2025 and 2026 calendar years. Switch between negative-price share and mean residual load. The month-by-hour heatmap shows the change from 2025 to 2026, and the details table gives both years' values and hour counts. Monthly and hour-of-day summaries are available separately.
 
 [Quarterly updates](https://bavaria-energy-analytics.streamlit.app/?section=Quarterly+updates) compares synthetic Q1 2027 with Q1 2026. It shows hourly negative prices by month, daily Forchheim irradiance and German residual load, and a month-by-hour heatmap with both years' denominators. Each window contains 2,159 matched delivery hours.
+
+[Battery Decision Lab](https://bavaria-energy-analytics.streamlit.app/?section=Battery%20Decision%20Lab) replays synthetic 2025 across 56 combinations of usable battery capacity and grid export limit. The heatmap shows the maximum incremental CAPEX supported by each case. The controls show the selected case in euros and euros per usable kWh, with a CSV export.
+
+### What the actual 2025 replay showed
+
+The historical replay uses all **8,760 hourly DE–LU SMARD prices** for 2025 and a **modelled 5 MWp PV profile near Straubing** from PVGIS. Each cell compares PV plus storage with PV alone at the same export limit. Only the aggregate results below are shared here.
+
+| Usable battery capacity | Export limit | Supported incremental CAPEX |
+| --- | --- | ---: |
+| 4 MWh | 4 MW | €376,805 |
+| 4 MWh | 2 MW | €639,938 |
+| 5 MWh | 2 MW | €697,584 |
+
+At 4 MWh and 4 MW, the battery added **€44,022 of operating cash flow** in 2025, supporting about **€94 per usable kWh** against the modelled **€500/kWh** cost. At a 2 MW export limit, moving from 4 to 5 MWh raised supported CAPEX by about €58,000. Moving beyond 5 MWh added no value on the tested grid under the fixed 2 MW charge/discharge rates and daily emptying rule. These thresholds annualise one year of operating uplift over 15 years at 8% and cover PV-only charging and day-ahead dispatch. They describe the modelled cases and do not estimate the value of securing a different grid connection. The full-year 2026 replay will follow after the year closes. [Battery methodology](docs/PROJECT_METHODS.md#battery-model)
 
 ## Historical SMARD findings through November 2026
 
