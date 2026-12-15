@@ -35,6 +35,8 @@ jobs:
         run: uv run --locked --extra demo python -X utf8 scripts/build_fixture.py
       - name: Verify synthetic negative-price early warning 2.0, calibration, error groups and DST coverage
         run: uv run --locked --extra demo python -X utf8 scripts/check_early_warning.py
+      - name: Verify synthetic early warning 3.0 models, holidays and all 27 views
+        run: uv run --locked --extra demo --extra warning python -X utf8 scripts/check_warning_v3.py
       - name: Verify the synthetic 2025 Battery Decision Lab
         run: uv run --locked --extra demo python -X utf8 scripts/check_battery_decision_lab.py
       - name: Rehearse the 2026 close and check complete and incomplete SMARD December

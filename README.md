@@ -34,7 +34,28 @@ In the 2024–2025 historical replay, battery dispatch increased operating cash 
 
 ### Negative-price early warning
 
-[Open Negative-price early warning 2.0](https://bavaria-energy-analytics.streamlit.app/?section=Negative-price%20early%20warning). Choose a delivery date and switch between Conservative, Balanced and High sensitivity. **Hourly replay** compares calibrated probabilities with the selected threshold. **Error analysis** groups false alerts and misses by month, Berlin hour or weekday and includes a CSV download. **Probability calibration** compares forecast probabilities with observed frequencies and shows the number of hours behind each point. The demo uses **synthetic 2025 data** with 51 negative hours and calendar-driven price dips.
+[Open Negative-price early warning 3.0](https://bavaria-energy-analytics.streamlit.app/?section=Negative-price%20early%20warning). **3.0 · Model comparison** lets you compare LightGBM, Random Forest and extended logistic regression with the 2.0 High sensitivity baseline. Change the threshold policy and inspect errors by weekday, holiday coverage or individual holiday. The demo uses synthetic prices for 2025 and a real German holiday calendar. Its calendar-driven price dips can produce different model rankings from historical SMARD data.
+
+#### Historical model comparison for 2025
+
+The goal was to catch at least 80% of 573 negative hours with fewer than 594 false alerts across 8,760 DE–LU delivery hours. At the same calibrated probability cutoff as 2.0 (12.26%, rounded), **extended logistic regression detected nine more hours and issued 66 fewer false alerts (−11.1%)**. It was the only challenger to meet both targets in the evaluated settings.
+
+| Historical model | Detected | False alerts | Missed | Recall |
+| --- | ---: | ---: | ---: | ---: |
+| 2.0 High sensitivity | 460 | 594 | 113 | 80.28% |
+| LightGBM | 427 | 529 | 146 | 74.52% |
+| Random Forest | 456 | 645 | 117 | 79.58% |
+| Extended logistic regression | 469 | 528 | 104 | 81.85% |
+
+**The annual gain masks a holiday problem.** Monday false alerts fell from 177 to 29, but those on nationwide holidays rose from 7 to 70. These groups overlap. The calendar counts affected states equally across 16 German states and excludes municipal exceptions. Prices remain common to the bidding zone.
+
+Training used 2022–2023. Platt calibration and threshold estimation used 2024. The trees share weekday flags, holiday counts for adjacent days, calendar features, lagged residual load and earlier day-ahead prices. The extended logistic model adds working-day transitions, hour interactions and tighter price clipping, so the gain cannot be attributed to holidays alone. We explored the extended model and shared cutoff after examining the 2025 tree results. Independent evaluation on 2026 is pending.
+
+The other policies maximise F2 or target 80% recall on 2024. With the latter, LightGBM reached 84.99% recall on 2025 but issued 934 false alerts. Random Forest reached 86.56% with 995 false alerts. After building the synthetic fixture, run `uv run --locked --extra demo --extra warning python scripts/check_warning_v3.py` to refit and verify all 27 model, threshold and grouping combinations. Cloud reads the precomputed synthetic outputs.
+
+#### Version 2.0 · calibrated replay
+
+Select **2.0 · Calibrated replay**. Choose a delivery date and switch between Conservative, Balanced and High sensitivity. **Hourly replay** compares calibrated probabilities with the selected threshold. **Error analysis** groups false alerts and misses by month, Berlin hour or weekday and includes a CSV download. **Probability calibration** compares forecast probabilities with observed frequencies and shows the number of hours behind each point. The demo uses **synthetic 2025 data** with 51 negative hours and calendar-driven price dips.
 
 #### Historical SMARD results for 2025
 

@@ -12,6 +12,11 @@ dependencies = [
 
 [project.optional-dependencies]
 demo = ["streamlit==1.64.0", "altair==6.4.0", "pandas==3.1.2"]
+warning = [
+    "holidays>=0.111",
+    "lightgbm>=4.7.0",
+    "scikit-learn>=1.10.0",
+]
 
 [tool.uv]
 package = false

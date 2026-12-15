@@ -279,6 +279,8 @@ def main():
     app = AppTest.from_file(str(ROOT / "streamlit_app/cloud.py"), default_timeout=45).run()
     app.segmented_control(key="section").set_value("Negative-price early warning").run()
     assert not app.error and not app.exception
+    app.radio(key="warning_version").set_value("2.0 · Calibrated replay").run()
+    assert not app.error and not app.exception
     assert any("Synthetic 2025" in notice.value for notice in app.info)
     assert manifest["version"] == 2 and manifest["test_year"] == 2025
     assert len(app.dataframe[0].value) == 5

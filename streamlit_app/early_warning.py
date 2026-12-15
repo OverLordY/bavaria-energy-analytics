@@ -121,6 +121,12 @@ def show_calibration(hours, calibration, show_chart):
 
 
 def render_early_warning(release, show_chart):
+    page = st.radio("Early warning", ["3.0 · Model comparison", "2.0 · Calibrated replay"],
+                    horizontal=True, key="warning_version")
+    if page.startswith("3.0"):
+        from warning_v3 import render_models
+        render_models(release.path("early-warning", SUMMARY).parent, show_chart)
+        return
     st.header("Negative-price early warning 2.0")
     st.info("Synthetic 2025 replay · hourly DE–LU day-ahead prices · not a live alert feed")
     st.markdown("The synthetic price pattern follows calendar rules. For results on actual SMARD data, "
