@@ -91,6 +91,64 @@ def measures(scores, labels, threshold):
     }
 
 
+MODES = {"conservative": 0.5, "balanced": 1.0, "sensitive": 2.0}
+
+
+def logistic_replay(rows, test, comparison):
+    # The full D-1 delivery price curve clears on D-2. Match by Berlin clock hour.
+    date = pd.to_datetime(rows.delivery_date)
+    previous = rows.groupby([date, rows.hour]).price_eur_mwh.mean().reindex(
+        pd.MultiIndex.from_arrays([date - pd.Timedelta(days=1), rows.hour])
+    )
+    week = rows.price_eur_mwh.shift(168)
+    previous = pd.Series(previous.to_numpy(), index=rows.index)
+    phase = 2 * np.pi * date.dt.day_of_year / 365.25
+    features = pd.DataFrame({
+        "weekend": (date.dt.day_of_week >= 5).astype(int),
+        "sunday": (date.dt.day_of_week == 6).astype(int),
+        "season_sin": np.sin(phase), "season_cos": np.cos(phase),
+        "lag_48_gw": rows.lag_48_gw, "lag_168_gw": rows.lag_168_gw,
+        "previous_price": previous.fillna(week).clip(-50, 150),
+        "week_price": week.clip(-50, 150),
+    }).iloc[168:]
+    if not np.isfinite(features).all().all():
+        raise ValueError("Incomplete regression inputs")
+    sample = rows.loc[features.index]
+    train = sample.market_year.le(2023)
+    cal = sample.market_year.eq(2024)
+    center, scale = features[train].mean(), features[train].std()
+    hours = pd.get_dummies(sample.hour, prefix="hour", dtype=float)
+    design = np.column_stack([np.ones(len(sample)), (features - center) / scale, hours])
+    x = design[train]
+    y = sample.negative[train].to_numpy(dtype=float)
+    # Newton iterations for logistic loss plus 0.5 * ||w||², including intercept.
+    w = np.zeros(x.shape[1])
+    for _ in range(50):
+        q = 1 / (1 + np.exp(-x @ w))
+        hessian = x.T @ ((q * (1 - q))[:, None] * x) + np.eye(len(w))
+        step = np.linalg.solve(hessian, x.T @ (y - q) - w)
+        w += step
+        if np.max(np.abs(step)) < 1e-10:
+            break
+    else:
+        raise ValueError("Regression failed to converge")
+    score = pd.Series(np.round(1 / (1 + np.exp(-design @ w)), 10), index=sample.index)
+    test["logistic_score"] = score.loc[test.index]
+    test["previous_price_fallback"] = previous.loc[test.index].isna()
+    labels = sample.loc[cal, "negative"]
+    groups = score_groups(score[cal], labels)
+    for mode, beta in MODES.items():
+        objective = (1 + beta**2) * groups.tp / (groups.alerts + beta**2 * labels.sum())
+        threshold = float(objective.idxmax())
+        test[mode + "_alert"] = test.logistic_score.ge(threshold)
+        comparison[mode] = measures(test.logistic_score, test.negative, threshold)
+    return {
+        "beta": MODES, "train_hours": int(train.sum()), "calibration_hours": int(cal.sum()),
+        "center": center.to_dict(), "scale": scale.to_dict(),
+        "weights": dict(zip(["intercept", *features.columns, *hours.columns], w.tolist(), strict=True)),
+    }
+
+
 def backtest(rows):
     train = rows.loc[rows.market_year.le(2023)]
     calibration = rows.loc[rows.market_year.eq(2024)].copy()
@@ -119,7 +177,9 @@ def backtest(rows):
         test[f"{method}_alert"] = test[field].ge(threshold)
         summary[method] = measures(test[field], test.negative, threshold)
 
+    logistic = logistic_replay(rows, test, summary)
     return test, {
+        "version": 2, "logistic": logistic,
         "data_status": "synthetic", "training_years": [2022, 2023],
         "calibration_year": 2024, "test_year": 2025, "test_hours": len(test),
         "test_negative_hours": int(test.negative.sum()), "lags_utc_hours": list(LAGS),
@@ -134,7 +194,7 @@ def main():
     from streamlit.testing.v1 import AppTest
     sys.path.insert(0, str(ROOT / "streamlit_app"))
     from data import RELEASE
-    from early_warning import HOURS, SUMMARY, read_replay
+    from early_warning import HOURS, SUMMARY, read_replay, MODES as labels
 
     market = ROOT / "data/local/fixture/history/smard.duckdb"
     output = ROOT / "data/demo/early-warning" / RELEASE
@@ -160,13 +220,25 @@ def main():
     app.segmented_control(key="section").set_value("Negative-price early warning").run()
     assert not app.error and not app.exception
     assert any("Synthetic 2025" in notice.value for notice in app.info)
-    assert app.metric[0].value == "8,760 h"
-    assert len(app.get("vega_lite_chart")) == len(app.get("download_button")) == 1
+    assert manifest["version"] == 2 and manifest["test_year"] == 2025
+    assert len(app.dataframe[0].value) == 5
+    assert len(app.get("vega_lite_chart")) == 2 and len(app.get("download_button")) == 1
+    assert set(labels) == set(MODES)
+    for mode, label in labels.items():
+        app.radio(key="warning_mode").set_value(label).run()
+        assert not app.error and not app.exception
+        stats = summary["comparison"][mode]
+        assert [metric.value for metric in app.metric] == [
+            f"{stats[key]:,}" for key in ("true_alerts", "false_alerts", "missed")
+        ]
+        assert label in app.dataframe[-1].value
+        assert published[mode + "_alert"].equals(published.logistic_score.ge(stats["threshold"]))
+        assert any(f"{stats['threshold']:.4f}" in cap.value for cap in app.caption)
     for date, count in (("2025-03-30", 23), ("2025-10-26", 25)):
         app.selectbox(key="early_warning_date").set_value(date).run()
         assert not app.error and not app.exception
         assert len(app.dataframe[-1].value) == count
-    print("Verified synthetic 2025 replay, both rules and DST dates.")
+    print("Verified synthetic 2025 replay, two baselines, three logistic modes and DST dates.")
 
 
 if __name__ == "__main__":

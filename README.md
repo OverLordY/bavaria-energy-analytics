@@ -34,16 +34,23 @@ In the 2024–2025 historical replay, battery dispatch increased operating cash 
 
 ### Negative-price early warning
 
-[Explore the synthetic 2025 replay](https://bavaria-energy-analytics.streamlit.app/?section=Negative-price%20early%20warning). Select a Berlin delivery date to compare alerts with the eventual hourly price. The synthetic generator schedules price dips by calendar rules, so it favours the calendar baseline. The table below reports a separate test on **actual SMARD data**.
+[Open Negative-price early warning 2.0](https://bavaria-energy-analytics.streamlit.app/?section=Negative-price%20early%20warning). Choose a delivery date and switch between Conservative, Balanced and High sensitivity. The chart compares a logistic regression score with the selected threshold. Each point shows the outcome for one hour. The score is uncalibrated. The demo uses **synthetic 2025 data** with 51 negative hours and calendar-driven price dips.
 
-Across all 8,760 DE–LU delivery hours in 2025, **573 hourly prices were negative**. Forecast residual load caught **92 more** of those hours at the cost of **148 additional false alerts**. This supports screening hours for further review. Only 29% of forecast alerts were correct, so a warning alone is a weak basis for automatic dispatch.
+#### Historical SMARD results for 2025
 
-| Historical rule | Correct alerts | False alerts | Missed hours | Precision | Recall | F1 |
+In the separate historical replay, **573 of 8,760 DE–LU hourly prices were negative**. Compared with the residual-load rule, High sensitivity caught **43 more negative hours** while issuing **426 fewer false alerts (−41.8%)**. Balanced had the highest F1. Conservative produced the fewest false alerts but missed 291 negative hours.
+
+| Rule or mode | Correct alerts | False alerts | Missed hours | Precision | Recall | F1 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Berlin month × hour | 325 | 872 | 248 | 27.2% | 56.7% | 0.367 |
 | Forecast residual load | 417 | 1,020 | 156 | 29.0% | 72.8% | 0.415 |
+| Logistic · Conservative | 282 | 179 | 291 | 61.2% | 49.2% | 0.545 |
+| Logistic · Balanced | 337 | 250 | 236 | 57.4% | 58.8% | 0.581 |
+| Logistic · High sensitivity | 460 | 594 | 113 | 43.6% | 80.3% | 0.565 |
 
-The calendar rule uses the negative-price rate by month and hour. A linear model forecasts German demand minus solar and wind generation from residual load 48 and 168 UTC hours earlier. Both rules used 2022–2023 for fitting and 2024 for F1 threshold selection (calendar rate ≥ 5%, forecast ≤ 20.68 GW, rounded). Thresholds stayed fixed throughout 2025. From October, each hourly price averages four quarter-hours.
+The baselines use the historical negative-price rate by Berlin month and hour, or a linear forecast of demand minus German wind and solar generation. Logistic regression uses residual load 48 and 168 UTC hours earlier, delivery hour, weekend and Sunday flags, seasonality and earlier day-ahead prices. Prices come from the same local hour on the preceding day and 168 hours earlier. The model averages repeated local hours, substitutes the weekly price for a missing hour and clips price inputs to −50 through 150 €/MWh.
+
+Training and scaling used 2022–2023. Thresholds were fixed on 2024 by maximising F0.5, F1 and F2 respectively for the three modes and F1 for the baselines. We compared variants on 2025, so these results are exploratory. The 2026 data remain separate. From October 2025 the hourly target averages four quarter-hour prices.
 
 The replay assumes a decision at 10:00 Berlin time the day before delivery and an hour of publication delay after each input interval. Historical exports may include later revisions. This test cannot establish what an operator saw in real time. Only synthetic hourly data ship with the demo. After building the fixture, run `uv run --locked --extra demo python scripts/check_early_warning.py` to reproduce and verify it.
 
