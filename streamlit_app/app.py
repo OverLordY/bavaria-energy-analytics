@@ -423,8 +423,9 @@ def render():
     annual = "2026 vs 2025"
     quarterly = "Quarterly updates"
     lab = "Battery Decision Lab"
+    warning = "Negative-price early warning"
     section = st.segmented_control(
-        "Section", [findings, annual, *pages, lab, quarterly], default=findings, required=True,
+        "Section", [findings, annual, *pages, warning, lab, quarterly], default=findings, required=True,
         label_visibility="collapsed", key="section", wrap=True, bind="query-params",
     )
     if section == findings:
@@ -440,6 +441,11 @@ def render():
     release = current_release()
     try:
         demo_metadata = load(release, "bi", "bi_manifest.json")
+        if section == warning:
+            from early_warning import render_early_warning
+
+            render_early_warning(release, show_chart)
+            return
         if section == lab:
             from battery_decision_lab import render_battery_decision_lab
 

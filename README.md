@@ -32,6 +32,23 @@ In the 2024–2025 historical replay, battery dispatch increased operating cash 
 
 [Quarterly updates](https://bavaria-energy-analytics.streamlit.app/?section=Quarterly+updates) compares synthetic Q1 2027 with Q1 2026. It shows hourly negative prices by month, daily Forchheim irradiance and German residual load, and a month-by-hour heatmap with both years' denominators. Each window contains 2,159 matched delivery hours.
 
+### Negative-price early warning
+
+[Explore the synthetic 2025 replay](https://bavaria-energy-analytics.streamlit.app/?section=Negative-price%20early%20warning). Select a Berlin delivery date to compare alerts with the eventual hourly price. The synthetic generator schedules price dips by calendar rules, so it favours the calendar baseline. The table below reports a separate test on **actual SMARD data**.
+
+Across all 8,760 DE–LU delivery hours in 2025, **573 hourly prices were negative**. Forecast residual load caught **92 more** of those hours at the cost of **148 additional false alerts**. This supports screening hours for further review. Only 29% of forecast alerts were correct, so a warning alone is a weak basis for automatic dispatch.
+
+| Historical rule | Correct alerts | False alerts | Missed hours | Precision | Recall | F1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Berlin month × hour | 325 | 872 | 248 | 27.2% | 56.7% | 0.367 |
+| Forecast residual load | 417 | 1,020 | 156 | 29.0% | 72.8% | 0.415 |
+
+The calendar rule uses the negative-price rate by month and hour. A linear model forecasts German demand minus solar and wind generation from residual load 48 and 168 UTC hours earlier. Both rules used 2022–2023 for fitting and 2024 for F1 threshold selection (calendar rate ≥ 5%, forecast ≤ 20.68 GW, rounded). Thresholds stayed fixed throughout 2025. From October, each hourly price averages four quarter-hours.
+
+The replay assumes a decision at 10:00 Berlin time the day before delivery and an hour of publication delay after each input interval. Historical exports may include later revisions. This test cannot establish what an operator saw in real time. Only synthetic hourly data ship with the demo. After building the fixture, run `uv run --locked --extra demo python scripts/check_early_warning.py` to reproduce and verify it.
+
+### Battery Decision Lab
+
 [Battery Decision Lab](https://bavaria-energy-analytics.streamlit.app/?section=Battery%20Decision%20Lab) replays synthetic 2025 across 56 combinations of usable battery capacity and grid export limit. The heatmap shows the maximum incremental CAPEX supported by each case. The controls show the selected case in euros and euros per usable kWh, with a CSV export.
 
 ### What the actual 2025 replay showed

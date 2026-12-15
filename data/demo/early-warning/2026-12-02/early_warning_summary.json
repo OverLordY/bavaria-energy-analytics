@@ -1,0 +1,49 @@
+{
+  "data_status": "synthetic",
+  "training_years": [
+    2022,
+    2023
+  ],
+  "calibration_year": 2024,
+  "test_year": 2025,
+  "test_hours": 8760,
+  "test_negative_hours": 51,
+  "lags_utc_hours": [
+    48,
+    168
+  ],
+  "decision_cutoff_local": "10:00 Europe/Berlin on the day before delivery",
+  "residual_forecast_coefficients": [
+    0.06980388285083754,
+    0.4308823809956357,
+    0.5663393755368031
+  ],
+  "residual_mae_gw": 0.3676389598602739,
+  "comparison": {
+    "calendar": {
+      "threshold": 0.0967741935483871,
+      "alerts": 459,
+      "true_alerts": 33,
+      "false_alerts": 426,
+      "missed": 18,
+      "true_negatives": 8283,
+      "precision": 0.0718954248366013,
+      "recall": 0.6470588235294118,
+      "f1": 0.12941176470588237,
+      "average_precision": 0.06563377185515182
+    },
+    "residual": {
+      "threshold": -13.4276542,
+      "alerts": 116,
+      "true_alerts": 6,
+      "false_alerts": 110,
+      "missed": 45,
+      "true_negatives": 8599,
+      "precision": 0.05172413793103448,
+      "recall": 0.11764705882352941,
+      "f1": 0.0718562874251497,
+      "average_precision": 0.04765220317121965
+    }
+  },
+  "hours_sha256": "0111a8c2c41dd1282cd562517c84f35a018bc7e6b11f13a0c792c6c96dfbd42d"
+}
