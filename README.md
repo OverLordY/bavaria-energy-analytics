@@ -1,5 +1,7 @@
 # Bavaria Energy Analytics
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25303122.svg)](https://doi.org/10.5281/zenodo.25303122)
+
 **Author** · [Yuriy Yurchak](https://github.com/OverLordY) · Analytics Engineer · [How to cite this project](#citation-and-rights)
 
 An independent analytics engineering project on day-ahead electricity prices, installed solar and storage capacity, and procurement decisions in Bavaria. It uses Python, DuckDB and dbt to build shared tables for Power BI and Streamlit.
@@ -311,7 +313,9 @@ The [release guide](docs/RELEASE.md) describes the historical pipeline and verif
 
 Suggested citation
 
-> Yurchak, Yuriy. *Bavaria Energy Analytics* [Software]. GitHub. https://github.com/OverLordY/bavaria-energy-analytics
+> Yurchak, Y. (2026). *Bavaria Energy Analytics* (6e5e8e4) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25303123
+
+[All archived versions](https://doi.org/10.5281/zenodo.25303122) · The citation above refers specifically to the December 16, 2026 snapshot.
 
 Include the commit SHA when citing a specific analysis. See [CITATION.cff](CITATION.cff) for machine-readable metadata. Cite the original [data providers](data/sources.yml) separately when referencing their data.
 

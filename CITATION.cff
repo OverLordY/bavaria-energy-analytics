@@ -17,3 +17,10 @@ keywords:
   - analytics engineering
   - battery storage
   - Bavaria
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25303122"
+    description: "All versions of Bavaria Energy Analytics"
+  - type: doi
+    value: "10.5281/zenodo.25303123"
+    description: "Archived snapshot of commit 6e5e8e4 only"
