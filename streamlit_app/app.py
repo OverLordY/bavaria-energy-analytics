@@ -49,7 +49,8 @@ st.markdown("""
 }
 </style>
 <div class="hero"><h1>Bavaria Energy Analytics</h1>
-<p>Day-ahead prices, solar and battery capacity, and electricity procurement.</p></div>
+<p>Day-ahead prices, solar and battery capacity, and electricity procurement.</p>
+<p style="font-size:0.94rem">Research and analytics by <a style="color:#fff;font-weight:700;text-decoration:underline" href="https://github.com/OverLordY" target="_blank" rel="noopener noreferrer">Yuriy Yurchak</a> · Analytics Engineer · <a style="color:#fff;text-decoration:underline" href="https://github.com/OverLordY/bavaria-energy-analytics" target="_blank" rel="noopener noreferrer">Original project on GitHub</a></p></div>
 """, unsafe_allow_html=True)
 
 

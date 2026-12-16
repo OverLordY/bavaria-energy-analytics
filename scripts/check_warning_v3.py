@@ -179,8 +179,8 @@ def main():
     app = AppTest.from_file(str(ROOT / "streamlit_app/cloud.py"), default_timeout=45).run()
     app.segmented_control(key="section").set_value("Negative-price early warning").run()
     assert not app.exception and not app.error
-    assert any("Synthetic 2025" in notice.value for notice in app.info)
     app.radio(key="warning_version").set_value("3.0 · Model comparison").run()
+    assert any("Synthetic 2025" in notice.value for notice in app.info)
     for policy in app.radio(key="v3_policy").options:
         app.radio(key="v3_policy").set_value(policy).run()
         assert len(app.dataframe[0].value) == 4
