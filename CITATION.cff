@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "Please cite Bavaria Energy Analytics using the metadata below and include the commit SHA for the version you used."
+type: software
+title: Bavaria Energy Analytics
+authors:
+  - family-names: Yurchak
+    given-names: Yuriy
+    website: "https://github.com/OverLordY"
+repository-code: "https://github.com/OverLordY/bavaria-energy-analytics"
+url: "https://bavaria-energy-analytics.streamlit.app/"
+abstract: >-
+  An analytics engineering project examining German day-ahead electricity prices,
+  solar and battery capacity in Bavaria, procurement strategies and early warnings
+  for negative prices. The public demo uses synthetic inputs for model comparisons.
+keywords:
+  - electricity markets
+  - analytics engineering
+  - battery storage
+  - Bavaria

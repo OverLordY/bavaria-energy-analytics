@@ -1,5 +1,7 @@
 # Bavaria Energy Analytics
 
+**Author** · [Yuriy Yurchak](https://github.com/OverLordY) · Analytics Engineer · [How to cite this project](#citation-and-rights)
+
 An independent analytics engineering project on day-ahead electricity prices, installed solar and storage capacity, and procurement decisions in Bavaria. It uses Python, DuckDB and dbt to build shared tables for Power BI and Streamlit.
 
 [German portfolio overview](docs/PORTFOLIO_DE.md) · [Data dictionary](docs/DATA_DICTIONARY.md) · [Source register](data/sources.yml) · [Release guide](docs/RELEASE.md)
@@ -304,3 +306,13 @@ For example, SMARD wholesale prices are normalized to UTC and classified by sett
 The annual runner builds the 2026 comparison against 2025 in one execution, including both financial scenarios, Forchheim irradiance and Price drivers. The GitHub Actions matrix rehearses the full run with synthetic inputs on Windows and Ubuntu. [Release guide](docs/RELEASE.md#full-year-2026-refresh) · [Ukrainian runbook](docs/YEAR_CLOSE_2026_UK.md) · [Scheduled quarterly workflow](docs/RELEASE.md#scheduled-local-quarterly-run)
 
 The [release guide](docs/RELEASE.md) describes the historical pipeline and verified coverage. Download historical files from their publishers using the [source register](data/sources.yml). The portfolio checkout ships code, synthetic test inputs and aggregate findings. SMARD attribution is **Bundesnetzagentur | SMARD.de**. The official data-use page lists CC BY 4.0 and notes a licensing review for wholesale prices. The original MaStR, BKG, Netztransparenz and PVGIS inputs used for historical runs are maintained separately. [SMARD data use](https://www.smard.de/en/datennutzung)
+
+## Citation and rights
+
+Suggested citation
+
+> Yurchak, Yuriy. *Bavaria Energy Analytics* [Software]. GitHub. https://github.com/OverLordY/bavaria-energy-analytics
+
+Include the commit SHA when citing a specific analysis. See [CITATION.cff](CITATION.cff) for machine-readable metadata. Cite the original [data providers](data/sources.yml) separately when referencing their data.
+
+© 2026 Yuriy Yurchak. All rights reserved for the author's original code, text and visualizations. No open-source license is granted. For reuse beyond what applicable law or GitHub's terms permit, please obtain permission from the author. Third-party data, maps, software and other materials retain their respective terms.
