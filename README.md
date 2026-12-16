@@ -34,7 +34,19 @@ In the 2024–2025 historical replay, battery dispatch increased operating cash 
 
 ### Negative-price early warning
 
-[Open Negative-price early warning 4.0](https://bavaria-energy-analytics.streamlit.app/?section=Negative-price%20early%20warning). **4.0 · Weather & generation** opens by default. Choose a calibration target and a delivery date to see hourly residual load, the alert threshold, weather inputs and monthly errors. The synthetic 2025 demo uses 12 simulated weather profiles and the same synthetic prices as 3.0. Its 51 negative hours follow calendar rules independent of the simulated weather. At the 87.5% setting the demo detects 40 of 51 hours with 930 false alerts. See the historical results below for the actual market comparison.
+[Open Negative-price early warning 4.0](https://bavaria-energy-analytics.streamlit.app/?section=Negative-price%20early%20warning). **4.0 · 2026 validation** opens by default with synthetic Price drivers data, frozen synthetic thresholds and a simulated four-day weather outage. Select **4.0 · Weather & generation** for 2025. Choose a calibration target and a delivery date to see hourly residual load, the alert threshold, weather inputs and monthly errors. The synthetic 2025 demo uses 12 simulated weather profiles and the same synthetic prices as 3.0. Its 51 negative hours follow calendar rules independent of the simulated weather. At the 87.5% setting the demo detects 40 of 51 hours with 930 false alerts. See the historical results below for the actual market comparison.
+
+#### Validation for January–November 2026
+
+**The frozen 4.0 model detected 39 more negative hours but raised 19 more false alerts than 3.0.** It exceeded 80% recall while missing the goal of fewer false alerts. The models reproduced all 8,760 hourly decisions per setting for 2025 before scoring 2026 without refitting or threshold changes.
+
+| Historical model | Detected | False alerts | Missed | Recall | Precision |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 3.0 fixed logistic | 349 | 355 | 100 | 77.73% | 49.57% |
+| 4.0 primary · 87.5% target, 11.62 GW | 388 | 374 | 61 | 86.41% | 50.92% |
+| 4.0 alternative · 85% target, 10.31 GW | 372 | 296 | 77 | 82.85% | 55.69% |
+
+Both models use the same **7,920 of 8,016 hours** (98.80%), including 449 of 464 negative hours. Missing archived ICON-EU forecasts excluded 96 delivery hours from 7 April 14:00 through 11 April 13:00 CEST, including 15 negative hours. The market series includes 24 prices recovered via Fraunhofer Energy-Charts on 21 November. The pre-existing 85% alternative met both goals. Choosing it after seeing these results would require a fresh test period. This retrospective comparison uses revised historical inputs where applicable. Only aggregate findings are published here.
 
 #### Historical weather backtest for 2025
 
@@ -48,7 +60,7 @@ Across **8,760 DE–LU delivery hours**, the 87.5% calibration setting detected 
 | 4.0 · 87.5% | 11.62 | 470 | 331 | 103 | 82.02% |
 | 4.0 · 90% | 12.65 | 488 | 402 | 85 | 85.17% |
 
-**Exploratory result.** The 87.5% setting was added after inspecting the first three 2025 results. Only that setting met the goal of fewer than 400 false alerts at ≥80% recall. Independent validation on 2026 is pending. The training period and model also changed, so the difference cannot be attributed to weather alone.
+**Exploratory result.** The 87.5% setting was added after inspecting the first three 2025 results. Only that setting met the goal of fewer than 400 false alerts at ≥80% recall. The 2026 comparison above tests this choice. The training period and model also changed, so the difference cannot be attributed to weather alone.
 
 Three LightGBM regressors estimate German demand, PV and combined wind generation using [SMARD](https://www.smard.de/) targets. The alert fires when forecast demand minus PV and wind is at or below the threshold. Historical inputs include radiation, 100 m wind and 2 m temperature from DWD ICON-EU via [Open-Meteo Previous Runs](https://open-meteo.com/en/docs/previous-runs-api) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), aggregated from 12 German locations. The nominal 48-hour lead precedes the 10:00 Berlin decision time on the previous day. The archive does not verify exact publication times or original SMARD data revisions.
 

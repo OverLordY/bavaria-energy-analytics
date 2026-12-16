@@ -73,6 +73,21 @@ def operating_point(scores, labels, target):
     return float(groups[groups.tp * 100 >= target * int(labels.sum())].index[0])
 
 
+def logistic_features(x):
+    extended = x.copy()
+    work = (extended.weekend == 0) & (extended.national == 0)
+    prior_work = (extended.weekday_0 + extended.weekday_6 == 0) & (extended.yesterday_states < 16)
+    extended["work_change"] = work.astype(int) - prior_work.astype(int)
+    extended["previous_work"] = prior_work.astype(int)
+    extended["previous"] = extended.previous.clip(-20, 100)
+    extended["weekly"] = extended.weekly.clip(-20, 100)
+    hour = pd.get_dummies(extended.hour, prefix="hour", dtype=int)
+    extended = pd.concat([extended, hour], axis=1)
+    for feature in ["season_sin", "season_cos", "work_change", "weekend"]:
+        extended = pd.concat([extended, hour.mul(extended[feature], axis=0).add_prefix(feature)], axis=1)
+    return extended
+
+
 def compare(rows):
     baseline, old = v2.backtest(rows)
     x, meta = features(rows)
@@ -91,17 +106,7 @@ def compare(rows):
         "forest": RandomForestClassifier(n_estimators=300, min_samples_leaf=8,
             max_features="sqrt", random_state=SEED, n_jobs=2),
     }
-    extended = x.copy()
-    work = (extended.weekend == 0) & (extended.national == 0)
-    prior_work = (extended.weekday_0 + extended.weekday_6 == 0) & (extended.yesterday_states < 16)
-    extended["work_change"] = work.astype(int) - prior_work.astype(int)
-    extended["previous_work"] = prior_work.astype(int)
-    extended["previous"] = extended.previous.clip(-20, 100)
-    extended["weekly"] = extended.weekly.clip(-20, 100)
-    hour = pd.get_dummies(extended.hour, prefix="hour", dtype=int)
-    extended = pd.concat([extended, hour], axis=1)
-    for feature in ["season_sin", "season_cos", "work_change", "weekend"]:
-        extended = pd.concat([extended, hour.mul(extended[feature], axis=0).add_prefix(feature)], axis=1)
+    extended = logistic_features(x)
     models["logit"] = make_pipeline(StandardScaler(), LogisticRegression(alpha=50, max_iter=1000))
     for key, model in models.items():
         design = extended if key == "logit" else x
