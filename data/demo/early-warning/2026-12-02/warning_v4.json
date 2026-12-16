@@ -1,0 +1,63 @@
+{
+  "metrics": {
+    "v4_80": {
+      "limit": 15.9107571,
+      "calibration_recall": 0.803921568627451,
+      "tp": 34,
+      "fp": 661,
+      "fn": 17,
+      "recall": 0.6666666666666666,
+      "precision": 0.04892086330935252,
+      "holiday_fp": 17
+    },
+    "v4_85": {
+      "limit": 16.253134,
+      "calibration_recall": 0.8627450980392157,
+      "tp": 36,
+      "fp": 801,
+      "fn": 15,
+      "recall": 0.7058823529411765,
+      "precision": 0.043010752688172046,
+      "holiday_fp": 23
+    },
+    "v4_87_5": {
+      "limit": 16.5257499,
+      "calibration_recall": 0.8823529411764706,
+      "tp": 40,
+      "fp": 930,
+      "fn": 11,
+      "recall": 0.7843137254901961,
+      "precision": 0.041237113402061855,
+      "holiday_fp": 25
+    },
+    "v4_90": {
+      "limit": 16.561006,
+      "calibration_recall": 0.9019607843137255,
+      "tp": 40,
+      "fp": 943,
+      "fn": 11,
+      "recall": 0.7843137254901961,
+      "precision": 0.04069175991861648,
+      "holiday_fp": 25
+    },
+    "v3": {
+      "tp": 36,
+      "fp": 394,
+      "fn": 15,
+      "recall": 0.7058823529411765,
+      "precision": 0.08372093023255814,
+      "holiday_fp": 12
+    }
+  },
+  "mae": {
+    "solar": 0.15480361885753424,
+    "wind": 0.38201668200913236,
+    "demand": 0.020557378378995354,
+    "residual": 0.44834717284566206
+  },
+  "year": 2025,
+  "calibration_hours": 7344,
+  "data_status": "synthetic",
+  "weather": "12 synthetic profiles",
+  "hours_sha256": "d1b3a2b6eefa17ba1b0e0a0d5f12747a539ea460e97c08b4bcd77da80abca2d4"
+}

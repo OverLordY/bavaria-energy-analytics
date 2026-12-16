@@ -34,7 +34,29 @@ In the 2024–2025 historical replay, battery dispatch increased operating cash 
 
 ### Negative-price early warning
 
-[Open Negative-price early warning 3.0](https://bavaria-energy-analytics.streamlit.app/?section=Negative-price%20early%20warning). **3.0 · Model comparison** lets you compare LightGBM, Random Forest and extended logistic regression with the 2.0 High sensitivity baseline. Change the threshold policy and inspect errors by weekday, holiday coverage or individual holiday. The demo uses synthetic prices for 2025 and a real German holiday calendar. Its calendar-driven price dips can produce different model rankings from historical SMARD data.
+[Open Negative-price early warning 4.0](https://bavaria-energy-analytics.streamlit.app/?section=Negative-price%20early%20warning). **4.0 · Weather & generation** opens by default. Choose a calibration target and a delivery date to see hourly residual load, the alert threshold, weather inputs and monthly errors. The synthetic 2025 demo uses 12 simulated weather profiles and the same synthetic prices as 3.0. Its 51 negative hours follow calendar rules independent of the simulated weather. At the 87.5% setting the demo detects 40 of 51 hours with 930 false alerts. See the historical results below for the actual market comparison.
+
+#### Historical weather backtest for 2025
+
+Across **8,760 DE–LU delivery hours**, the 87.5% calibration setting detected **470 of 573** negative hours (82.02% recall, 58.68% precision). False alerts fell from **528 to 331** versus the 3.0 extended logistic model, a **37.3%** reduction. On nationwide German holidays they fell from 70 to 9.
+
+| Model / 2024 recall target | Residual load threshold (GW) | Detected | False alerts | Missed | 2025 recall |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 3.0 logistic + calendar | — | 469 | 528 | 104 | 81.85% |
+| 4.0 · 80% | 8.72 | 404 | 184 | 169 | 70.51% |
+| 4.0 · 85% | 10.31 | 440 | 248 | 133 | 76.79% |
+| 4.0 · 87.5% | 11.62 | 470 | 331 | 103 | 82.02% |
+| 4.0 · 90% | 12.65 | 488 | 402 | 85 | 85.17% |
+
+**Exploratory result.** The 87.5% setting was added after inspecting the first three 2025 results. Only that setting met the goal of fewer than 400 false alerts at ≥80% recall. Independent validation on 2026 is pending. The training period and model also changed, so the difference cannot be attributed to weather alone.
+
+Three LightGBM regressors estimate German demand, PV and combined wind generation using [SMARD](https://www.smard.de/) targets. The alert fires when forecast demand minus PV and wind is at or below the threshold. Historical inputs include radiation, 100 m wind and 2 m temperature from DWD ICON-EU via [Open-Meteo Previous Runs](https://open-meteo.com/en/docs/previous-runs-api) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), aggregated from 12 German locations. The nominal 48-hour lead precedes the 10:00 Berlin decision time on the previous day. The archive does not verify exact publication times or original SMARD data revisions.
+
+Thresholds use five held-out two-month blocks with a seven-day buffer across March–December 2024 (7,344 hours). Training folds can include later 2024 months. Final models trained on those ten months and were evaluated on 2025. Mean absolute residual-load error was 4.13 GW. Only aggregates from this study are published. To regenerate and verify the synthetic comparison after building the fixture, run `uv run --locked --extra demo --extra warning python scripts/check_warning_v4.py`. Add `--write` to replace the demo outputs.
+
+#### Version 3.0 · model comparison
+
+**3.0 · Model comparison** lets you compare LightGBM, Random Forest and extended logistic regression with the 2.0 High sensitivity baseline. Change the threshold policy and inspect errors by weekday, holiday coverage or individual holiday. The demo uses synthetic prices for 2025 and a real German holiday calendar. Its calendar-driven price dips can produce different model rankings from historical SMARD data.
 
 #### Historical model comparison for 2025
 
