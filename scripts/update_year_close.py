@@ -23,6 +23,9 @@ from update_forchheim_weather import build as build_weather
 from update_price_drivers import build_from_market
 from update_price_explorer import recover_prices
 
+sys.path.insert(0, str(ROOT / "streamlit_app"))
+from release_guard import check_market, verify_release
+
 BASE_RELEASE = "2026-12-02"
 CLOSE = date(2027, 1, 1)
 THROUGH = CLOSE - timedelta(days=1)
@@ -114,6 +117,11 @@ def historical_profiles(args, cache):
             metadata = profiles / f"{prefix}_{year}.source.json"
             require(metadata.is_file(), f"Missing {metadata}. Supply the complete verified PVGIS archive with --pvgis.")
             source_info = read_json(metadata)
+            csv_file = profiles / f"{prefix}_{year}.csv"
+            require(csv_file.is_file() and source_info.get("sha256") == digest(csv_file)
+                    and source_info.get("year") == year
+                    and source_info.get("rows") == (date(year+1, 1, 1) - date(year, 1, 1)).days * 24,
+                    f"Missing, changed or incomplete PVGIS data: {csv_file}")
             require(source_info.get("data_status", "historical") == "historical"
                     and source_info.get("url", "").startswith("https://photovoltaic-geographic-information-system.ec.europa.eu/"),
                     f"Expected an archived JRC PVGIS response in {metadata}")
@@ -185,38 +193,6 @@ def curtailment_comparison(path):
         return None
     old, new = map(sum, zip(*matched))
     return {"matched_months": len(matched), "gwh_2025": old, "gwh_2026": new}
-
-
-def check_market(quality):
-    intervals = {str(minutes): count for minutes, count in quality["modeled_intervals"].items()}
-    require(intervals == EXPECTED and quality["end_local_exclusive"] == str(CLOSE),
-            "Incorrect 2026 market coverage")
-    annual = {(row["market_year"], row["resolution_minutes"]): row for row in quality["annual"]}
-    for key, hours in {(2025, 60): 8760, (2026, 60): 8760, (2025, 15): 8836, (2026, 15): 35040}.items():
-        row = annual.get(key, {})
-        require(row.get("expected_intervals") == row.get("priced_intervals") == hours,
-                f"Incomplete SMARD priced intervals for {key[0]} at {key[1]} minutes")
-    return annual
-
-
-def verify_release(root, status):
-    manifest = read_json(root / "year_close_manifest.json")
-    require(manifest["data_status"] == status and manifest["market_intervals"] == EXPECTED
-            and manifest["hourly_extensions_through"] == THROUGH.isoformat(),
-            "Use the verified 2026 annual release of the same data type")
-    version = manifest["release"]
-    scope = manifest.get("release_scope", "full")
-    require(scope in {"quarterly_baseline", "full"}, "Unrecognized annual release scope")
-    hashes = manifest["sha256"]
-    needed = ["history/smard.duckdb", "history/quality_summary.json", "findings_2025_2026.md",
-              f"weather/{version}/forchheim_ghi_hourly.csv", f"weather/{version}/forchheim_ghi_manifest.json"]
-    if scope == "full":
-        needed += [f"{module}/{version}/source_manifest.json" for module in ("bankability", "procurement")]
-    require(all(path in hashes for path in needed), "Missing checksums in the annual release")
-    for relative, expected in hashes.items():
-        require(digest(root / relative) == expected, f"Archived output changed: {relative}")
-    check_market(read_json(root / "history/quality_summary.json"))
-    return manifest
 
 
 def baseline_prices(output, market, release, synthetic):
@@ -320,6 +296,11 @@ def findings(output, release, synthetic, baseline_only=False):
               f"and mean hourly day-ahead price changed by **{delta_price:+,.2f} €/MWh**."]
     if not synthetic and not market["2026"].get("published_source"):
         lines += ["", "SMARD source interval coverage is verified. The annual published benchmark comparison is pending."]
+    if not synthetic and not baseline_only:
+        lines += ["", f"Regional coverage: MaStR snapshot {bi_manifest['mastr_snapshot']}, "
+                  f"TSO through {bi_manifest['redispatch_tso_through']}, "
+                  f"SMARD PV through {bi_manifest['redispatch_smard_through_month']}. "
+                  "Missing regional periods are not zero."]
     if grid:
         month = date(2026, grid["matched_months"], 1).strftime("%B")
         old, new = grid["gwh_2025"], grid["gwh_2026"]
@@ -394,6 +375,7 @@ def build(args):
             hourly_extensions(args, staged, cache)
             findings(staged, args.release, args.synthetic, args.quarterly_baseline_only)
             require(not output.exists(), f"{output} appeared while building. Choose another destination.")
+            verify_release(staged, "synthetic" if args.synthetic else "historical")
             staged.rename(output)
     finally:
         lock.unlink()

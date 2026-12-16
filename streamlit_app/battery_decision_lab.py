@@ -111,11 +111,20 @@ def evaluate(directory, year, input_versions, *, require_synthetic=False):
 def render_battery_decision_lab(release, metadata, show_chart):
     synthetic = metadata.get("data_status") == "synthetic"
     st.header("Battery Decision Lab")
+    year = YEAR
+    directory = release.path("bankability", "")
     if synthetic:
         st.info("Synthetic 2025 demonstration · Simulated hourly prices and PV generation.")
     else:
-        st.caption(f"{YEAR} historical replay · SMARD DE–LU hourly prices · modelled 5 MWp solar plant near Straubing")
-    directory = release.path("bankability", "")
+        from annual_comparison import select_annual
+        annual, errors = select_annual(release.root, data_status="historical")
+        if annual and annual[1].get("release_scope") == "full":
+            year = st.selectbox("Delivery year", [2025, 2026], index=1)
+            if year == 2026:
+                directory = annual[0] / "bankability" / annual[1]["release"]
+        elif errors:
+            st.warning("Annual release unavailable. Showing 2025.")
+        st.caption(f"{year} historical replay · SMARD DE–LU hourly prices · modelled 5 MWp solar plant near Straubing")
     try:
         if synthetic and (directory / DEMO_FILE).is_file():
             rows = pd.read_csv(directory / DEMO_FILE)
@@ -126,7 +135,7 @@ def render_battery_decision_lab(release, metadata, show_chart):
                              ((directory / name).stat() for name in FILES))
             with st.spinner("Replaying hourly battery configurations…"):
                 rows, settings, pv_sources, price_basis = evaluate(
-                    directory, YEAR, versions, require_synthetic=synthetic)
+                    directory, year, versions, require_synthetic=synthetic)
     except (OSError, KeyError, ValueError) as error:
         st.error(f"The battery scenario grid is unavailable. {error}")
         return
@@ -202,5 +211,5 @@ def render_battery_decision_lab(release, metadata, show_chart):
                 f"Bankability release: {release.version}."
             )
     st.download_button("Download scenario grid (CSV)", rows.to_csv(index=False),
-                       file_name=f"battery_decision_lab_{YEAR}_{'synthetic' if synthetic else 'historical'}.csv",
+                       file_name=f"battery_decision_lab_{year}_{'synthetic' if synthetic else 'historical'}.csv",
                        mime="text/csv")

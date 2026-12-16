@@ -122,7 +122,8 @@ def compare(bi, archive_dir, through_month, previous_path, *, synthetic=False):
             raise ValueError("Expected the verified November recovery audit.")
         recovery = previous.get("recovery", {"recovered_delivery_dates": ["2026-11-21"], "recovered_hours": 24})
         # Keep the original incident note even if a later SMARD export fills the gap.
-        recovery_note = previous["recovery_note"]
+        prefix = "Current annual prices are direct SMARD. Earlier export incident: "
+        recovery_note = prefix + previous["recovery_note"].removeprefix(prefix)
 
     return {**shared, "recovery_note": recovery_note, "recovery": recovery}
 

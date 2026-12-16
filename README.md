@@ -320,3 +320,11 @@ Suggested citation
 Include the commit SHA when citing a specific analysis. See [CITATION.cff](CITATION.cff) for machine-readable metadata. Cite the original [data providers](data/sources.yml) separately when referencing their data.
 
 © 2026 Yuriy Yurchak. All rights reserved for the author's original code, text and visualizations. No open-source license is granted. For reuse beyond what applicable law or GitHub's terms permit, please obtain permission from the author. Third-party data, maps, software and other materials retain their respective terms.
+
+### Year-close integrity and corrections
+
+The annual runner checks nested BI, battery and procurement hashes before accepting an archive. The bundled synthetic Streamlit preview checks its own compact inventory. A successful core close (`complete`) is separate from historical regional coverage (`regional_data` and `reporting_ready`). Review pending MaStR, TSO and SMARD months before reporting. Missing PVGIS profiles leave the quarterly baseline available for a retry.
+
+For revised inputs, run `scripts/run_year_close_2026.py --reissue YYYY-MM-DD` with a newer, non-future date and the refreshed input paths. Keep the original archive. Subsequent default runs resume the newest release. Check both snapshot IDs and the status JSON before publication.
+
+CI exercises 56 battery configurations, 8,760 synthetic 2026 warning hours with a deliberate 96-hour forecast gap, and rejection of altered nested outputs. The historical frozen model files remain local.

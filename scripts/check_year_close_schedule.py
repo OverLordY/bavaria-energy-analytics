@@ -182,6 +182,25 @@ def check_schedule(output):
     assert [digest(file) for file in manifests] == hashes
     assert not repeat["power_bi"]["updated"] and digest(export) == export_hash
     assert not repeat["observed_smard"]["updated"] and digest(observed) == observed_hash
+    from battery_decision_lab import evaluate
+    from check_warning_v4 import build
+    version = annual["release"]
+    lab, *_ = evaluate(full / "bankability" / version, 2026, (version,), require_synthetic=True)
+    assert len(lab) == 56
+    hours = build(ROOT, holdout=True, annual=(full, version))
+    assert len(hours) == 8760 and hours.forecast_gw.notna().sum() == 8664
+    assert not repeat["reporting_ready"] and repeat["regional_data"]["status"] == "not_applicable"
+    for module, name in [("bankability", "annual_comparison.csv"), ("procurement", "daily_comparison.csv"),
+                         ("bi", "installed_capacity.csv")]:
+        file = full / module / version / name
+        original = file.read_bytes()
+        try:
+            file.write_bytes(original[:-1])
+            selected, errors = select_annual(None, annual_root=full)
+            assert not selected and errors and name in errors[0], errors
+        finally:
+            file.write_bytes(original)
+    verify_release(full, "synthetic")
     print("Power BI export verified: 16 annual metrics, 24 monthly points, complete hourly coverage and zero negative-price counts.")
     print("Synthetic 2026 quarterly baseline and full annual release verified, with identical market and Forchheim data.")
     print("The annual runner skipped the open year and preserved both releases on repeat.")

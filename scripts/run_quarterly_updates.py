@@ -17,7 +17,8 @@ LOCAL = ROOT / "data/local"
 
 def baseline_candidate(path, synthetic):
     status = "synthetic" if synthetic else "historical"
-    manifest = read_json(path / "year_close_manifest.json")
+    from update_year_close import verify_release
+    manifest = verify_release(path, status)
     if (manifest["data_status"] != status or manifest["market_intervals"] != EXPECTED
             or manifest["hourly_extensions_through"] != "2026-12-31"):
         raise ValueError(f"{path.name} is not a complete {status} 2026 baseline")

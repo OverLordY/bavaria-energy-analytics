@@ -31,8 +31,8 @@ def synthetic_weather(index):
     return pd.DataFrame(cols, index=pd.DatetimeIndex(index))
 
 
-def build(root, holdout=False):
-    db = root/'data/local/fixture/history/smard.duckdb'
+def build(root, holdout=False, annual=None):
+    db = (annual[0] if annual else root/'data/local/fixture') / 'history/smard.duckdb'
     rows = v2.read_market(db)
     with duckdb.connect(str(db), read_only=True) as conn:
         actual = conn.execute("""
@@ -44,11 +44,12 @@ def build(root, holdout=False):
         """).df()
     assert pd.to_datetime(actual.pop("start_utc"), utc=True).equals(rows.start_utc)
     if holdout:
-        d=pd.read_csv(root/'data/demo/price-drivers/2026-12-02/price_driver_hours.csv')
-        d=d[(d.delivery_year==2026)&(d.delivery_date<'2026-12-01')].copy()
+        end='2027-01-01' if annual else '2026-12-01'
+        d=pd.read_csv(annual[0]/'price-drivers'/annual[1]/'price_driver_hours.csv' if annual else root/'data/demo/price-drivers/2026-12-02/price_driver_hours.csv')
+        d=d[(d.delivery_year==2026)&(d.delivery_date<end)].copy()
         t=pd.to_datetime(d.start_utc,utc=True)
         local=t.dt.tz_convert('Europe/Berlin')
-        assert pd.DatetimeIndex(local).equals(pd.date_range('2026-01-01','2026-12-01',freq='h',tz='Europe/Berlin',inclusive='left'))
+        assert pd.DatetimeIndex(local).equals(pd.date_range('2026-01-01',end,freq='h',tz='Europe/Berlin',inclusive='left'))
         d['start_utc']=t
         d['decision_utc']=(local.dt.tz_localize(None).dt.normalize()-pd.Timedelta(hours=14)).dt.tz_localize('Europe/Berlin').dt.tz_convert('UTC')
         d['market_year']=2026
@@ -64,7 +65,7 @@ def build(root, holdout=False):
     r = rows[rows.delivery_date.ge("2024-03-01")].copy()
     weather = synthetic_weather(r.start_utc)
     assert pd.DatetimeIndex(r.start_utc).equals(weather.index)
-    assert weather.shape == (16104+8016*holdout,36) and np.isfinite(weather).all().all()
+    assert weather.shape == (16104+(8760 if annual else 8016)*holdout,36) and np.isfinite(weather).all().all()
     assert (r.start_utc - pd.Timedelta(hours=47) < r.decision_utc).all()
     weather.index = r.index
     w = x.loc[r.index]
@@ -80,7 +81,7 @@ def build(root, holdout=False):
         demand[f"demand_{lag}"] = actual.demand.shift(lag).loc[r.index]
     cal = r.market_year.eq(2024)
     test = ~cal
-    assert cal.sum()==7344 and test.sum()==8760+8016*holdout
+    assert cal.sum()==7344 and test.sum()==8760+(8760 if annual else 8016)*holdout
     folds = (r.month - 3)//2
     for target, features in [("solar",solar),("wind",wind),("demand",demand)]:
         forecasts = pd.Series(np.nan,index=r.index)

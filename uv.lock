@@ -990,7 +990,10 @@ dependencies = [
 [package.optional-dependencies]
 demo = [
     { name = "altair" },
+    { name = "holidays" },
+    { name = "lightgbm" },
     { name = "pandas" },
+    { name = "scikit-learn" },
     { name = "streamlit" },
 ]
 warning = [
@@ -1009,6 +1012,7 @@ requires-dist = [
     { name = "lightgbm", marker = "extra == 'warning'", specifier = ">=4.7.0" },
     { name = "pandas", marker = "extra == 'demo'", specifier = "==3.1.2" },
     { name = "scikit-learn", marker = "extra == 'warning'", specifier = ">=1.10.0" },
+    { name = "solar-bavaria-market", extras = ["warning"], marker = "extra == 'demo'" },
     { name = "streamlit", marker = "extra == 'demo'", specifier = "==1.64.0" },
     { name = "tzdata", specifier = ">=2025.2" },
 ]

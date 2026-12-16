@@ -35,6 +35,11 @@ def checked_text(root, name, hashes):
 
 
 def load_annual(root, manifest):
+    from release_guard import verify_release
+    compact = (root.resolve() == (PROJECT / "data/demo/annual/2026-vs-2025").resolve()
+               and manifest["data_status"] == "synthetic")
+    if not compact and verify_release(root, manifest["data_status"]) != manifest:
+        raise ValueError("Release changed during selection")
     if (manifest["market_intervals"] != INTERVALS
             or manifest["hourly_extensions_through"] != THROUGH
             or manifest["forchheim_weather_hours"] != HOUR_COUNTS
