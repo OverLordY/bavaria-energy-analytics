@@ -227,6 +227,15 @@ def household_example(metrics):
                 "[Negative-price rules (Clearingstelle EEG)](https://www.clearingstelle-eeg-kwkg.de/haeufige-rechtsfrage/264)")
 
 
+@st.cache_data(show_spinner=False, max_entries=3)
+def prepared_prices(release, file_version):
+    prices = release.read("bi", PRICE_FILE)
+    prices["start_utc"] = pd.to_datetime(prices.start_utc, utc=True)
+    prices[PRICE] = pd.to_numeric(prices[PRICE])
+    dates = prices.start_utc.dt.tz_convert(BERLIN).dt.date
+    return prices, dates
+
+
 def render_price_explorer(release, load, metrics, show_chart, metadata):
     st.header("Day & week prices")
     st.caption("Bavaria · Germany–Luxembourg (DE–LU) day-ahead market · Europe/Berlin")
@@ -244,14 +253,12 @@ def render_price_explorer(release, load, metrics, show_chart, metadata):
                    f"{local.battery_usable_mwh:,.2f} MWh usable battery storage.")
 
     try:
-        prices = load(release, "bi", PRICE_FILE)
+        stat = release.path("bi", PRICE_FILE).stat()
+        prices, dates = prepared_prices(release, (stat.st_size, stat.st_mtime_ns))
     except FileNotFoundError:
         st.info("Interval prices are unavailable in this shared release. Rebuild the BI export to enable the charts.")
         household_example(metrics)
         return
-    prices["start_utc"] = pd.to_datetime(prices.start_utc, utc=True)
-    prices[PRICE] = pd.to_numeric(prices[PRICE])
-    dates = prices.start_utc.dt.tz_convert(BERLIN).dt.date
     synthetic = metadata.get("data_status") == "synthetic"
     cutoff_label = "Synthetic coverage through" if synthetic else "Data cutoff"
     st.caption(f"{cutoff_label}: {dates.max():%d %b %Y} (delivery date, Europe/Berlin).")

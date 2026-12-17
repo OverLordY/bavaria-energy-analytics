@@ -2,17 +2,12 @@
 
 from pathlib import Path
 
-import altair as alt
-import pandas as pd
 import streamlit as st
 
-from annual_comparison import render_annual_comparison
 from data import (
     bankability_metrics, current_release, district_metrics, market_metrics,
     procurement_metrics,
 )
-from price_explorer import render_price_explorer
-from quarterly_updates import render_quarterly_updates
 
 MUTED, GREEN, AMBER, BLUE = "#667C75", "#0B8570", "#BF6228", "#3B80B3"
 STRATEGIES = {"spot": "Spot", "ppa": "PPA + spot", "spot_flex": "Spot + flexibility"}
@@ -60,10 +55,12 @@ def load(release, module, name):
 
 
 def number(value, suffix=""):
+    import pandas as pd
     return "—" if value is None or pd.isna(value) else f"{value:,.2f}{suffix}"
 
 
 def currency(value, signed=False):
+    import pandas as pd
     return "—" if value is None or pd.isna(value) else f"{'+' if signed and value > 0 else ''}{'−' if value < 0 else ''}€{abs(value):,.2f}"
 
 
@@ -82,6 +79,7 @@ def show_chart(chart, height=300):
 
 
 def show_table(rows, fields, *, column_order=None):
+    import pandas as pd
     view = rows[list(fields)].rename(columns=fields).round(2)
     formats = {
         label: st.column_config.NumberColumn(format="%d" if pd.api.types.is_integer_dtype(view[label]) else "localized")
@@ -91,6 +89,8 @@ def show_table(rows, fields, *, column_order=None):
 
 
 def market_page(release, metadata):
+    import pandas as pd
+    import altair as alt
     st.header("Electricity market")
     hour = load(release, "bi", "market_hourly.csv")
     native = load(release, "bi", "market_native_15m.csv")
@@ -157,10 +157,11 @@ def clockwise_ring(ring, clockwise):
     return ring if (signed_area < 0) == clockwise else ring[::-1]
 
 
-@st.cache_data(show_spinner=False)
-def map_features(release):
+@st.cache_resource(show_spinner=False, max_entries=3)
+def map_features(release, geometry_version):
+    # Shared read-only geometry. Filter-specific properties are built in fresh dictionaries.
     # Vega's spherical projection requires clockwise exterior rings in this hemisphere.
-    features = load(release, "bi", "bavaria_kreise.geojson")["features"]
+    features = release.read("bi", "bavaria_kreise.geojson")["features"]
     rendered = []
     for feature in features:
         geometry = feature["geometry"]
@@ -174,6 +175,7 @@ def map_features(release):
 
 
 def bavaria_page(release, metadata):
+    import altair as alt
     st.header("Bavaria & grid")
     synthetic = metadata.get("data_status") == "synthetic"
     official_geography = not synthetic or metadata.get("geography", {}).get("source") == "BKG VG250"
@@ -195,7 +197,8 @@ def bavaria_page(release, metadata):
     field, title, scale = DISTRICT_FIELDS[view]
     values = rows.set_index("kreis_ags").to_dict("index")
     features = []
-    for feature in map_features(release):
+    geo = release.path("bi", "bavaria_kreise.geojson").stat()
+    for feature in map_features(release, (geo.st_size, geo.st_mtime_ns)):
         ags = feature["properties"]["kreis_ags"]
         match = values.get(ags)
         attributes = {
@@ -214,7 +217,7 @@ def bavaria_page(release, metadata):
     with map_col:
         st.subheader(title)
         domain = [0, max(float(stock[field].max()), 1e-9)]
-        show_chart(alt.Chart(alt.Data(values=features)).mark_geoshape(stroke="#788B83", strokeWidth=.55).encode(
+        template = alt.Chart(alt.Data(values=[])).mark_geoshape(stroke="#788B83", strokeWidth=.55).encode(
             color=alt.condition("isValid(datum.properties.value)",
                                 alt.Color("properties.value:Q", title=title, scale=alt.Scale(domain=domain, scheme=scale),
                                           legend=alt.Legend(format=",.1f")),
@@ -227,7 +230,15 @@ def bavaria_page(release, metadata):
                 alt.Tooltip("properties.battery:Q", title="Battery MW", format=",.2f"),
                 alt.Tooltip("properties.storage:Q", title="Usable MWh", format=",.2f"),
             ],
-        ).project(type="mercator"), 440)
+        ).project(type="mercator").properties(height=440).configure_view(stroke=None).configure_legend(
+            labelFontSize=12, titleFontSize=12, orient="bottom"
+        ).to_dict()
+        # Validate the small chart definition once per render. Keep nested GeoJSON
+        # inside a layer so Streamlit does not flatten geometry into a table.
+        layer = {key: template.pop(key) for key in ("data", "mark", "encoding", "projection")}
+        layer["data"]["values"] = features
+        template["layer"] = [layer]
+        st.vega_lite_chart(spec=template, width="stretch")
         if selected_district != "All districts" or region != "All regions":
             st.caption("Grey districts are outside the selection. The colour scale stays fixed across filters.")
     with detail:
@@ -258,6 +269,8 @@ def bavaria_page(release, metadata):
 
 
 def redispatch(release, metadata):
+    import pandas as pd
+    import altair as alt
     synthetic = metadata.get("data_status") == "synthetic"
     with st.expander("Redispatch and publication coverage"):
         state = load(release, "bi", "bavaria_pv_redispatch.csv").rename(columns={"pv_reduction_gwh": "Bavaria PV reductions (GWh)"})
@@ -288,6 +301,8 @@ def redispatch(release, metadata):
 
 
 def bankability_page(release, _metadata):
+    import pandas as pd
+    import altair as alt
     st.header("Battery economics")
     annual = load(release, "bankability", "annual_comparison.csv")
     periods = {"2024–2025 · evaluation": [2024, 2025]}
@@ -345,6 +360,7 @@ def bankability_page(release, _metadata):
 
 
 def procurement_page(release, _metadata):
+    import altair as alt
     st.header("Procurement")
     summary = load(release, "procurement", "period_comparison.csv")
     available = summary.period_id.unique()
@@ -397,6 +413,21 @@ def procurement_page(release, _metadata):
                                  "p95_daily_comparison_eur": "P95 €/day", "peak_import_mw": "Peak MW"})
 
 
+@st.cache_resource(show_spinner=False)
+def warm_chart_libraries():
+    # Only import libraries here. No Streamlit calls or session data on the worker.
+    from importlib import import_module
+    from threading import Thread
+
+    def preload():
+        import_module("pandas")
+        import_module("altair")
+
+    worker = Thread(target=preload, name="chart-imports", daemon=True)
+    worker.start()
+    return worker
+
+
 def findings_page():
     docs = Path(__file__).resolve().parents[1] / "docs"
     with st.container(key="project_findings"):
@@ -409,6 +440,7 @@ def findings_page():
 
 
 def daily_prices_page(release, metadata):
+    from price_explorer import render_price_explorer
     render_price_explorer(release, load, metrics, show_chart, metadata)
 
 
@@ -431,11 +463,14 @@ def render():
     )
     if section == findings:
         findings_page()
+        warm_chart_libraries()
         return
     if section == annual:
+        from annual_comparison import render_annual_comparison
         render_annual_comparison(show_chart)
         return
     if section == quarterly:
+        from quarterly_updates import render_quarterly_updates
         render_quarterly_updates(show_chart)
         return
 
@@ -468,3 +503,4 @@ def render():
 
 
 render()
+st.caption("Dashboard v1.1")

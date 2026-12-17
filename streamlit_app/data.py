@@ -6,7 +6,6 @@ import json
 from pathlib import Path
 import os
 
-import pandas as pd
 
 PROJECT = Path(__file__).resolve().parents[1]
 RELEASE = "2026-12-02"
@@ -29,6 +28,7 @@ class Release:
     def read(self, module, name):
         path = self.path(module, name)
         if path.suffix == ".csv":
+            import pandas as pd
             return pd.read_csv(path, dtype={"kreis_ags": "string"})
         return json.loads(path.read_text(encoding="utf-8-sig"))
 
