@@ -205,6 +205,7 @@ def bavaria_page(release, metadata):
             "label": f"{feature['properties']['kreis_name']} ({ags})",
             "region": feature["properties"].get("regierungsbezirk_name"),
             "district_type": feature["properties"].get("kreis_type"),
+            "selected": match is not None,
             "value": None,
         }
         if match is not None:
@@ -217,11 +218,15 @@ def bavaria_page(release, metadata):
     with map_col:
         st.subheader(title)
         domain = [0, max(float(stock[field].max()), 1e-9)]
-        template = alt.Chart(alt.Data(values=[])).mark_geoshape(stroke="#788B83", strokeWidth=.55).encode(
-            color=alt.condition("isValid(datum.properties.value)",
-                                alt.Color("properties.value:Q", title=title, scale=alt.Scale(domain=domain, scheme=scale),
-                                          legend=alt.Legend(format=",.1f")),
-                                alt.value("#9EAFA8")),
+        # Keep null-valued districts in the projection so the grey fallback is drawn.
+        template = alt.Chart(alt.Data(values=[])).mark_geoshape(
+            stroke="#788B83", strokeWidth=.55, invalid=None
+        ).encode(
+            color=alt.condition(
+                "!datum.properties.selected", alt.value("#D2D5D8"),
+                alt.Color("properties.value:Q", title=title, scale=alt.Scale(domain=domain, scheme=scale),
+                          legend=alt.Legend(format=",.1f")),
+            ),
             tooltip=[
                 alt.Tooltip("properties.label:N", title="District"),
                 alt.Tooltip("properties.region:N", title="Administrative region"),
