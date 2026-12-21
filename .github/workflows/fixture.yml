@@ -43,6 +43,8 @@ jobs:
         run: uv run --locked --extra demo python -X utf8 scripts/check_battery_decision_lab.py
       - name: Rehearse the 2026 close and check complete and incomplete SMARD December
         run: uv run --locked --extra demo python -X utf8 scripts/check_year_close_schedule.py --output data/local/year-close-schedule-fixture
+      - name: Check MaStR and Redispatch refresh regressions offline
+        run: uv run --locked --extra demo python -X utf8 scripts/check_regional_refresh.py data/local/year-close-schedule-fixture
       - name: Rehearse all four 2027 quarter closes and a repeat
         run: uv run --locked --extra demo python -X utf8 scripts/check_quarterly_schedule.py --baseline data/local/year-close-schedule-fixture/2027-01-04-quarterly --output data/local/quarterly-schedule-fixture
       - name: Verify annual and quarterly Cloud data and app routes

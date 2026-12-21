@@ -48,7 +48,7 @@ def range_read(url, start, end, folder, tag, total=None, etag=None):
     """Fetch one public byte range and reject mismatched or full-file responses."""
     with tempfile.TemporaryDirectory(dir=folder) as temp:
         path = Path(temp)
-        args = ["curl", "-fSs", "--retry", "4", "--retry-all-errors", "--retry-delay", "2",
+        args = ["curl", "--disable", "-4", "--http1.1", "-fSs", "--retry", "4", "--retry-all-errors", "--retry-delay", "2",
                 "--connect-timeout", "18", "--max-time", "180", "--range", f"{start}-{end}",
                 "--max-filesize", str(end-start+1), "-D", str(path/"headers"), "-o", str(path/"bytes")]
         if etag:
@@ -70,7 +70,7 @@ def range_read(url, start, end, folder, tag, total=None, etag=None):
 
 
 def get_head(url):
-    r = subprocess.run(["curl","-fSsI","--max-time","25",url], check=True, capture_output=True, text=True)
+    r = subprocess.run(["curl","--disable","-4","--http1.1","--retry","3","--retry-all-errors","-fSsI","--max-time","25",url], check=True, capture_output=True, text=True)
     total = int(re.findall(r"^Content-Length:\s*(\d+)",r.stdout,re.I|re.M)[-1])
     etag = re.findall(r"^etag:\s*(.+)",r.stdout,re.I|re.M)[-1].strip()
     return total,etag
@@ -82,7 +82,6 @@ def download(url, folder, threads, family):
     tail_path=folder/"zip_tail.bin"
     tail_start=total-131072
     tail,_,_=range_read(url,tail_start,total-1,folder,"directory",total,etag)
-    tail_path.write_bytes(tail)
     with zipfile.ZipFile(ZipRanges(total,tail)) as z:
         all_members=sorted(z.infolist(),key=lambda i:i.header_offset)
         directory_offset = z.start_dir
@@ -99,6 +98,10 @@ def download(url, folder, threads, family):
         raise ValueError("MaStR ZIP is missing required members")
     inventory={"archive_url":url,"archive_size_bytes":total,"archive_etag":etag,
                "zip_tail_sha256":sha256(tail),"members":selected}
+    previous = folder / "inventory.json"
+    if previous.is_file() and json.loads(previous.read_text(encoding="utf-8")) != inventory:
+        raise ValueError("ZIP identity changed. Use a fresh cache.")
+    tail_path.write_bytes(tail)
     (folder/"inventory.json").write_text(json.dumps(inventory,indent=2)+"\n",encoding="utf-8")
     print(f"MaStR: {len(selected)} selected members, {sum(m['compressed'] for m in selected):,} compressed bytes",flush=True)
 

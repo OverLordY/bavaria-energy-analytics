@@ -2,6 +2,11 @@
 
 import argparse
 import calendar
+import os
+import subprocess
+import tempfile
+from email.parser import BytesParser
+from io import BytesIO
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import csv
 from datetime import date, datetime, timezone
@@ -48,8 +53,38 @@ class ExportForm(HTMLParser):
             self.in_form = False
 
 
+class SystemClient:
+    """Use Windows curl with system CA validation and one cookie jar per form."""
+    def __init__(self, folder):
+        self.jar = str(Path(folder) / "cookies")
+        self.headers = Path(folder) / "response.headers"
+
+    def open(self, request, timeout):
+        if request.full_url != URL:
+            raise ValueError("Unexpected export URL")
+        cmd = ["curl.exe", "--disable", "-fsSL", "--proto", "=https", "--proto-redir", "=https",
+               "--max-time", str(timeout), "-b", self.jar, "-c", self.jar, "-D", str(self.headers)]
+        for key, value in request.header_items():
+            cmd.extend(["-H", key + ": " + value])
+        if request.data:
+            cmd.extend(["--data-binary", "@-"])
+        result = subprocess.run(cmd + [URL], input=request.data, capture_output=True)
+        if result.returncode:
+            raise OSError(result.stderr.decode(errors="replace")[:250])
+        response = BytesIO(result.stdout)
+        last = self.headers.read_bytes().strip().split(b"HTTP/")[-1]
+        response.headers = BytesParser().parsebytes(last.split(b"\n", 1)[1])
+        return response
+
+
 def fetch_csv(first, last):
-    opener = build_opener(HTTPCookieProcessor(CookieJar()))
+    if os.name == "nt":
+        with tempfile.TemporaryDirectory() as folder:
+            return fetch_with(SystemClient(folder), first, last)
+    return fetch_with(build_opener(HTTPCookieProcessor(CookieJar())), first, last)
+
+
+def fetch_with(opener, first, last):
     headers = {"User-Agent": USER_AGENT, "Cache-Control": "no-cache"}
     with opener.open(Request(URL, headers=headers), timeout=55) as response:
         html = response.read().decode("utf-8-sig")

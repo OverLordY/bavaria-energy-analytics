@@ -115,6 +115,25 @@ def freshness(manifest, directory):
     return dict(status="partial" if pending else "ready", dates=dates, pending=pending)
 
 
+def update_regions(args, root, today, previous):
+    from contextlib import redirect_stdout, redirect_stderr
+    from regional_refresh import refresh
+    last = previous.get("regional_refresh", {}).get("sources", {})
+    paths = {k:Path(v["path"]) for k,v in last.items() if v.get("status")=="ready"}
+    explicit = {"geo":args.geo_dir, "redispatch":args.redispatch_dir}
+    # Reuse the earliest verified post-close inventory across weekly retries.
+    if not args.geo_dir and "geo" in paths and not getattr(args,"reissue",None):
+        explicit["geo"] = paths["geo"]
+    work = root / "regional" / str(today)
+    with (root / "regional-refresh.log").open("a",encoding="utf8") as log:
+        with redirect_stdout(log), redirect_stderr(log):
+            report = refresh(work, today, explicit=explicit, previous=paths)
+    if report["status"] != "retry_needed":
+        args.geo_dir = Path(report["sources"]["geo"]["path"])
+        args.redispatch_dir = Path(report["sources"]["redispatch"]["path"])
+    return report
+
+
 def reconcile(args):
     today = args.as_of or datetime.now(BERLIN).date()
     root = args.output_root.resolve()
@@ -123,14 +142,42 @@ def reconcile(args):
     previous = read_json(state) if state.exists() else {}
     require(not previous or previous["data_status"] == ("synthetic" if args.synthetic else "historical"),
             "Cannot mix rehearsal and live status")
+    regional = previous.get("regional_refresh", {"status":"pending"})
+    if args.synthetic:
+        regional = {"status":"not_applicable"}
+    elif today >= CLOSE and (not (root/args.release).exists() or not previous.get("reporting_ready")):
+        try:
+            regional = update_regions(args,root,today,previous)
+        except Exception as error:
+            regional = {"status":"retry_needed","reason":str(error)[:600]}
+        # A completed archive stays immutable. Start a new pair only when
+        # more matched months are available and no ID was explicitly requested.
+        if (regional["status"] in ("partial","ready") and (root/args.release).is_dir()
+                and getattr(args,"auto_id",False) and today.isoformat() > args.release):
+            try:
+                prior = verify_release(root/args.release, "historical")
+            except (OSError, KeyError, ValueError, TypeError):
+                prior = {"redispatch_summaries_through":"9999-12"}
+            cutoff = prior.get("redispatch_summaries_through") or ""
+            rd = regional["sources"]["redispatch"]
+            old_gaps = set(previous.get("regional_data", {}).get("pending", []))
+            filled = any((key.startswith("SMARD-PV ") and key[9:] not in rd["missing_months"])
+                         or (key.startswith("TSO ") and key[4:] not in rd["incomplete_tso"])
+                         for key in old_gaps)
+            if rd["smard_through"] > cutoff or (filled and rd["smard_through"] == cutoff):
+                args.release = today.isoformat()
     baseline = root / f"{args.release}-quarterly"
     full = root / args.release
     if today < CLOSE:
         market_result = annual_result = power_bi = observed_smard = {"status": "open"}
     else:
         market_result = checked(args, baseline, root / "quarterly-baseline.log", quarterly_only=True)
-        annual_result = (checked(args, full, root / "annual-close.log", baseline=baseline)
-                         if market_result["status"] == "ready" else {"status": "waiting_for_baseline"})
+        if market_result["status"] != "ready":
+            annual_result = {"status":"waiting_for_baseline"}
+        elif regional["status"]=="retry_needed" and not full.exists():
+            annual_result = {"status":"retry_needed","dependency":"regional","log":str(root/"regional-refresh.log")}
+        else:
+            annual_result = checked(args, full, root / "annual-close.log", baseline=baseline)
         observed_smard = (observed_smard_snapshot(args, root, baseline, market_result)
                           if annual_result["status"] != "invalid_release" else {"status": "blocked"})
         power_bi = (power_bi_snapshot(args, root) if observed_smard["status"] == "ready"
@@ -148,13 +195,16 @@ def reconcile(args):
     geo = {"status": "not_applicable" if args.synthetic else "pending"}
     if not args.synthetic and annual_result["status"] == "ready":
         geo = freshness(read_json(full / "year_close_manifest.json"), full / "bi" / args.release)
+    status["regional_refresh"] = regional
     status["regional_data"] = geo
-    status["reporting_ready"] = status["complete"] and geo["status"] == "ready"
+    status["reporting_ready"] = status["complete"] and geo["status"] == "ready" and regional["status"] == "ready"
     status["changed"] = [section for section in ("quarterly_baseline", "observed_smard", "annual_release", "power_bi")
                          if status[section]["status"] != "open"
                          and (status[section]["status"] != previous.get(section, {}).get("status")
                               or status[section].get("release") != previous.get(section, {}).get("release")
                               or status[section].get("updated"))]
+    if not args.synthetic and regional != previous.get("regional_refresh") and today >= CLOSE:
+        status["changed"].append("regional_refresh")
     payload = json.dumps(status, ensure_ascii=False, indent=2) + "\n"
     with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", newline="\n", dir=root, delete=False) as file:
         temporary = Path(file.name)
@@ -198,6 +248,7 @@ if __name__ == "__main__":
         parser.error("Use an isolated rehearsal directory")
     existing = sorted(p.name[:10] for p in root.glob("*") if p.is_dir() and p.name[:10] >= CLOSE.isoformat()
                       and re.fullmatch(r"20[2-9][0-9]-\d{2}-\d{2}(?:-quarterly)?", p.name))
+    args.auto_id = not args.reissue and not any(x == "--release" or x.startswith("--release=") for x in sys.argv)
     if args.reissue:
         if not existing or args.reissue.isoformat() <= existing[-1] or args.reissue > (args.as_of or datetime.now(BERLIN).date()):
             parser.error("Reissue requires a newer, non-future date and an existing archive")

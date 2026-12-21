@@ -142,11 +142,21 @@ def source_rows(raw, as_of):
 
 def smard_rows(path, as_of):
     values = {}
+    # Use one complete pair of national charts per vintage. Never splice old rows.
+    with path.open(encoding="utf-8-sig", newline="") as f:
+        ids = {row[0] for row in csv.reader(f, delimiter=";") if row}
+    national = [k for k in CHARTS if k.endswith("x")]
+    current = {k[:-1]: k for k in national}
+    use_current = bool(ids.intersection(current))
+    require(all(k in ids for k in (current if use_current else national)), "Incomplete SMARD chart pair")
+    names = {k: k for k in CHARTS if not use_current or k not in national}
+    if use_current:
+        names.update(current)
     with path.open(encoding="utf-8-sig", newline="") as f:
         for record in csv.reader(f, delimiter=";"):
-            if not record or record[0] not in CHARTS:
+            if not record or record[0] not in names:
                 continue
-            series = record[0]
+            series = names[record[0]]
             key = date.fromisoformat(record[1])
             require(key.day == 1, "SMARD monthly date is not first day of month")
             if not date(2024, 1, 1) <= key <= as_of:
@@ -162,9 +172,9 @@ def smard_rows(path, as_of):
             gwh = Decimal(amount) if amount else None
             result.append({"publication_month": month.strftime("%Y-%m"), "region": region,
                            "breakdown": dimension, "category": label, "direction": direction,
-                           "series_id": series, "published_gwh": gwh, "converted_mwh": gwh * 1000 if gwh is not None else None,
+                           "series_id": series[:-1] if use_current and series in national else series, "published_gwh": gwh, "converted_mwh": gwh * 1000 if gwh is not None else None,
                            "value_status": "published" if gwh is not None else "blank_in_source", "source_page": source})
-    require({row["series_id"] for row in result} == set(CHARTS), "SMARD input series missing")
+    require({row["series_id"] for row in result} == set(names), "SMARD input series missing")
     return result
 
 
@@ -290,7 +300,7 @@ def build(args):
     stats["year_rows"] = dict(sorted(Counter(row["publication_month"][:4] for row in all_rows).items()))
     stats["geo_statuses"] = dict(Counter(row["geo_status"] for row in all_rows))
     stats["smard_periods"] = {series: sorted({row["publication_month"] for row in aggregates if row["series_id"] == series})
-                              for series in CHARTS}
+                              for series in sorted({r["series_id"] for r in aggregates})}
     write_json(out / "qa_summary.json", stats)
     write_json(out / "release_manifest.json", {
         "release_as_of": args.as_of, "schema_version": 1,

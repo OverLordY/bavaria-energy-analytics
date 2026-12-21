@@ -149,7 +149,7 @@ def read_table(con, name, files, header):
     require(cols == header, f"Unexpected input schema in {name}: {cols}")
 
 
-def verify_marts(con, output, rural, rural_records):
+def verify_marts(con, output, rural, rural_records, reference_date=None):
     checks = [
         ("Stock: 96 districts with unique AGS", "SELECT count(*) = 96 AND count(DISTINCT kreis_ags) = 96 FROM mart_kreis_capacity"),
         ("Flows: 480 distinct Kreis-years", "SELECT count(*) = 480 AND count(DISTINCT (kreis_ags, data_year)) = 480 FROM mart_kreis_additions"),
@@ -227,16 +227,25 @@ def verify_marts(con, output, rural, rural_records):
     """).fetchall()
     require(len(grid_status) == sum(rural[t]["registered"] for t in ("pv", "battery")),
             "Rural public-grid IDs are not unique")
-    require(grid_status.keys() == {record[0] for record in registry},
+    archive_ids = {record[0] for record in registry}
+    if reference_date is not None:
+        overlap = grid_status.keys() & archive_ids
+        require(len(overlap) >= 0.9 * len(grid_status) and len(archive_ids) == len(registry),
+                "Lichtenfels archive IDs inconsistent with earlier reference")
+    else:
+        require(grid_status.keys() == archive_ids,
             "Lichtenfels public-grid and archive unit IDs differ")
     changed = Counter((technology, grid_status[unit], status) for unit, technology, status, active in registry
-                      if active != (grid_status[unit] == "In Betrieb"))
+                      if unit in grid_status and active != (grid_status[unit] == "In Betrieb"))
     write_json(output / "qa_lichtenfels_id_check.json", {
-        "distinct_ids_in_both_sources": len(grid_status),
+        "reference_date": reference_date, "distinct_ids_in_both_sources": len(grid_status.keys() & archive_ids),
+        "archive_only": len(archive_ids - grid_status.keys()), "reference_only": len(grid_status.keys() - archive_ids),
         "status_discrepancies": [{"technology": technology, "public_grid_status": grid,
                                    "archive_status_code": status, "records": count}
                                   for (technology, grid, status), count in sorted(changed.items())],
     })
+    if reference_date is not None:
+        return [label for label, _ in checks] + ["Lichtenfels: comparison with earlier reference, not same-day parity"]
     return [label for label, _ in checks] + ["Lichtenfels: grid and archive match by unit ID"]
 
 
@@ -279,7 +288,7 @@ def build(args):
             expected = sum(check.get("records_written", 0) for check in manifest["checks"])
             require(n == nd == expected, f"Counts or IDs don't match in {table} ({n}, {nd}, {expected})")
         con.execute(Path(__file__).with_name("bavaria_geo.sql").read_text(encoding="utf-8"))
-        tests = verify_marts(con, out, rural, open_json(args.rural_rows))
+        tests = verify_marts(con, out, rural, open_json(args.rural_rows), getattr(args, "reference_date", None))
         queries = {
             "kreis_capacity": "SELECT * FROM mart_kreis_capacity ORDER BY kreis_ags",
             "kreis_additions_2022_2026": "SELECT * FROM mart_kreis_additions ORDER BY data_year, kreis_ags",
