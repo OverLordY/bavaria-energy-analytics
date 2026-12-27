@@ -1,5 +1,9 @@
 # Bavaria Energy Analytics
 
+**Interactive research portal** · [Deutsch](https://overlordy.github.io/bavaria-energy-analytics/?lang=de) · [English](https://overlordy.github.io/bavaria-energy-analytics/?lang=en)
+
+The static portal opens without Streamlit. It combines historical results with clearly labelled synthetic daily prices and district capacities. GitHub Pages rebuilds it from public inputs on changes to the portal or its data.
+
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25303122.svg)](https://doi.org/10.5281/zenodo.25303122)
 
 **Author** · [Yuriy Yurchak](https://github.com/OverLordY) · Analytics Engineer · [How to cite this project](#citation-and-rights)

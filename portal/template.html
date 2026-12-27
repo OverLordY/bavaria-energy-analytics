@@ -1,0 +1,72 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Bavaria Energy Analytics · Yuriy Yurchak</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f4ed;color:#123e40;font:16px/1.53 system-ui,sans-serif}main,nav,footer{max-width:1190px;padding:0 4%;margin:auto}nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}nav,footer{padding-block:24px}a{color:inherit;text-underline-offset:4px}nav b:before{content:'◩';color:#ce5723;margin-right:9px}button,select,input,.cta{border:1px solid #9aafab;color:inherit;background:white;font:inherit;border-radius:7px;padding:7px 12px;cursor:pointer;max-width:100%}button.active,.cta{color:white;background:#124d4e;text-decoration:none}h1,h2,h3,p{margin:0 0 16px}h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.04;letter-spacing:-.035em}h1{font-size:clamp(38px,4.1vw,62px)}h2{font-size:34px}small,.tag{font-size:13px}.tag{font-weight:700;letter-spacing:.09em;text-transform:uppercase;display:block;margin-bottom:16px;color:#096a61}.grid,header{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}article,header{background:white;border-radius:19px;padding:clamp(18px,3vw,38px);min-width:0}header{background:#103e40;color:#fff;grid-template-columns: .92fr 1.08fr;align-items:center;gap:4%}header .tag,header small{color:#a7e6d4}header p{color:#d7eae6}header strong{display:block;color:#ffbd80;font-size:26px}header section{min-width:0}#chart,.hourly{height:225px;display:flex;gap:1%;align-items:stretch;margin:15px 0 32px}.pair,.hour{flex:1;position:relative;display:flex;align-items:end;gap:2px;justify-content:center;min-width:0;padding:0;background:transparent;border:none;border-radius:0}.pair i{width:38%;background:#83cec3;border-radius:3px 3px 0 0}.pair i+i{background:#ffb36b}.pair span,.hour span{position:absolute;top:102%;font-size:12px}.pair:hover,.pair:focus,.pair.sel{background:#ffffff20}output{display:block;padding:9px 0;font-weight:600;min-height:44px;font-variant-numeric:tabular-nums}nav button{padding:5px 9px}#map{display:block;width:100%;height:315px;margin:12px auto}path{cursor:pointer;stroke:white;stroke-width:.7;fill-rule:evenodd}path:hover,path.pick{fill:#df642c;stroke:#113c39;stroke-width:1.2}.hourly{height:210px;background:repeating-linear-gradient(#dfe8e6 0 1px,transparent 1px 25%);position:relative}.hour i{position:absolute;width:87%;background:#117b72}.hour:hover i,.hour:focus i{background:#173343}.meter{height:15px;background:#d8e9e5;margin:12px 0}.meter div{background:#cc5422;height:100%}select{width:100%}#scenario{font-size:15px}table{width:100%;text-align:right;font-size:14px;border-collapse:collapse;margin:15px 0}td,th{padding:9px 2px;border-bottom:1px solid #cededb}td:first-child,th:first-child{text-align:left}.note{font-size:14px;color:#436363}.links{display:flex;flex-wrap:wrap;gap:16px;align-items:center}article p:last-child{margin:0}.top{margin:26px 0}summary{cursor:pointer} @media(max-width:825px){.grid,header{grid-template-columns:1fr;gap:15px}#chart{height:165px}.pair span{font-size:10px}nav b{font-size:14px}nav .links{gap:4px}footer{font-size:14px}.hour span{font-size:10px}}
+</style>
+<nav><b>Bavaria Energy Analytics</b><div class="links"><a href="#atlas" id="navmap"></a><button id="de">DE</button><button id="en">EN</button></div></nav>
+<main id="app"></main><footer><b>Yuriy Yurchak · Analytics Engineer</b><div class="links"><a href="https://www.linkedin.com/in/yuriy-yurchak/">LinkedIn</a><a href="https://github.com/OverLordY/bavaria-energy-analytics">GitHub</a><a href="https://doi.org/10.5281/zenodo.25303122">Zenodo DOI</a><a class="cta" href="https://bavaria-energy-analytics.streamlit.app/">Streamlit ↗</a></div></footer>
+<script>
+const {months,districts,hours}=__PUBLIC__, $=id=>document.getElementById(id)
+let english=location.search.includes('lang=en'),district='09474',metric=3,day='2025-07-27',scenario=0
+const t=(d,e)=>english?e:d,num=(v,n=0)=>v.toLocaleString(t('de-DE','en-GB'),{minimumFractionDigits:n,maximumFractionDigits:n}),label=i=>new Date(2026,i,1).toLocaleString(t('de','en'),{month:'short'}).slice(0,3)
+function render(){
+document.documentElement.lang=t('de','en')
+$('de').className=english?'':'active';$('en').className=english?'active':''
+$('navmap').innerText=t('Karte','Map')
+$('app').innerHTML=`
+<header><section><span class="tag">DE–LU &nbsp; / &nbsp; Jan – Nov 2025 · 2026</span>
+<h1>${t('Wann fällt der Strompreis unter null?','When do power prices fall below zero?')}</h1>
+<p>${t('Im deutschen und luxemburgischen Day-Ahead-Markt gab es 2026 in den ersten elf Monaten 109 Stunden weniger mit negativen Preisen als im Vorjahreszeitraum.','Germany and Luxembourg recorded 109 fewer hours of negative day-ahead prices in the first eleven months of 2026 than in the same period of 2025.')}</p>
+<strong>573 → 464 h &nbsp; / &nbsp; −${num(19,1)}%</strong><small>SMARD · ${num(8016)} ${t('Stunden je Zeitraum','hours per period')}</small></section>
+<section><div class="row"><b>${t('Stunden mit negativen Preisen','Negative-price hours')}</b><span style="color:#83cec3">■ 2025 &nbsp; <span style="color:#ffb36b">■ 2026</span></span></div><div id="chart"></div><output id="detail"></output><small>${t('Monat wählen · 24 Stunden am 21.11.2026 über Fraunhofer Energy-Charts ergänzt.','Select a month · 24 hours on 21 Nov 2026 recovered via Fraunhofer Energy-Charts.')}</small></section></header>
+<div class="row top"><b>Yuriy Yurchak · Analytics Engineer</b><div class="links"><a href="#battery">${t('Speicher','Storage')}</a><a href="#model">${t('Frühwarnung','Early warning')}</a><a href="#method">${t('Methodik','Methods')}</a></div></div>
+<div class="grid"><article><span class="tag">01 / Forchheim · ${t('Messvergleich','Historical comparison')}</span><h2>${t('Sonne und negative Preise','Sunlight and negative prices')}</h2><p>${t('In 420 der 464 negativen Stunden 2026 erreichte die lokale Einstrahlung mindestens 300 W/m². Im Vorjahr waren es 440 von 573 Stunden.','Local irradiance reached at least 300 W/m² in 420 of the 464 negative hours in 2026, compared with 440 of 573 in 2025.')}</p>
+${[76.79,90.52].map((v,i)=>`<b>${2025+i} · ${num(v,2)}%</b><div class="meter"><div style="width:${v}%"></div></div>`).join('')}
+<p class="note">${t('Januar bis November. Der zeitliche Zusammenhang allein belegt keine Ursache. Wind und Nachfrage spielen ebenfalls eine Rolle.','January to November. Coincidence alone does not establish cause. Wind and demand also matter.')}</p></article>
+<article><span class="tag">02 / ${t('Synthetische Preise','Synthetic prices')}</span><div class="row"><h2>${t('Tagesverlauf','Daily profile')}</h2><input aria-label="Date" id="day" type="date" min="2025-01-01" max="2026-12-31" value="${day}"></div><div class="hourly" id="bars"></div><output id="price"></output><small>€/MWh · Europe/Berlin · ${t('Orange markiert negative Stunden.','Orange marks negative hours.')}</small></article></div>
+<div class="grid"><article id="atlas"><span class="tag">03 / ${t('Synthetische Kapazitäten','Synthetic capacities')}</span><h2>${t('Bayern in 96 Gebieten','Bavaria in 96 districts')}</h2>
+<select id="district" aria-label="District">${districts.slice().sort((a,b)=>a[1].localeCompare(b[1],'de')).map(d=>`<option value="${d[0]}">${d[1]} (${d[0]})</option>`).join('')}</select>
+<svg id="map" viewBox="0 0 420 435" aria-label="Bayern"></svg><div class="row"><button id="pv">PV · MWp</button><button id="bat">${t('Speicher','Storage')} · MWh</button></div><output id="local"></output>
+<small>${t('Dunkler bedeutet höhere Kapazität. Orange zeigt die Auswahl. Alle Gebiete haben denselben DE–LU-Preis.','Darker shades indicate higher capacity. Orange shows the selection. All districts share the DE–LU price.')} <a href="https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_vg_nuts.pdf">© BKG (2026)</a> · <a href="https://www.govdata.de/dl-de/by-2-0">dl-de/by-2-0</a> · ${t('Bayern, vereinfacht','Bavaria, simplified')}</small></article>
+<article id="battery"><span class="tag">04 / ${t('Historisches Modell','Historical model')} · 2025</span><h2>${t('Wie viel darf der Speicher kosten?','How much can the battery cost?')}</h2>
+<p>${t('Eine höhere Einspeisegrenze lässt mehr direkten Solarverkauf zu. Welchen zusätzlichen Wert bietet der Speicher dann noch?','A higher export limit allows more direct solar sales. How much additional value does storage still offer?')}</p>
+<label for="scenario">${t('Nutzbare Kapazität / Einspeisegrenze','Usable capacity / export limit')}</label>
+<select id="scenario"><option>4 MWh / 4 MW</option><option>4 MWh / 2 MW</option><option>5 MWh / 2 MW</option></select>
+<div id="cost"></div><p>${t('Bei 4 MWh steigt die tragbare Investition um 263.133 €, wenn die Einspeisung auf 2 statt 4 MW begrenzt ist. In allen drei Fällen bleibt sie unter den angenommenen Kosten.','At 4 MWh, reducing the export limit from 4 to 2 MW increases supported investment by €263,133. All three cases fall short of assumed costs.')}</p>
+<p class="note">${t('Nur PV-Ladung, 2 MW Batterieleistung, tägliche Entladung, 15 Jahre, 8 % Kalkulationszins, 500 €/kWh. Ein Modelljahr, keine Preisprognose.','PV-only charging, 2 MW battery, daily emptying, 15 years, 8% discount rate, €500/kWh. One model year, no price forecast.')}</p></article></div>
+<div class="grid"><article id="model"><span class="tag">05 / Jan – Nov 2026 · ${t('Rücktest','Backtest')}</span><h2>${t('39 zusätzliche Treffer','39 more hours detected')}</h2><p>${t('Die Frühwarnung 4.0 erkannte mehr negative Stunden, löste aber 19 zusätzliche Fehlalarme aus. Die Schwellen blieben unverändert.','Early warning 4.0 caught more negative hours but triggered 19 additional false alerts. Thresholds stayed fixed.')}</p>
+<table><tr><th>${t('Modell','Model')}</th><th>${t('Treffer','Hits')}</th><th>${t('Fehlalarme','False alerts')}</th><th>Recall</th></tr>
+<tr><td>3.0</td><td>349</td><td>355</td><td>${num(77.73,2)}%</td></tr><tr><td>4.0</td><td>388</td><td>374</td><td>${num(86.41,2)}%</td></tr></table>
+<p class="note">${t('7.920 vergleichbare Stunden. Für 96 Stunden fehlten ICON-EU-Prognosen. Damit blieben 449 von 464 negativen Stunden im Test.','7,920 comparable hours. Missing ICON-EU forecasts excluded 96 hours, leaving 449 of 464 negative hours for testing.')}</p></article>
+<article id="method"><span class="tag">06 / Analytics Engineering</span><h2>${t('Vom Messwert zur Entscheidung','From data to decisions')}</h2>
+<p>${t('Ich habe die Datenpipeline in Python aufgebaut, Zeitreihen in DuckDB mit SQL und dbt modelliert und Kennzahlen zwischen Power BI und Streamlit abgeglichen. Die Tests prüfen Zeitumstellungen, Datenlücken und nachträgliche Korrekturen.','I built the pipeline in Python, modelled time series in DuckDB with SQL and dbt, and reconciled metrics across Power BI and Streamlit. Tests cover daylight saving, missing data and revisions.')}</p>
+<p class="note">${t('Die Marktanalyse nutzt historische SMARD-Stundenpreise. Tagesprofil und Kartenwerte sind simuliert. Speicher und Prognose basieren auf historischen Modellrechnungen.','Market results use historical SMARD hourly prices. Daily prices and map values are simulated. Battery and forecast results are historical model runs.')}</p>
+<a href="https://github.com/OverLordY/bavaria-energy-analytics/blob/main/docs/PROJECT_METHODS.md">${t('Quellen und Methoden','Sources and methods')} ↗</a></article></div>`
+let peak=Math.max(...months.flatMap(m=>[m.negative_2025,m.negative_2026]))
+months.forEach((m,i)=>{
+let b=document.createElement('button');b.className='pair'
+let txt=label(i)+' · 2025: '+m.negative_2025+' h · 2026: '+m.negative_2026+' h'
+b.setAttribute('aria-label',txt);b.innerHTML=[m.negative_2025,m.negative_2026].map(v=>'<i style="height:'+v*95/peak+'%"></i>').join('')+'<span>'+label(i)+'</span>'
+b.onclick=b.onmouseenter=b.onfocus=()=>{document.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');$('detail').textContent=txt}
+$('chart').append(b)})
+$('chart').children[4].click()
+$('district').value=district;$('district').onchange=e=>{district=e.target.value;map()}
+$('pv').onclick=()=>{metric=3;map()};$('bat').onclick=()=>{metric=4;map()}
+$('scenario').selectedIndex=scenario;$('scenario').onchange=e=>{scenario=e.target.selectedIndex;cost()}
+$('day').onchange=e=>{if(hours[e.target.value]){day=e.target.value;profile()}else e.target.value=day}
+map();cost();profile()}
+function map(){
+let max=Math.max(...districts.map(d=>d[metric])),sel=districts.find(d=>d[0]==district)
+$('map').innerHTML=districts.map(d=>`<path class="${d===sel?'pick':''}" fill="hsl(174 48% ${92-67*d[metric]/max}%)" d="${d[5]}"><title>${d[1]} · ${num(d[metric],1)} ${metric===3?'MWp':'MWh'}</title></path>`).join('')
+Array.from($('map').children).forEach((el,i)=>el.onclick=()=>{$('district').value=district=districts[i][0];map()})
+$('local').textContent=sel[1]+' · '+sel[2]+' · '+num(sel[metric],1)+(metric===3?' MWp':' MWh')
+$('pv').className=metric===3?'active':'';$('bat').className=metric===4?'active':''}
+function cost(){let value=[376805,639938,697584][scenario],total=scenario===2?2500000:2000000
+$('cost').innerHTML=`<output>${t('Tragbare Investition','Supported investment')} · €${num(value)}</output><div class="meter"><div style="width:${100*value/total}%"></div></div><p>${num(100*value/total,1)}% ${t('der Modellkosten von','of assumed cost of')} €${num(total)}</p>`}
+function profile(){let h=hours[day],v=h.map(a=>a[1]),min=Math.min(0,...v),max=Math.max(0,...v),r=max-min||1
+$('bars').innerHTML='';h.forEach(([time,val],i)=>{let b=document.createElement('button');b.className='hour'
+let info=time+' · '+num(val,2)+' €/MWh';b.setAttribute('aria-label',info)
+b.innerHTML=`<i style="bottom:${100*(Math.min(0,val)-min)/r}%;height:${100*Math.abs(val)/r}%;${val<0?'background:#cc5422':''}"></i>${i%4?'':'<span>'+time.slice(0,2)+'</span>'}`
+b.onclick=b.onfocus=b.onmouseenter=()=>$('price').textContent=info;$('bars').append(b)})
+$('bars').children[v.indexOf(Math.min(...v))].click()}
+$('en').onclick=()=>{english=true;render()};$('de').onclick=()=>{english=false;render()};render()
+</script></html>
