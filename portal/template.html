@@ -6,7 +6,7 @@
 <main id="app"></main><footer><b>Yuriy Yurchak · Analytics Engineer</b><div class="links"><a href="https://www.linkedin.com/in/yuriy-yurchak/">LinkedIn</a><a href="https://github.com/OverLordY/bavaria-energy-analytics">GitHub</a><a href="https://doi.org/10.5281/zenodo.25303122">Zenodo DOI</a><a class="cta" href="https://bavaria-energy-analytics.streamlit.app/">Streamlit ↗</a></div></footer>
 <script>
 const {months,districts,hours}=__PUBLIC__, $=id=>document.getElementById(id)
-let english=location.search.includes('lang=en'),district='09474',metric=3,day='2025-07-27',scenario=0
+let english=new URLSearchParams(location.search).get('lang')==='en',district='09474',metric=3,day='2025-07-27',scenario=0
 const t=(d,e)=>english?e:d,num=(v,n=0)=>v.toLocaleString(t('de-DE','en-GB'),{minimumFractionDigits:n,maximumFractionDigits:n}),label=i=>new Date(2026,i,1).toLocaleString(t('de','en'),{month:'short'}).slice(0,3)
 function render(){
 document.documentElement.lang=t('de','en')
@@ -68,5 +68,14 @@ let info=time+' · '+num(val,2)+' €/MWh';b.setAttribute('aria-label',info)
 b.innerHTML=`<i style="bottom:${100*(Math.min(0,val)-min)/r}%;height:${100*Math.abs(val)/r}%;${val<0?'background:#cc5422':''}"></i>${i%4?'':'<span>'+time.slice(0,2)+'</span>'}`
 b.onclick=b.onfocus=b.onmouseenter=()=>$('price').textContent=info;$('bars').append(b)})
 $('bars').children[v.indexOf(Math.min(...v))].click()}
-$('en').onclick=()=>{english=true;render()};$('de').onclick=()=>{english=false;render()};render()
+function switchLanguage(lang){
+  const url=new URL(location.href)
+  url.searchParams.set('lang',lang)
+  history.replaceState(history.state,'',url)
+  english=lang==='en'
+  render()
+}
+$('en').onclick=()=>switchLanguage('en')
+$('de').onclick=()=>switchLanguage('de')
+render()
 </script></html>
